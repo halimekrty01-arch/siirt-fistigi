@@ -84,6 +84,8 @@ kural değiştirilir ve testi güncellenir.
   gövde bekleniyor?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** — (Şimdilik API katmanı ince tutuluyor, iş kuralları ondan bağımsız: K3, K9.)
+  VARSAYIM (DOĞRULANMALI): prototip API'de ondalıklar JSON'da metin (`"125.50"`) olarak
+  gönderiliyor (VERI_MODELI.md, kural 5).
 - **Etkilediği yer:** `api` modülü, DTO'lar.
 
 ### S2 — Gizli testlerin sistemi çağırma biçimi

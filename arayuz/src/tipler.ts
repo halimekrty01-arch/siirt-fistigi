@@ -1,0 +1,103 @@
+// API'den gelen kayıtların TypeScript tipleri. Adlar ve alanlar cekirdek'teki
+// Java record'larıyla (siirtfistik.cekirdek.model) birebir aynıdır; ayrıntı ve
+// eksik alanların gerekçesi: docs/VERI_MODELI.md.
+//
+// ÖNEMLİ — ondalık sayılar METİN olarak gelir (KS-01): JavaScript her sayıyı
+// double tutar (0.1 + 0.2 = 0.30000000000000004). Bu yüzden para, ağırlık, oran
+// ve fiyat "1055.555" gibi metinlerdir; arayüz onları yalnızca GÖSTERİR, üzerinde
+// aritmetik yapmaz (K32). VARSAYIM (DOĞRULANMALI) — S1: dış sözleşme başka bir
+// biçim isteyebilir.
+
+/** TL, en fazla 2 ondalık, nokta ayırıcı: "12450.75". */
+export type ParaMetni = string;
+/** kg, en fazla 3 ondalık: "1055.555". */
+export type AgirlikMetni = string;
+/** Yüzde, en fazla 2 ondalık, 0–100: "12.50". */
+export type OranMetni = string;
+/** TL/kg, en fazla 2 ondalık, > 0: "285.50". */
+export type BirimFiyatMetni = string;
+/** ISO tarih, saat yok: "2026-09-10". */
+export type TarihMetni = string;
+
+/** Producer. Eksik (AÇIK): kimlik no (S3); telefon, adres, IBAN (S21). */
+export interface Uretici {
+  id: number;
+  adSoyad: string;
+}
+
+/** QualityGrade. Sınıf listesi AÇIK (S6). */
+export interface KaliteSinifi {
+  kod: string;
+  ad: string;
+}
+
+/** WeighingTicket. Düşümler ve net fişte saklanır — VARSAYIM (S4, K16). Saat AÇIK (S16). */
+export interface KantarFisi {
+  id: number;
+  ureticiId: number;
+  teslimTarihi: TarihMetni;
+  brut: AgirlikMetni;
+  dara: AgirlikMetni;
+  nemOrani: OranMetni;
+  yabanciMaddeOrani: OranMetni;
+  kaliteSinifiKodu: string;
+  nemDusumu: AgirlikMetni;
+  yabanciMaddeDusumu: AgirlikMetni;
+  net: AgirlikMetni;
+}
+
+/** DailyPrice. Tarih + sınıf → fiyat — VARSAYIM (S6). */
+export interface GunlukFiyat {
+  tarih: TarihMetni;
+  kaliteSinifiKodu: string;
+  birimFiyat: BirimFiyatMetni;
+}
+
+/** AdvanceDeduction'ın avans yarısı. Nakit/ayni AÇIK (S18). */
+export interface Avans {
+  id: number;
+  ureticiId: number;
+  verilisTarihi: TarihMetni;
+  tutar: ParaMetni;
+}
+
+/** AdvanceDeduction'ın kesinti yarısı (K14). Tür listesi AÇIK (S8). bitis null = süresiz. */
+export interface KesintiParametresi {
+  id: number;
+  tur: string;
+  oran: OranMetni;
+  baslangic: TarihMetni;
+  bitis: TarihMetni | null;
+}
+
+export interface KesintiSatiri {
+  tur: string;
+  oran: OranMetni;
+  tutar: ParaMetni;
+}
+
+export interface AvansMahsubu {
+  avansId: number;
+  tutar: ParaMetni;
+}
+
+/** Payment. Ödeme durumu AÇIK (S20). */
+export interface Odeme {
+  id: number;
+  ureticiId: number;
+  odemeTarihi: TarihMetni;
+  fisIdleri: number[];
+  odemeBrutu: ParaMetni;
+  kesintiler: KesintiSatiri[];
+  avansMahsuplari: AvansMahsubu[];
+  netOdeme: ParaMetni;
+}
+
+/** WarehouseStock'un giriş hareketi. Çıkışlar AÇIK (S12). */
+export interface DepoGirisi {
+  id: number;
+  tarih: TarihMetni;
+  fisId: number;
+  kaliteSinifiKodu: string;
+  miktar: AgirlikMetni;
+}

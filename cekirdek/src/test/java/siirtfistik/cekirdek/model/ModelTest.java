@@ -1,0 +1,87 @@
+package siirtfistik.cekirdek.model;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import siirtfistik.cekirdek.degerler.Agirlik;
+import siirtfistik.cekirdek.degerler.BirimFiyat;
+import siirtfistik.cekirdek.degerler.Oran;
+import siirtfistik.cekirdek.degerler.Para;
+
+/**
+ * Modellerin tek kuralı: zorunlu alan boş (null) olamaz; ödeme dökümü sonradan
+ * değişemez. İş kuralları (dara &lt; brüt vb.) burada değil, hesaplayıcılarda
+ * test edilir (Adım 7).
+ */
+class ModelTest {
+
+    private static final LocalDate GUN = LocalDate.of(2026, 9, 10);
+    private static final Agirlik KG = Agirlik.kg(new BigDecimal("1"));
+    private static final Oran YUZDE = Oran.yuzde(new BigDecimal("2"));
+    private static final Para TL = Para.tl(new BigDecimal("10"));
+
+    @Test
+    void uretici_adSoyadBosOlamaz() {
+        assertThrows(NullPointerException.class, () -> new Uretici(1, null));
+    }
+
+    @Test
+    void kaliteSinifi_kodVeAdBosOlamaz() {
+        assertThrows(NullPointerException.class, () -> new KaliteSinifi(null, "A sınıfı"));
+        assertThrows(NullPointerException.class, () -> new KaliteSinifi("A", null));
+    }
+
+    @Test
+    void kantarFisi_netBosOlamaz() {
+        assertThrows(NullPointerException.class,
+                () -> new KantarFisi(1, 1, GUN, KG, KG, YUZDE, YUZDE, "A", KG, KG, null));
+    }
+
+    @Test
+    void gunlukFiyat_birimFiyatBosOlamaz() {
+        assertThrows(NullPointerException.class, () -> new GunlukFiyat(GUN, "A", null));
+        new GunlukFiyat(GUN, "A", BirimFiyat.tlKg(new BigDecimal("285.50")));
+    }
+
+    @Test
+    void avans_tutarBosOlamaz() {
+        assertThrows(NullPointerException.class, () -> new Avans(1, 1, GUN, null));
+    }
+
+    @Test
+    void kesintiParametresi_suresizBitisOptionalEmptyIleBelirtilir() {
+        new KesintiParametresi(1, "STOPAJ", YUZDE, GUN, Optional.empty());
+        assertThrows(NullPointerException.class,
+                () -> new KesintiParametresi(1, "STOPAJ", YUZDE, GUN, null));
+    }
+
+    @Test
+    void depoGirisi_miktarBosOlamaz() {
+        assertThrows(NullPointerException.class, () -> new DepoGirisi(1, GUN, 1, "A", null));
+    }
+
+    @Test
+    void odeme_listedeBosElemanOlamaz() {
+        List<Long> bosElemanli = Arrays.asList(1L, null);
+        assertThrows(NullPointerException.class,
+                () -> new Odeme(1, 1, GUN, bosElemanli, TL, List.of(), List.of(), TL));
+    }
+
+    @Test
+    void odeme_dokumuSonradanDegismez() {
+        List<Long> fisler = new ArrayList<>(List.of(1L, 2L));
+        Odeme odeme = new Odeme(1, 1, GUN, fisler, TL, List.of(), List.of(), TL);
+
+        fisler.add(3L);  // dışarıdaki liste değişti
+
+        assertEquals(List.of(1L, 2L), odeme.fisIdleri());
+        assertThrows(UnsupportedOperationException.class, () -> odeme.fisIdleri().add(4L));
+    }
+}

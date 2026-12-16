@@ -1,0 +1,119 @@
+# Veri Modeli — Siirt Fıstığı Alım ve Üretici Ödeme Sistemi
+
+Sistemin sakladığı kayıtlar ve alanları. Bu belge modellerin **tek
+açıklamasıdır** (K25); kod iki yerde aynı adlarla durur:
+
+- Java: `cekirdek/src/main/java/siirtfistik/cekirdek/model/` (`record`, iş mantığı yok)
+- TypeScript: `arayuz/src/tipler.ts` (API yanıtlarının tipleri)
+
+Bir alan eklenir ya da çıkarılırsa üçü birlikte değişir.
+
+## Kurallar
+
+1. **Değer tipleri kullanılır** (K10, K28): ağırlık `Agirlik`, para `Para`,
+   oran `Oran`, birim fiyat `BirimFiyat`. Derleyici kg ile TL'nin karışmasını engeller.
+2. **AÇIK alan modele girmez** (K26): bilinmeyen bir alan "şimdilik" eklenmez;
+   aşağıdaki tablolarda "Bilerek eksik" sütununda S numarasıyla durur.
+3. **Zorunlu alan boş olamaz:** her `record` null alanı reddeder; listeler
+   değiştirilemez kopya olarak saklanır (`ModelTest`).
+4. **Modeller hesap yapmaz** (K12, K32): düşüm, net, tutar, kesinti, mahsup
+   hesaplayıcılarda üretilir; modeller sonucu taşır.
+5. **JSON'da ondalıklar metindir:** `"1055.555"`, sayı değil. JavaScript
+   sayıları `double` tuttuğu için (KS-01). VARSAYIM (DOĞRULANMALI) — S1.
+6. **`id` teknik numaradır:** sistemin verdiği sıra numarası; üreticiyi iş
+   anlamında neyin tanımladığı AÇIK (S3).
+
+## İngilizce → Türkçe eşleme
+
+| İstekteki ad | Model | Not |
+|--------------|-------|-----|
+| Producer | `Uretici` | |
+| WeighingTicket | `KantarFisi` | |
+| QualityGrade | `KaliteSinifi` | |
+| DailyPrice | `GunlukFiyat` | |
+| AdvanceDeduction | `Avans` + `KesintiParametresi` | İkiye ayrıldı: avans üreticiye verilen para, kesinti yasal oran; zincirde ayrı adımlar (K16, K32). |
+| Payment | `Odeme` | İç tipler: `KesintiSatiri`, `AvansMahsubu` |
+| WarehouseStock | `DepoGirisi` | Yalnızca giriş; stok = girişlerin toplamı. "Hareket" değil, çünkü çıkışlar AÇIK (S12). |
+| UncertaintyLog | — | Model değil. Tek kaynak [BELIRSIZLIK_KAYDI.md](BELIRSIZLIK_KAYDI.md) (K25, K32). |
+
+## Modeller
+
+### `Uretici` — Gİ-01
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `id` | `long` | Teknik numara |
+| `adSoyad` | `String` | |
+
+**Bilerek eksik (AÇIK):** TC kimlik no / üretici no, ortak bahçe (S3);
+telefon, adres, IBAN ve kimin görebileceği (S21).
+
+### `KaliteSinifi` — Gİ-07
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `kod` | `String` | ör. "A" |
+| `ad` | `String` | |
+
+**AÇIK (S6):** sınıf sayısı, adları, ölçütleri. Örnek verideki sınıflar TASLAK VERİ.
+
+### `KantarFisi` — Gİ-04, Gİ-05
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `id` | `long` | |
+| `ureticiId` | `long` | |
+| `teslimTarihi` | `LocalDate` | Saat yok |
+| `brut`, `dara` | `Agirlik` | Dara toplam kg — VARSAYIM (S4) |
+| `nemOrani`, `yabanciMaddeOrani` | `Oran` | |
+| `kaliteSinifiKodu` | `String` | |
+| `nemDusumu`, `yabanciMaddeDusumu`, `net` | `Agirlik` | Fiş oluşurken hesaplanıp saklanır — VARSAYIM (S4, K16) |
+
+"Ödendi mi?" fişte değil, `Odeme.fisIdleri` içindedir (Gİ-17).
+**Bilerek eksik (AÇIK):** tartım saati (S16); aynı gün birden fazla teslimat (S15).
+
+### `GunlukFiyat` — Gİ-09
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `tarih` | `LocalDate` | Günde tek fiyat (S7); gün içi değişim AÇIK (S16) |
+| `kaliteSinifiKodu` | `String` | Fiyat sınıfa bağlı — VARSAYIM (S6) |
+| `birimFiyat` | `BirimFiyat` | |
+
+### `Avans` — Gİ-12
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `id`, `ureticiId` | `long` | |
+| `verilisTarihi` | `LocalDate` | |
+| `tutar` | `Para` | |
+
+Mahsup edilen kısım burada değil, `Odeme.avansMahsuplari`'ndan çıkar.
+**Bilerek eksik (AÇIK):** nakit mi ayni mi (S18).
+
+### `KesintiParametresi` — Gİ-13, K14
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `id` | `long` | |
+| `tur` | `String` | Enum değil: türler AÇIK (S8) |
+| `oran` | `Oran` | |
+| `baslangic` | `LocalDate` | Dahil |
+| `bitis` | `Optional<LocalDate>` | Dahil; boşsa süresiz — VARSAYIM (K14) |
+
+### `Odeme` — Gİ-15, Gİ-16, Gİ-17
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `id`, `ureticiId` | `long` | |
+| `odemeTarihi` | `LocalDate` | |
+| `fisIdleri` | `List<Long>` | Bu ödemenin kapattığı fişler |
+| `odemeBrutu` | `Para` | Fiş tutarlarının toplamı |
+| `kesintiler` | `List<KesintiSatiri>` | `tur`, `oran`, `tutar` |
+| `avansMahsuplari` | `List<AvansMahsubu>` | `avansId`, `tutar` |
+| `netOdeme` | `Para` | |
+
+**Bilerek eksik (AÇIK):** ödeme durumu ve onay (S20).
+
+### `DepoGirisi` — Gİ-19
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `id`, `fisId` | `long` | |
+| `tarih` | `LocalDate` | Teslim anı — VARSAYIM (S4) |
+| `kaliteSinifiKodu` | `String` | |
+| `miktar` | `Agirlik` | Fişin net ağırlığı |
+
+**Bilerek eksik (AÇIK):** çıkışlar, depo firesi, depo/sınıf ayrımı (S12, S17).

@@ -86,10 +86,10 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (cekirdek hiçbir
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
-- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`), iş kuralları, hesaplayıcılar, `isakislari/`, `I...Kayitlari` arayüzleri
+- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), iş kuralları, hesaplayıcılar, `isakislari/`, `I...Kayitlari` arayüzleri
 - `veri` — JPA + SQLite, `I...Kayitlari` uygulamaları, tip converter'ları
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`), uç noktalar ve DTO'lar (sözleşme katmanı, hesap yok)
-- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/bilesenler/`, `src/sayfalar/`
+- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/bilesenler/`, `src/sayfalar/`
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
 
