@@ -14,32 +14,36 @@ açıklayıp canlı değiştirebilmek).
 
 | No | Karar | Brooks | Tarih | Durum |
 |----|-------|--------|-------|-------|
-| K1 | C# + .NET (ASP.NET Core Web API); para her yerde `decimal` | Uyum, Görünmezlik | 2026-12-12 | Geçerli |
+| K1 | C# + .NET (ASP.NET Core Web API); para her yerde `decimal` | Uyum, Görünmezlik | 2026-12-12 | Değiştirildi → K27, K28 |
 | K2 | Kod isimleri Türkçe, Türkçe karakter yok | Sorumluluk, Karmaşıklık | 2026-12-12 | Geçerli |
 | K3 | Arayüz sözleşmesi henüz verilmedi | Uyum | 2026-12-12 | Açık risk |
 | K4 | Proje kullanıcının bilgisayarında yerel klasörde | Sorumluluk | 2026-12-12 | Geçerli |
-| K5 | Hesaplar C#'ta `decimal`; DB'de para kuruş cinsinden tam sayı | Değişkenlik, Görünmezlik | 2026-12-12 | Geçerli |
-| K6 | API testleri bellek içi SQLite kullanır (EF InMemory değil) | Görünmezlik | 2026-12-12 | Geçerli |
-| K7 | `DateTime.Now` yasak; `TimeProvider` kullanılır | Görünmezlik | 2026-12-12 | Geçerli |
-| K8 | `global.json` ile SDK .NET 10.0'a sabitlenir | Uyum | 2026-12-12 | Geçerli |
+| K5 | Hesaplar C#'ta `decimal`; DB'de para kuruş cinsinden tam sayı | Değişkenlik, Görünmezlik | 2026-12-12 | Geçerli (Java: K28) |
+| K6 | API testleri bellek içi SQLite kullanır (EF InMemory değil) | Görünmezlik | 2026-12-12 | Geçerli (Java: K28) |
+| K7 | `DateTime.Now` yasak; `TimeProvider` kullanılır | Görünmezlik | 2026-12-12 | Geçerli (Java: K28) |
+| K8 | `global.json` ile SDK .NET 10.0'a sabitlenir | Uyum | 2026-12-12 | Değiştirildi → K27 |
 | K9 | API uç noktalarında hesap/iş kararı yok; her iş kuralı Cekirdek testiyle doğrulanabilir | Değişkenlik, Görünmezlik, Uyum | 2026-12-12 | Geçerli |
-| K10 | Para tutarları Cekirdek'te `Para` (readonly record struct); kuruş converter yalnızca `Para`'ya | Görünmezlik, Sorumluluk | 2026-12-12 | Geçerli |
-| K11 | Adım 4'te `git init` + `.gitignore`; her adım sonunda commit önerisi, onay kullanıcıda | Sorumluluk, Değişkenlik | 2026-12-12 | Geçerli |
+| K10 | Para tutarları Cekirdek'te `Para` (readonly record struct); kuruş converter yalnızca `Para`'ya | Görünmezlik, Sorumluluk | 2026-12-12 | Geçerli (Java: K28) |
+| K11 | Adım 4'te `git init` + `.gitignore`; her adım sonunda commit önerisi, onay kullanıcıda | Sorumluluk, Değişkenlik | 2026-12-12 | Geçerli (`.gitignore`: K27) |
 | K12 | İş akışları Cekirdek/IsAkislari'nda; veri erişimi Cekirdek'teki `I...Kayitlari` arayüzleriyle, Veri uygular; saf hesaplar ayrı sınıflar | Değişkenlik, Görünmezlik | 2026-12-12 | Geçerli |
-| K13 | `Agirlik` (kg, 3 ondalık → DB'de gram `long`) ve `Oran` (yüzde, 2 ondalık → DB'de ×100 `long`) ayrı tipler; her tipin kendi converter'ı | Görünmezlik, Uyum | 2026-12-12 | Geçerli |
+| K13 | `Agirlik` (kg, 3 ondalık → DB'de gram `long`) ve `Oran` (yüzde, 2 ondalık → DB'de ×100 `long`) ayrı tipler; her tipin kendi converter'ı | Görünmezlik, Uyum | 2026-12-12 | Geçerli (Java: K28) |
 | K14 | Kesinti türleri ve oranları koda sabit yazılmaz; geçerlilik tarihli parametre kayıtlarından okunur | Değişkenlik, Uyum | 2026-12-12 | Geçerli |
-| K15 | `BirimFiyat` tipi (TL/kg, 2 ondalık → DB'de kuruş/kg `long`); `Agirlik × BirimFiyat → Para` ve yuvarlama tipin içinde | Görünmezlik, Değişkenlik | 2026-12-12 | Geçerli |
+| K15 | `BirimFiyat` tipi (TL/kg, 2 ondalık → DB'de kuruş/kg `long`); `Agirlik × BirimFiyat → Para` ve yuvarlama tipin içinde | Görünmezlik, Değişkenlik | 2026-12-12 | Geçerli (Java: K28) |
 | K16 | Hesap zinciri sabit; ağırlık düşümleri (`Agirlik`) ve para kesintileri (`Para`) ayrı kavramlar, ayrı hesaplayıcılar | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-12 | Geçerli |
-| K17 | Çözüm dosyası klasik `.sln` formatında (`.slnx` değil) | Uyum | 2026-12-16 | Geçerli |
-| K18 | API minimal API stilinde (controller yok) | Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
-| K19 | Ortak derleme ayarları `Directory.Build.props`'ta (uyarılar hata sayılır); satır sonları `.gitattributes` ile sabit | Görünmezlik, Uyum | 2026-12-16 | Geçerli |
-| K20 | `Para` en fazla 2 ondalıklı; giriş `TL` (katı) veya `Yuvarla` (hesap sonucu); otomatik dönüşüm yok; negatif serbest; kültürden bağımsız `ToString` | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
-| K21 | `Agirlik` (≤3 ondalık, negatif serbest, `Kg`/`Yuvarla`), `Oran` (≤2 ondalık, 0–100, yalnız katı kapı), `BirimFiyat` (≤2 ondalık, >0, yalnız katı kapı); çarpımlar sonucu kendi tipine çevirip bir kez yuvarlar | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K17 | Çözüm dosyası klasik `.sln` formatında (`.slnx` değil) | Uyum | 2026-12-16 | Değiştirildi → K27 |
+| K18 | API minimal API stilinde (controller yok) | Değişkenlik, Sorumluluk | 2026-12-16 | Değiştirildi → K29 |
+| K19 | Ortak derleme ayarları `Directory.Build.props`'ta (uyarılar hata sayılır); satır sonları `.gitattributes` ile sabit | Görünmezlik, Uyum | 2026-12-16 | Değiştirildi → K27 |
+| K20 | `Para` en fazla 2 ondalıklı; giriş `TL` (katı) veya `Yuvarla` (hesap sonucu); otomatik dönüşüm yok; negatif serbest; kültürden bağımsız `ToString` | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli (Java: K28) |
+| K21 | `Agirlik` (≤3 ondalık, negatif serbest, `Kg`/`Yuvarla`), `Oran` (≤2 ondalık, 0–100, yalnız katı kapı), `BirimFiyat` (≤2 ondalık, >0, yalnız katı kapı); çarpımlar sonucu kendi tipine çevirip bir kez yuvarlar | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli (Java: K28) |
 | K22 | (önerildi, Adım 7 ile birlikte bekliyor) İş kuralı ihlali için `IsKuraliIhlali` + `IsKuraliKodu` | — | — | Bekliyor |
-| K23 | (önerildi, Adım 7 ile birlikte bekliyor) Hesaplayıcılar `static`, girdi/sonuç `sealed record` | — | — | Bekliyor |
-| K24 | Prototip arayüz ayrı Razor Pages projesi (`SiirtFistik.Arayuz`), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, taslak veri bellekte | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K23 | (önerildi, Adım 7 ile birlikte bekliyor) Hesaplayıcılar `static`, girdi/sonuç değişmez tip (Java'da `record`) | — | — | Bekliyor |
+| K24 | Prototip arayüz ayrı Razor Pages projesi (`SiirtFistik.Arayuz`), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, taslak veri bellekte | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli; teknoloji kısmı → K30 |
 | K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir | Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`; SORULAR.md → BELIRSIZLIK_KAYDI.md (6 tür), S-numaraları korunur | Karmaşıklık, Görünmezlik | 2026-12-16 | Geçerli |
+| K27 | Java 21 + Spring Boot 4.2.0 + Maven çok modüllü (cekirdek, veri, api, arayuz); Maven Wrapper, enforcer, `-Xlint:all -Werror` | Uyum, Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K28 | Değer tipleri `private` yapıcılı `final class`, içinde `BigDecimal`; `HALF_UP`; null reddedilir; C# kavramlarının Java karşılıkları | Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K29 | API uç noktaları ince `@RestController` sınıflarında (minimal API yerine) | Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K30 | Prototip arayüz `arayuz` modülünde, Spring MVC + Thymeleaf | Uyum, Sorumluluk | 2026-12-16 | Geçerli |
 
 ## Ayrıntılar
 
@@ -50,6 +54,8 @@ açıklayıp canlı değiştirebilmek).
   farkları birikir. `decimal` onluk tabanda tam çalışır.
 - **Brooks:** Uyum (ödeme tutarı dış kurallara kuruşu kuruşuna uymalı),
   Görünmezlik (kuruş farkı gizli testte yakalanır).
+- **Durum:** Değiştirildi → K27 (dil/çatı), K28 (para tipi `BigDecimal`). "Para
+  asla `double`/`float` değil" kuralı aynen geçerlidir.
 - **Tarih:** 2026-12-12
 
 ### K2 — İsimlendirme
@@ -89,6 +95,8 @@ açıklayıp canlı değiştirebilmek).
   hem kesinlik hem SQL toplama korunur. Hesapların C#'ta olması iş
   kurallarını veritabanı olmadan test edilebilir kılar.
 - **Brooks:** Değişkenlik (kural tek yerde değişir), Görünmezlik (birim testi).
+- **Java karşılığı (K28):** `decimal` → `BigDecimal`; EF value converter →
+  JPA `AttributeConverter`; `AwayFromZero` → `RoundingMode.HALF_UP`.
 - **Tarih:** 2026-12-12
 
 ### K6 — Test veritabanı
@@ -98,6 +106,7 @@ açıklayıp canlı değiştirebilmek).
   benzersizlik kurallarını ve SQL çevirisini denetlemez. Bellek içi SQLite,
   üretimdekiyle aynı motoru kullanır, testler gerçeği yansıtır.
 - **Brooks:** Görünmezlik.
+- **Java karşılığı (K28):** EF yerine JPA; test veritabanı yine bellek içi SQLite.
 - **Tarih:** 2026-12-12
 
 ### K7 — Zaman
@@ -106,6 +115,8 @@ açıklayıp canlı değiştirebilmek).
 - **Gerekçe:** Günlük fiyat, teslim tarihi ve raporlar tarihe bağlıdır.
   Testlerde tarih sabitlenebilmelidir, yoksa testler güne göre değişir.
 - **Brooks:** Görünmezlik.
+- **Java karşılığı (K28):** `TimeProvider` → `java.time.Clock` enjekte edilir;
+  `LocalDate.now()` / `Instant.now()` argümansız çağrılmaz.
 - **Tarih:** 2026-12-12
 
 ### K8 — SDK sürümü
@@ -116,6 +127,7 @@ açıklayıp canlı değiştirebilmek).
   sürüm. Hocanın bilgisayarında farklı SDK ile derlenip farklı davranması
   engellenir.
 - **Brooks:** Uyum.
+- **Durum:** Değiştirildi → K27 (Maven Wrapper + enforcer).
 - **Tarih:** 2026-12-12
 
 ### K9 — İş kuralları API'de değil
@@ -147,6 +159,7 @@ açıklayıp canlı değiştirebilmek).
   uygulanması, ağırlık gibi kuruşla ilgisi olmayan değerlerin yanlışlıkla
   kuruşa çevrilmesini önler.
 - **Brooks:** Görünmezlik (tip hatası derlemede yakalanır), Sorumluluk.
+- **Java karşılığı (K28):** `readonly record struct` yerine `final class`, içinde `BigDecimal`.
 - **Tarih:** 2026-12-12
 
 ### K11 — Sürüm kontrolü
@@ -157,6 +170,7 @@ açıklayıp canlı değiştirebilmek).
   Hafta 11 değişikliğinin farkı (diff) tek commit olarak gösterilebilir.
   Veritabanı dosyası ve derleme çıktıları repoya girmez.
 - **Brooks:** Sorumluluk, Değişkenlik.
+- **Not (K27):** `.gitignore` Java'ya göre güncellendi (`target/`, `.idea/`, `*.iml`, `*.db`).
 - **Tarih:** 2026-12-12
 
 ### K12 — İş akışlarının yeri ve veri erişimi
@@ -192,6 +206,7 @@ açıklayıp canlı değiştirebilmek).
 - **Açık nokta (kapandı → K15):** Birim fiyat (TL/kg) ayrı tip değildi; K15
   ile `BirimFiyat` tipi eklendi.
 - **Brooks:** Görünmezlik, Uyum.
+- **Java karşılığı (K28):** `final class`; converter'lar JPA `AttributeConverter`.
 - **Tarih:** 2026-12-12
 
 ### K14 — Kesinti parametreleri
@@ -224,6 +239,7 @@ açıklayıp canlı değiştirebilmek).
   koymak "tutar nasıl hesaplanır" sorusunun cevabını tek satıra indirir ve
   kg × kg, TL × TL gibi anlamsız çarpımları derlemede engeller.
 - **Brooks:** Görünmezlik, Değişkenlik.
+- **Java karşılığı (K28):** `final class`; çarpım `birimFiyat.tutar(agirlik)`.
 - **Tarih:** 2026-12-12
 
 ### K16 — Hesap zinciri; ağırlık düşümü ≠ para kesintisi
@@ -272,6 +288,7 @@ açıklayıp canlı değiştirebilmek).
   Visual Studio sürümleri onu açamaz. Hocanın bilgisayarındaki sürüm
   bilinmediğinden her yerde açılan format seçildi.
 - **Brooks:** Uyum.
+- **Durum:** Değiştirildi → K27 (çözüm dosyası yerine üst `pom.xml`).
 - **Tarih:** 2026-12-16
 
 ### K18 — Minimal API
@@ -285,6 +302,7 @@ açıklayıp canlı değiştirebilmek).
   bağlanacağı bilinmiyor; düz HTTP ile çağrılırsa yönlendirme testleri
   bozabilir. S2 cevaplanınca yeniden değerlendirilecek.
 - **Brooks:** Değişkenlik, Sorumluluk.
+- **Durum:** Değiştirildi → K29. HTTPS VARSAYIMı (S2) K29'a taşındı.
 - **Tarih:** 2026-12-16
 
 ### K19 — Ortak derleme ayarları ve satır sonları
@@ -298,6 +316,7 @@ açıklayıp canlı değiştirebilmek).
   sabitlemesi farklı bilgisayarlarda sahte "her satır değişti" farklarını
   önler.
 - **Brooks:** Görünmezlik, Uyum.
+- **Durum:** Değiştirildi → K27 (üst `pom.xml`; `.gitattributes` güncellendi).
 - **Tarih:** 2026-12-16
 
 ### K20 — `Para` tipinin kuralları
@@ -326,6 +345,10 @@ açıklayıp canlı değiştirebilmek).
   `ToEven`'a çevrildiğinde 3 testin kırıldığı görüldü; testler kuralı
   gerçekten denetliyor.
 - **Brooks:** Görünmezlik, Değişkenlik, Sorumluluk.
+- **Java karşılığı (K28):** `cekirdek/.../degerler/Para.java`; kapılar `Para.tl`,
+  `Para.yuvarla`, `kurus()` / `Para.kurustan`; liste toplamı `Para.hepsiniTopla`;
+  hata tipi `IllegalArgumentException`. Kanıt Java'da yeniden yapıldı: `ParaTest`,
+  `HALF_EVEN` → 3 test kırıldı.
 - **Tarih:** 2026-12-16
 
 ### K21 — `Agirlik`, `Oran`, `BirimFiyat` tipleri
@@ -371,6 +394,12 @@ açıklayıp canlı değiştirebilmek).
   görüldü: ağırlık yuvarlaması `ToEven` → 2 test; oran üst sınırı kaldırıldı
   → 2 test; sıfır fiyata izin verildi → 2 test.
 - **Brooks:** Görünmezlik, Değişkenlik, Sorumluluk.
+- **Java karşılığı (K28):** Adlar küçük harfle başlar (`Agirlik.kg`, `Oran.yuzde`,
+  `BirimFiyat.tlKg`, `kilogram()`, `bazPuan()` …); aralık hatası da
+  `IllegalArgumentException`; `agirlik * fiyat` → `birimFiyat.tutar(agirlik)` (tek
+  yön). `default(BirimFiyat)` sınırı Java'da yoktur. Kanıt Java'da yeniden
+  yapıldı: 84 test (Para 31, Agirlik 22, Oran 16, BirimFiyat 15); aynı üç
+  bozma denemesi yine 2'şer test kırdı.
 - **Tarih:** 2026-12-16
 
 ### K24 — Prototip arayüz ayrı bir Razor Pages projesi
@@ -384,6 +413,8 @@ açıklayıp canlı değiştirebilmek).
   ekranlarını oraya koymak gizli testlerde risk yaratır. Kuralların JavaScript'te
   ikinci kez yazılması ekranla kodun ayrışmasına yol açardı (K9).
 - **Brooks:** Uyum, Değişkenlik, Sorumluluk.
+- **Durum:** Kapsam kararı geçerli; teknoloji (Razor Pages) → K30. Proje adı
+  artık `arayuz` modülü.
 - **Tarih:** 2026-12-16
 
 ### K25 — Gereksinim belgelerinin tek kaynağı `docs/`
@@ -408,27 +439,103 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Karmaşıklık, Görünmezlik.
 - **Tarih:** 2026-12-16
 
+### K27 — Java 21 + Spring Boot + Maven
+- **Karar:** Kod Java 21 ile yazılır. Çatı Spring Boot 4.2.0 (üst pom
+  `spring-boot-starter-parent`), derleme aracı Maven, çok modüllü:
+  `cekirdek` (bağımlılıksız; Spring bile yok), `veri` → cekirdek,
+  `api` → veri, cekirdek; `arayuz` → cekirdek. Testler her modülün
+  `src/test/java` klasöründe, JUnit 5 ile.
+  - Maven Wrapper (`mvnw`, `mvnw.cmd`) Maven 3.9.16'yı sabitler; kimse Maven
+    kurmak zorunda değildir. Komut: `.\mvnw.cmd verify`.
+  - `maven-enforcer-plugin`: Java ≥ 21 ve Maven ≥ 3.9 değilse derleme baştan
+    durur. Derleyici `--release 21` ile çalıştığı için daha yeni bir JDK aynı
+    kodu üretir; bu yüzden üst sınır konmadı.
+  - `-Xlint:all -Werror`: tüm uyarılar açık, uyarı = hata (K19'un karşılığı).
+  - `.gitattributes`: metin LF; `mvnw` LF, `*.cmd` CRLF. `.gitignore`: `target/`,
+    `*.db`, IDE dosyaları.
+- **Gerekçe:** Kullanıcının isteği (dersin dili Java). C# sürümü 957a240
+  commit'inde duruyor; kurallar ve testler birebir taşındı (J1–J3).
+- **Değiştirdiği kararlar:** K1 (dil/çatı), K8, K17, K19.
+- **Brooks:** Uyum, Görünmezlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
+### K28 — Değer tiplerinin Java tasarımı ve C# karşılıkları
+- **Karar:**
+  - `Para`, `Agirlik`, `Oran`, `BirimFiyat` `private` yapıcılı `final class`.
+    `record` değil: record'un yapıcısı gizlenemez, kapılar atlanabilirdi.
+  - İçerik `BigDecimal`; ölçek yapıcıda `setScale(n, UNNECESSARY)` ile
+    sabitlenir. Hem `BigDecimal.equals`'ın ölçek tuzağını (1.5 ≠ 1.50) kapatır
+    hem de kapıdan fazla ondalık sızarsa hata verir.
+  - Operatör yerine metot: `topla`, `cikar`, `negatif`, `kucuktur`,
+    `buyuktur`, `kucukVeyaEsittir`, `buyukVeyaEsittir`, `compareTo`.
+  - `null` her kapıda `Objects.requireNonNull` ile reddedilir (C#'taki
+    `default(...)` sorununun karşılığı).
+  - `toString` `BigDecimal.toPlainString()` kullanır; yerel ayardan bağımsızdır.
+  - Hatalı girişte `IllegalArgumentException` (ondalık ve aralık için aynı).
+
+  | C# | Java |
+  |---|---|
+  | `decimal` | `BigDecimal` |
+  | `MidpointRounding.AwayFromZero` | `RoundingMode.HALF_UP` |
+  | `Para.TL`, `Para.Yuvarla`, `Para.Topla(liste)` | `Para.tl`, `Para.yuvarla`, `Para.hepsiniTopla(liste)` |
+  | `Kurus`, `Gram`, `BazPuan`, `KurusKg` | `kurus()`, `gram()`, `bazPuan()`, `kurusKg()` |
+  | `agirlik * birimFiyat` | `birimFiyat.tutar(agirlik)` |
+  | EF Core value converter | JPA `AttributeConverter` |
+  | `TimeProvider` | `java.time.Clock` |
+  | xUnit `[Theory]`/`[InlineData]` | JUnit 5 `@ParameterizedTest`/`@CsvSource` |
+- **Gerekçe:** K10, K13, K15, K20, K21'deki kurallar değişmedi; yalnızca dilin
+  araçları değişti. Bu tablo savunmada "C#'taki X Java'da nerede?" sorusunun
+  cevabıdır.
+- **Kanıt:** 84 test geçiyor; yuvarlama, ölçek, oran üst sınırı ve sıfır fiyat
+  kuralları tek tek bozulunca testler kırıldı (J2, J3).
+- **Brooks:** Görünmezlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
+### K29 — İnce `@RestController`
+- **Karar:** Uç noktalar Spring MVC `@RestController` sınıflarında durur
+  (her kaynak için bir sınıf, ör. `OdemeController`). Metot gövdesi yalnızca
+  isteği okur, cekirdek'i çağırır, sonucu DTO'ya çevirir (K9).
+- **VARSAYIM (DOĞRULANMALI) — S2:** HTTP→HTTPS yönlendirmesi yok; Spring Boot
+  bunu varsayılan olarak yapmaz (`ApiUygulamasi`). S2 cevaplanınca yeniden
+  değerlendirilecek.
+- **Gerekçe:** Java'da minimal API'nin doğrudan karşılığı yok; Spring'de
+  standart ve hocanın tanıdığı yol controller'dır. İncelik kuralı K9 ile korunur.
+- **Değiştirdiği karar:** K18.
+- **Brooks:** Değişkenlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
+### K30 — Prototip arayüz: Spring MVC + Thymeleaf
+- **Karar:** K24'teki prototip arayüz `arayuz` modülünde, Spring MVC +
+  Thymeleaf şablonlarıyla yazılır. Yalnızca cekirdek'e bağlıdır. `docs/*.md`
+  belgelerini Markdown → HTML çevirerek gösterir (K25); kütüphane seçimi A4
+  adımında yapılacak.
+- **Gerekçe:** Razor Pages'in Java'daki en yakın karşılığı; sunucu tarafında
+  HTML üretir, hesapları cekirdek'ten alır, JavaScript'te kural tekrarı olmaz.
+- **Değiştirdiği karar:** K24'ün teknoloji kısmı.
+- **Brooks:** Uyum, Sorumluluk.
+- **Tarih:** 2026-12-16
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
 |------|----------|-----------|------|
-| Yuvarlama yöntemi | 2 ondalık, yarım yukarı (`AwayFromZero`) | `Para.YuvarlamaKurali` | S9 |
+| Yuvarlama yöntemi | 2 ondalık, yarım yukarı (`HALF_UP`) | `Para.YUVARLAMA_KURALI` | S9 |
 | Yuvarlama seviyesi | Her fişin brüt tutarı ayrı yuvarlanır; ödeme brütü = yuvarlanmış fiş tutarlarının toplamı | `OdemeHesaplayici` | S9 |
 | Kesinti seviyesi | Kesintiler ödeme brüt toplamı üzerinden, her tür için bir kez hesaplanıp yuvarlanır | `KesintiHesaplayici` | S9 |
 | Fiyat tarihi | Fişin teslim (tartım) tarihindeki fiyat uygulanır | `FiyatBelirlemeKurali` | S7 (S14 ile birlikte) |
 | Fiyat ve kalite | Her kalite sınıfının o gün için ayrı birim fiyatı vardır (tarih + sınıf → fiyat) | `FiyatBelirlemeKurali` | S6 |
 | Kesinti oranı tarihi | Ödeme tarihinde geçerli oran | `KesintiHesaplayici` | S14 (S7 ile birlikte) |
-| Hassasiyet | Ağırlık 3, oran 2, birim fiyat 2 ondalık | `OndalikBasamak` sabiti: `Agirlik`, `Oran`, `BirimFiyat` | S5, S9 |
+| Hassasiyet | Ağırlık 3, oran 2, birim fiyat 2 ondalık | `ONDALIK_BASAMAK` sabiti: `Agirlik`, `Oran`, `BirimFiyat` | S5, S9 |
 | Net ağırlığın zamanı | Fiş oluşurken hesaplanır ve fişte saklanır; ödemede yeniden hesaplanmaz | `NetAgirlikHesaplayici` (fiş oluşturma akışında) | S4 |
 | Düşüm tabanı | Nem ve yabancı madde düşümleri (brüt − dara) üzerinden, zincirleme değil; eşik yok | `NetAgirlikHesaplayici` | S4 |
-| Ağırlık yuvarlama | Her düşüm grama, yarım yukarı | `Agirlik.YuvarlamaKurali` | S4, S5 |
-| Oran aralığı | 0–100 (ikisi dahil) | `Oran.Yuzde` | S6, S8 |
-| Birim fiyat aralığı | Sıfırdan büyük | `BirimFiyat.TLKg` | S7 |
+| Ağırlık yuvarlama | Her düşüm grama, yarım yukarı | `Agirlik.YUVARLAMA_KURALI` | S4, S5 |
+| Oran aralığı | 0–100 (ikisi dahil) | `Oran.yuzde` | S6, S8 |
+| Birim fiyat aralığı | Sıfırdan büyük | `BirimFiyat.tlKg` | S7 |
 | Avans > net alacak | Net ödeme 0; kalan avans açık kalır, sonraki ödemede mahsup edilir | `OdemeHesaplayici` | S10 |
 | Avans mahsup sırası | En eski avanstan başlanır; kısmen mahsup edilen avansın kalanı açık kalır | `OdemeHesaplayici` | S10 |
 | Kesinti matrahı | Kesintiler avanstan önce, ödeme brütü üzerinden; avans kesinti tutarını azaltmaz | `KesintiHesaplayici` | S8, S10 |
 | Ödeme kapsamı | Üreticinin ödenmemiş fişlerinin hepsi tek seferde ödenir; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır | `OdemeServisi` | S10, S11 |
-| HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `Api/Program.cs` | S2 |
+| HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `api/.../ApiUygulamasi.java` (K29) | S2 |
 | Dara girişi | Dara toplam kg olarak girilir (çuval sayısı × birim dara hesabı yok) | `NetAgirlikHesaplayici` (girdi) | S4 |
 | "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |
 

@@ -32,31 +32,35 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 
 | No | Karar |
 |----|-------|
-| K1 | C# + .NET (ASP.NET Core Web API). Para her yerde `decimal`; `double`/`float` yasak. |
+| K1 | ~~C# + .NET~~ → K27, K28. Para her yerde `BigDecimal`; `double`/`float` yasak. |
 | K2 | Kod isimleri Türkçe, Türkçe karakter yok (`Uretici`, `KantarFisi`, `GunlukFiyat`). |
 | K3 | Arayüz sözleşmesi henüz yok; API katmanı ince, iş kuralları ondan bağımsız. |
 | K4 | Proje kullanıcının bilgisayarında yerel klasörde. |
-| K5 | Hesaplar C#'ta `decimal`; DB'de para kuruş cinsinden `long`/`INTEGER` (EF value converter). Yuvarlama tek yardımcı sınıfta — kural VARSAYIM (DOĞRULANMALI). |
-| K6 | API testleri bellek içi SQLite (`DataSource=:memory:`), EF InMemory değil. |
-| K7 | `DateTime.Now`/`UtcNow` yasak; `TimeProvider` enjekte edilir. |
-| K8 | `global.json` SDK'yı .NET 10.0.x'e sabitler. |
-| K9 | API uç noktalarında hesap/iş kararı yok; her iş kuralı bir Cekirdek testiyle doğrulanabilir. |
-| K10 | Para tutarları Cekirdek'te `Para` (readonly record struct, içinde decimal); kuruş converter yalnızca `Para`'ya. Ağırlık, oran, birim fiyat `Para` değil — hassasiyetleri VARSAYIM (DOĞRULANMALI). |
-| K11 | `git init` + `.gitignore` (bin/, obj/, *.db, .vs/). Her adım sonunda commit öner; commit'i kullanıcı onaylar, kendiliğinden commit yok. |
-| K12 | İş akışları `Cekirdek/IsAkislari`; veri erişimi Cekirdek'teki `I...Kayitlari` arayüzleriyle, Veri uygular. Saf hesaplar ve kurallar (`...Hesaplayici`, `FiyatBelirlemeKurali`) G/Ç yapmaz. |
+| K5 | Hesaplar `BigDecimal`; DB'de para kuruş cinsinden `long`/`INTEGER` (JPA converter). Yuvarlama tek yerde — kural VARSAYIM (DOĞRULANMALI). |
+| K6 | API testleri bellek içi SQLite (`:memory:`), sahte veritabanı değil. |
+| K7 | `LocalDate.now()`/`Instant.now()` argümansız yasak; `java.time.Clock` enjekte edilir. |
+| K8 | ~~global.json~~ → K27. |
+| K9 | API uç noktalarında hesap/iş kararı yok; her iş kuralı bir cekirdek testiyle doğrulanabilir. |
+| K10 | Para tutarları cekirdek'te `Para` tipiyle; kuruş converter yalnızca `Para`'ya. Ağırlık, oran, birim fiyat `Para` değil — hassasiyetleri VARSAYIM (DOĞRULANMALI). |
+| K11 | `git init` + `.gitignore` (`target/`, `*.db`, IDE). Her adım sonunda commit öner; commit'i kullanıcı onaylar, kendiliğinden commit yok. |
+| K12 | İş akışları `cekirdek/.../isakislari`; veri erişimi cekirdek'teki `I...Kayitlari` arayüzleriyle, veri modülü uygular. Saf hesaplar ve kurallar (`...Hesaplayici`, `FiyatBelirlemeKurali`) G/Ç yapmaz. |
 | K13 | `Agirlik` (kg, 3 ondalık → DB gram `long`), `Oran` (yüzde, 2 ondalık → DB ×100 `long`). Her tipin kendi katı converter'ı. |
 | K14 | Kesinti türü/oranı koda yazılmaz; geçerlilik tarihli parametre kayıtlarından (oran, başlangıç, bitiş) okunur. |
-| K15 | `BirimFiyat` (TL/kg, 2 ondalık → DB kuruş/kg `long`); `Agirlik × BirimFiyat → Para` ve yuvarlama tipin içinde. |
+| K15 | `BirimFiyat` (TL/kg, 2 ondalık → DB kuruş/kg `long`); `birimFiyat.tutar(agirlik) → Para`, yuvarlama tipin içinde. |
 | K16 | Hesap zinciri: brüt kg → düşümler (`NetAgirlikHesaplayici`) → net kg × `BirimFiyat` → fiş tutarı → kesintiler (`KesintiHesaplayici`) → avans mahsubu → net ödeme. Düşüm ≠ kesinti. |
-| K17 | Çözüm dosyası klasik `.sln` (`.slnx` değil). |
-| K18 | Minimal API (controller yok). HTTPS yönlendirmesi kaldırıldı — VARSAYIM (DOĞRULANMALI), S2. |
-| K19 | `Directory.Build.props`: net10.0, Nullable, ImplicitUsings, uyarılar = hata. `.csproj`'da bu ayarlar tekrarlanmaz. `.gitattributes`: LF (`.sln` CRLF). |
-| K20 | `Para` ≤ 2 ondalık; giriş `Para.TL` (katı) / `Para.Yuvarla` (hesap sonucu, yuvarlamanın tek yeri); `decimal`'den otomatik dönüşüm yok; negatif serbest; `ToString` kültürden bağımsız. Değer tipleri `Cekirdek/Degerler/`. |
-| K21 | `Agirlik` (≤3 ondalık, `Kg`/`Yuvarla`, negatif serbest), `Oran` (≤2 ondalık, 0–100, yalnız `Yuzde`), `BirimFiyat` (≤2 ondalık, >0, yalnız `TLKg`). Çarpımlar: `Agirlik.Yuzdesi(Oran)`, `Para.Yuzdesi(Oran)`, `Agirlik * BirimFiyat → Para`; yuvarlama dönüşümde bir kez. |
-| K22–K23 | Önerildi, Adım 7 (`NetAgirlikHesaplayici`) ile birlikte bekliyor: `IsKuraliIhlali` + `IsKuraliKodu`; hesaplayıcılar `static`, girdi/sonuç `sealed record`. |
-| K24 | Prototip arayüz: `src/SiirtFistik.Arayuz` (Razor Pages), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, uydurma hesap yok, "TASLAK VERİ" bellekte. Api'ye dokunmaz. |
+| K17 | ~~.sln~~ → K27. |
+| K18 | ~~Minimal API~~ → K29. |
+| K19 | ~~Directory.Build.props~~ → K27. |
+| K20 | `Para` ≤ 2 ondalık; giriş `Para.tl` (katı) / `Para.yuvarla` (hesap sonucu, yuvarlamanın tek yeri); `BigDecimal`'den otomatik dönüşüm yok; negatif serbest; `toString` yerel ayardan bağımsız. Değer tipleri `cekirdek/.../degerler/`. |
+| K21 | `Agirlik` (≤3 ondalık, `kg`/`yuvarla`, negatif serbest), `Oran` (≤2 ondalık, 0–100, yalnız `yuzde`), `BirimFiyat` (≤2 ondalık, >0, yalnız `tlKg`). Çarpımlar: `agirlik.yuzdesi(oran)`, `para.yuzdesi(oran)`, `birimFiyat.tutar(agirlik)`; yuvarlama dönüşümde bir kez. |
+| K22–K23 | Önerildi, Adım 7 (`NetAgirlikHesaplayici`) ile birlikte bekliyor: `IsKuraliIhlali` + `IsKuraliKodu`; hesaplayıcılar `static`, girdi/sonuç değişmez tip (Java `record`). |
+| K24 | Prototip arayüz `arayuz` modülünde (teknoloji: K30), yalnız cekirdek'e bağlı, hesapları cekirdek'ten alır, uydurma hesap yok, "TASLAK VERİ" bellekte. Api'ye dokunmaz. |
 | K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir, kopyalamaz. |
 | K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`. Belirsizlikler `docs/BELIRSIZLIK_KAYDI.md`'de, 6 türle; S-numaraları korunur. |
+| K27 | Java 21 + Spring Boot 4.2.0 + Maven çok modüllü; Maven Wrapper (3.9.16), enforcer (Java ≥ 21), `-Xlint:all -Werror`; `.gitattributes` LF (`*.cmd` CRLF). |
+| K28 | Değer tipleri `private` yapıcılı `final class` (record değil), içinde `BigDecimal`, ölçek sabit; `HALF_UP`; null reddedilir; operatör yerine `topla`/`cikar`/`kucuktur`…; C#→Java karşılık tablosu KARARLAR'da. |
+| K29 | Uç noktalar ince `@RestController` sınıflarında. HTTPS yönlendirmesi yok — VARSAYIM (DOĞRULANMALI), S2. |
+| K30 | Prototip arayüz: Spring MVC + Thymeleaf; Markdown kütüphanesi A4'te seçilecek. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -77,17 +81,22 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 
 ## Proje yapısı
 
-Bağımlılık yönü: `Api → Veri → Cekirdek` (Cekirdek hiçbir projeyi tanımaz).
+Bağımlılık yönü: `api → veri → cekirdek`, `arayuz → cekirdek` (cekirdek hiçbir
+modülü ve hiçbir çatıyı tanımaz). Paketler `siirtfistik.<modul>`.
 
-- `src/SiirtFistik.Cekirdek` — `Para`/`Agirlik`/`Oran`/`BirimFiyat`, iş kuralları, hesaplayıcılar, `IsAkislari/`, `I...Kayitlari` arayüzleri
-- `src/SiirtFistik.Veri` — EF Core + SQLite, `I...Kayitlari` uygulamaları, tip converter'ları
-- `src/SiirtFistik.Api` — uç noktalar ve DTO'lar (sözleşme katmanı, hesap yok)
-- `tests/SiirtFistik.Cekirdek.Testler`, `tests/SiirtFistik.Api.Testler`
+- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`), iş kuralları, hesaplayıcılar, `isakislari/`, `I...Kayitlari` arayüzleri
+- `veri` — JPA + SQLite, `I...Kayitlari` uygulamaları, tip converter'ları
+- `api` — Spring Boot uygulaması (`ApiUygulamasi`), uç noktalar ve DTO'lar (sözleşme katmanı, hesap yok)
+- `arayuz` — prototip ekranlar ve gereksinim belgeleri görünümü (Thymeleaf)
+- Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
 
-Komutlar (kökte): `dotnet build SiirtFistik.sln`, `dotnet test SiirtFistik.sln`
+Komutlar (kökte, Maven kurulu olmasa da çalışır):
+- `.\mvnw.cmd verify` — tüm modülleri derler, tüm testleri çalıştırır
+- `.\mvnw.cmd -pl cekirdek test` — yalnızca cekirdek testleri
 
 ## Teknoloji
 
-- .NET 10 SDK (global.json), C#, ASP.NET Core Web API
-- SQLite + Entity Framework Core
-- xUnit + WebApplicationFactory (Microsoft.AspNetCore.Mvc.Testing)
+- Java 21 (Temurin), Maven 3.9.16 (Maven Wrapper ile sabit)
+- Spring Boot 4.2.0 (Spring MVC, Thymeleaf)
+- SQLite + JPA (veri katmanı yazılırken eklenecek)
+- JUnit 5 (`@ParameterizedTest`), Spring Boot Test (MockMvc)

@@ -44,7 +44,7 @@ kural değiştirilir ve testi güncellenir.
 | ID | Konu | Tür | Durum | Geçici seçim | Etkilediği yer |
 |----|------|-----|-------|--------------|----------------|
 | S1 | Arayüz sözleşmesinin biçimi | Eksiklik | AÇIK | — | Api, DTO'lar (K3) |
-| S2 | Gizli testlerin sistemi çağırma biçimi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): HTTPS yönlendirmesi yok | `Api/Program.cs` (K18) |
+| S2 | Gizli testlerin sistemi çağırma biçimi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): HTTPS yönlendirmesi yok | `api/.../ApiUygulamasi.java` (K29) |
 | S3 | Üreticiyi ne tanımlar? | Eksiklik, Sözcüksel | AÇIK | — | Üretici kaydı |
 | S4 | Net ağırlık ve düşüm kuralları | Sözcüksel, Yapısal | AÇIK | VARSAYIM (DOĞRULANMALI) | `NetAgirlikHesaplayici` (K16) |
 | S5 | Ağırlık hassasiyeti | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): 3 ondalık | `Agirlik` (K13, K21) |
@@ -82,7 +82,7 @@ kural değiştirilir ve testi güncellenir.
   gövde bekleniyor?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** — (Şimdilik API katmanı ince tutuluyor, iş kuralları ondan bağımsız: K3, K9.)
-- **Etkilediği yer:** `SiirtFistik.Api`, DTO'lar.
+- **Etkilediği yer:** `api` modülü, DTO'lar.
 
 ### S2 — Gizli testlerin sistemi çağırma biçimi
 - **İlgili ifade / kural:** "Gizli kabul testleri olacak."
@@ -96,7 +96,7 @@ kural değiştirilir ve testi güncellenir.
   Testler uygulamaya `http://` ile mi `https://` ile mi bağlanacak?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): HTTP→HTTPS yönlendirmesi kaldırıldı (K18); düz HTTP ile de çağrılabilir.
-- **Etkilediği yer:** `Api/Program.cs`.
+- **Etkilediği yer:** `api/.../ApiUygulamasi.java` (K29).
 
 ## B. Üretici kaydı
 
