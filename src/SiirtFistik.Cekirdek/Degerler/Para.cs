@@ -67,6 +67,13 @@ public readonly record struct Para : IComparable<Para>
     public static Para Kurustan(long kurus) => new(kurus / 100m);
 
     /// <summary>
+    /// Bu tutarın verilen oran kadarı, kuruşa yuvarlanmış (K21). Kesintiler
+    /// bununla hesaplanır: odemeBrutu.Yuzdesi(stopajOrani).
+    /// Ara sonuç (ör. 10,25 × %2 = 0,205) yalnızca bu satırda yaşar.
+    /// </summary>
+    public Para Yuzdesi(Oran oran) => Yuvarla(Tutar * oran.Kesir);
+
+    /// <summary>
     /// Tutarları toplar. LINQ'in Sum() metodu özel tiplerde çalışmadığı için var.
     /// Boş listenin toplamı <see cref="Sifir"/>'dır.
     /// </summary>

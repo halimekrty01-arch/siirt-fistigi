@@ -55,6 +55,19 @@ public class ParaTestleri
         Assert.Equal(Para.TL(D(beklenen)), Para.Yuvarla(D(girdi)));
     }
 
+    [Theory]
+    [InlineData("20.50", "2", "0.41")]  // S9 örneği: toplamda kesinti
+    [InlineData("10.25", "2", "0.21")]  // 0,205 → yarım kuruş yukarı
+    [InlineData("100", "0", "0")]
+    [InlineData("100", "100", "100")]
+    [InlineData("-10.25", "2", "-0.21")]
+    public void Yuzdesi_OranKadariniKurusaYuvarlar(string tutar, string yuzde, string beklenen)
+    {
+        var sonuc = Para.TL(D(tutar)).Yuzdesi(Oran.Yuzde(D(yuzde)));
+
+        Assert.Equal(Para.TL(D(beklenen)), sonuc);
+    }
+
     [Fact]
     public void Cikarma_NegatifSonucaIzinVerir()
     {

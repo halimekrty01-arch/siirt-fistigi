@@ -34,6 +34,7 @@ açıklayıp canlı değiştirebilmek).
 | K18 | API minimal API stilinde (controller yok) | Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K19 | Ortak derleme ayarları `Directory.Build.props`'ta (uyarılar hata sayılır); satır sonları `.gitattributes` ile sabit | Görünmezlik, Uyum | 2026-12-16 | Geçerli |
 | K20 | `Para` en fazla 2 ondalıklı; giriş `TL` (katı) veya `Yuvarla` (hesap sonucu); otomatik dönüşüm yok; negatif serbest; kültürden bağımsız `ToString` | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K21 | `Agirlik` (≤3 ondalık, negatif serbest, `Kg`/`Yuvarla`), `Oran` (≤2 ondalık, 0–100, yalnız katı kapı), `BirimFiyat` (≤2 ondalık, >0, yalnız katı kapı); çarpımlar sonucu kendi tipine çevirip bir kez yuvarlar | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 
 ## Ayrıntılar
 
@@ -322,6 +323,51 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Görünmezlik, Değişkenlik, Sorumluluk.
 - **Tarih:** 2026-12-16
 
+### K21 — `Agirlik`, `Oran`, `BirimFiyat` tipleri
+- **Karar:** (`Cekirdek/Degerler/`) Üçü de `Para`'nın kalıbını izler (gizli
+  yapıcı, sabit ölçek, kültürden bağımsız `ToString`). Farklar:
+
+  | | `Agirlik` | `Oran` | `BirimFiyat` |
+  |---|---|---|---|
+  | Değer özelliği | `Kilogram` | `YuzdeDegeri` | `TLKgDegeri` |
+  | Ondalık | 3 | 2 | 2 |
+  | Veritabanı `long` | `Gram` / `Gramdan` | `BazPuan` / `BazPuandan` | `KurusKg` / `KurusKgdan` |
+  | Katı kapı | `Agirlik.Kg` | `Oran.Yuzde` | `BirimFiyat.TLKg` |
+  | Yuvarlayan kapı | `Agirlik.Yuvarla` (grama) | yok | yok |
+  | Aralık | serbest (negatif dahil) | 0–100 | > 0 |
+
+  Çarpımlar sonucu kendi tipine çevirir ve yuvarlama bu dönüşümde bir kez
+  yapılır:
+  - `agirlik.Yuzdesi(oran)` → `Agirlik` (grama) — düşümler için
+  - `para.Yuzdesi(oran)` → `Para` (kuruşa) — kesintiler için
+  - `agirlik * birimFiyat` (iki yönde) → `Para` (kuruşa) — fiş tutarı için
+
+  Ondalık kontrolü her tipte ayrıdır; ortak yardımcı sınıf yoktur (her dosya
+  tek başına okunur, kurallar bağımsız değişebilir). `Oran` ve `BirimFiyat`'ın
+  veritabanı kapıları (`BazPuandan`, `KurusKgdan`) da aynı kurallardan geçer;
+  bozuk veritabanı değeri sessizce kabul edilmez.
+- **VARSAYIM:**
+  - `Agirlik.YuvarlamaKurali`: yarım gram sıfırdan uzağa (S4, S5); `Para`'nın
+    kuralından bağımsız sabit.
+  - `Oran` 0–100 aralığında (S6: kalite katsayısı %100'ü aşarsa gevşetilir ya
+    da ayrı `Katsayi` tipi açılır).
+  - `BirimFiyat` sıfırdan büyük (sıfır/eksi fiyat yanlış giriş sayılır).
+  - Hatalı girişte `ArgumentException` (ondalık) ve
+    `ArgumentOutOfRangeException` (aralık).
+- **Bilinen sınır:** `default(BirimFiyat)` C# struct kuralı gereği yapıcıyı
+  atlar ve 0 TL/kg olur. Fiyat yalnızca `TLKg`/`KurusKgdan` ile oluşturulur.
+- **Gerekçe:** Oran ve fiyat hiçbir zaman hesapla üretilmez; yuvarlayan kapı
+  olmaması, cihazdan ya da kullanıcıdan gelen fazla hassas değerin sessizce
+  değiştirilmesini engeller. Çarpımın sonucu kendi tipine dönüştürmesi, ara
+  sonucun bir değişkende saklanıp yanlışlıkla iki kez yuvarlanmasını ya da
+  hiç yuvarlanmamasını imkânsız kılar.
+- **Kanıt:** 82 test (Para 31, Agirlik 21, Oran 15, BirimFiyat 15; `[Theory]`
+  satırları dahil). Her kural geçici olarak bozuldu ve testlerin kırıldığı
+  görüldü: ağırlık yuvarlaması `ToEven` → 2 test; oran üst sınırı kaldırıldı
+  → 2 test; sıfır fiyata izin verildi → 2 test.
+- **Brooks:** Görünmezlik, Değişkenlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM | Kodda yeri | Soru |
@@ -332,10 +378,12 @@ açıklayıp canlı değiştirebilmek).
 | Fiyat tarihi | Fişin teslim (tartım) tarihindeki fiyat uygulanır | `FiyatBelirlemeKurali` | S7 (S14 ile birlikte) |
 | Fiyat ve kalite | Her kalite sınıfının o gün için ayrı birim fiyatı vardır (tarih + sınıf → fiyat) | `FiyatBelirlemeKurali` | S6 |
 | Kesinti oranı tarihi | Ödeme tarihinde geçerli oran | `KesintiHesaplayici` | S14 (S7 ile birlikte) |
-| Hassasiyet | Ağırlık 3, oran 2, birim fiyat 2 ondalık | `Agirlik`, `Oran`, `BirimFiyat` | S5, S9 |
+| Hassasiyet | Ağırlık 3, oran 2, birim fiyat 2 ondalık | `OndalikBasamak` sabiti: `Agirlik`, `Oran`, `BirimFiyat` | S5, S9 |
 | Net ağırlığın zamanı | Fiş oluşurken hesaplanır ve fişte saklanır; ödemede yeniden hesaplanmaz | `NetAgirlikHesaplayici` (fiş oluşturma akışında) | S4 |
 | Düşüm tabanı | Nem ve yabancı madde düşümleri (brüt − dara) üzerinden, zincirleme değil; eşik yok | `NetAgirlikHesaplayici` | S4 |
-| Ağırlık yuvarlama | Her düşüm grama, yarım yukarı | `Agirlik` | S4, S5 |
+| Ağırlık yuvarlama | Her düşüm grama, yarım yukarı | `Agirlik.YuvarlamaKurali` | S4, S5 |
+| Oran aralığı | 0–100 (ikisi dahil) | `Oran.Yuzde` | S6, S8 |
+| Birim fiyat aralığı | Sıfırdan büyük | `BirimFiyat.TLKg` | S7 |
 | Avans > net alacak | Net ödeme 0; kalan avans açık kalır, sonraki ödemede mahsup edilir | `OdemeHesaplayici` | S10 |
 | Avans mahsup sırası | En eski avanstan başlanır; kısmen mahsup edilen avansın kalanı açık kalır | `OdemeHesaplayici` | S10 |
 | Kesinti matrahı | Kesintiler avanstan önce, ödeme brütü üzerinden; avans kesinti tutarını azaltmaz | `KesintiHesaplayici` | S8, S10 |

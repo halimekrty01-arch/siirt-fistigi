@@ -48,6 +48,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K18 | Minimal API (controller yok). HTTPS yönlendirmesi kaldırıldı — VARSAYIM (S2). |
 | K19 | `Directory.Build.props`: net10.0, Nullable, ImplicitUsings, uyarılar = hata. `.csproj`'da bu ayarlar tekrarlanmaz. `.gitattributes`: LF (`.sln` CRLF). |
 | K20 | `Para` ≤ 2 ondalık; giriş `Para.TL` (katı) / `Para.Yuvarla` (hesap sonucu, yuvarlamanın tek yeri); `decimal`'den otomatik dönüşüm yok; negatif serbest; `ToString` kültürden bağımsız. Değer tipleri `Cekirdek/Degerler/`. |
+| K21 | `Agirlik` (≤3 ondalık, `Kg`/`Yuvarla`, negatif serbest), `Oran` (≤2 ondalık, 0–100, yalnız `Yuzde`), `BirimFiyat` (≤2 ondalık, >0, yalnız `TLKg`). Çarpımlar: `Agirlik.Yuzdesi(Oran)`, `Para.Yuzdesi(Oran)`, `Agirlik * BirimFiyat → Para`; yuvarlama dönüşümde bir kez. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
