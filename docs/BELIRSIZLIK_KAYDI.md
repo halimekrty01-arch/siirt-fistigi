@@ -64,6 +64,8 @@ kural değiştirilir ve testi güncellenir.
 | S19 | Muğlak nitelik ifadeleri | Muğlaklık | AÇIK | Ölçülebilir öneriler | İşlevsel olmayan gereksinimler |
 | S20 | Ödeme durumları ve onay | Eksiklik | AÇIK | — | Ödeme |
 | S21 | Üreticinin kişisel ve ödeme bilgileri (KVKK) | Eksiklik | AÇIK | — | Üretici kaydı, kısıtlar |
+| S22 | Kullanıcı rolleri ve sorumlulukları | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): PAYDASLAR.md'deki 5 rol | Paydaşlar, yetki, ekranlar |
+| S23 | Müstahsil makbuzu düzenlenecek mi? | Eksiklik | AÇIK | — | Ödeme, raporlama |
 
 ---
 
@@ -419,3 +421,35 @@ kural değiştirilir ve testi güncellenir.
   olarak ölçülebilir gereksinimlere aktarıldı (VARSAYIM (DOĞRULANMALI); "zamanında"
   için N AÇIK). Hedefler müşteri onaylayınca ÇÖZÜLDÜ olur.
 - **Etkilediği yer:** İşlevsel olmayan gereksinimler, kabul testleri.
+
+## L. Organizasyon ve yasal belgeler (A3 paydaş analizinden)
+
+### S22 — Kullanıcı rolleri ve sorumlulukları
+- **İlgili ifade / kural:** Modül listesi işleri sayıyor ama bu işleri **kimin**
+  yaptığını söylemiyor.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Ayrı roller: kantar görevlisi, kalite kontrolcü, muhasebe, depo sorumlusu, sistem yöneticisi.
+  2. Küçük kooperatif: tek kişi kantarı, kaliteyi ve fiyatı birlikte yürütür.
+  3. Günlük fiyatı muhasebe mi, yönetim mi girer? Kesinti oranlarını kim değiştirebilir?
+- **Senaryo sorusu:** "Hasat sezonunda kantarda bir gün kaç kişi çalışıyor ve
+  her biri ne yapıyor? Bugünün fiyatını sisteme kim girer; aynı kişi bir
+  üreticiye avans da verebilir mi?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): [PAYDASLAR.md](PAYDASLAR.md)'deki
+  5 rol ayrı roller olarak düşünüldü; yetki tasarımı bu kayıt çözülmeden yapılmaz.
+- **Etkilediği yer:** PAYDASLAR.md, yetkilendirme (GİO-09), ekran tasarımı (A5–A8).
+
+### S23 — Müstahsil makbuzu düzenlenecek mi?
+- **İlgili ifade / kural:** Tarım ürünü alımında vergi mevzuatının istediği
+  belge; modül listesinde geçmiyor.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Sistem her ödeme için müstahsil makbuzu (ya da e-Müstahsil Makbuzu) bilgisini üretir.
+  2. Makbuz başka bir muhasebe yazılımında düzenlenir; bu sistem yalnızca stopaj tutarını verir.
+  3. Makbuz fiş başına mı, ödeme başına mı düzenlenir?
+- **Senaryo sorusu:** "Ahmet Bey'e 12.450,75 TL ödediğinizde vergi dairesi için
+  hangi belgeyi, hangi programda düzenliyorsunuz? Bu belgede hangi rakamlar yer alıyor?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** —
+- **Etkilediği yer:** Ödeme, raporlama (Gİ-21), kesinti (Gİ-14).

@@ -542,5 +542,5 @@ açıklayıp canlı değiştirebilmek).
 ## Açık Sorular
 
 Tüm belirsizlikler, türleri, senaryo soruları ve durumlarıyla
-[BELIRSIZLIK_KAYDI.md](BELIRSIZLIK_KAYDI.md)'de tutulur (S1–S21). Bu dosyada
+[BELIRSIZLIK_KAYDI.md](BELIRSIZLIK_KAYDI.md)'de tutulur (S1–S23). Bu dosyada
 kopyası tutulmaz (K25).
