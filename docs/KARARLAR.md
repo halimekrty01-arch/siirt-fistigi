@@ -33,6 +33,7 @@ açıklayıp canlı değiştirebilmek).
 | K17 | Çözüm dosyası klasik `.sln` formatında (`.slnx` değil) | Uyum | 2026-12-16 | Geçerli |
 | K18 | API minimal API stilinde (controller yok) | Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K19 | Ortak derleme ayarları `Directory.Build.props`'ta (uyarılar hata sayılır); satır sonları `.gitattributes` ile sabit | Görünmezlik, Uyum | 2026-12-16 | Geçerli |
+| K20 | `Para` en fazla 2 ondalıklı; giriş `TL` (katı) veya `Yuvarla` (hesap sonucu); otomatik dönüşüm yok; negatif serbest; kültürden bağımsız `ToString` | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 
 ## Ayrıntılar
 
@@ -293,11 +294,39 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Görünmezlik, Uyum.
 - **Tarih:** 2026-12-16
 
+### K20 — `Para` tipinin kuralları
+- **Karar:** (`Cekirdek/Degerler/Para.cs`)
+  - Bir `Para` her zaman **en fazla 2 ondalıklıdır**; 12,345 TL diye bir Para
+    var olamaz. Ara hesaplar düz `decimal` kalır.
+  - Para'ya giriş yalnızca iki kapıdandır: `Para.TL(x)` dışarıdan gelen
+    tutarlar için katıdır (fazla ondalıkta `ArgumentException`);
+    `Para.Yuvarla(x)` hesap sonuçları içindir ve yuvarlama kuralının tek
+    yeridir. Veritabanı için `Kurus` / `Para.Kurustan`.
+  - `decimal` ↔ `Para` otomatik dönüşümü yoktur; `Para × Para`, `Para ÷ Para`
+    tanımlı değildir. `+`, `-`, karşılaştırma ve `Para.Topla` vardır.
+  - Negatif tutara izin verilir; "net ödeme eksi olamaz" gibi kurallar
+    hesaplayıcılarda durur.
+  - Değer ölçeği 2'ye sabitlenir (1,5 → 1,50); `ToString` kültürden bağımsızdır
+    ("1234.56 TL").
+  - Değer tipleri `Cekirdek/Degerler/` altında durur.
+- **VARSAYIM:** Hatalı girişte standart `ArgumentException`; alanımıza özgü hata
+  tipi iş akışları yazılınca ayrıca değerlendirilecek.
+- **Gerekçe:** Toplama/çıkarma 2 ondalığı kendiliğinden korur, böylece katı
+  kuruş converter'ı (K13) hiç hata vermez ve "nerede yuvarlandı?" sorusunun
+  cevabı her zaman bir `Yuvarla` çağrısıdır. Otomatik dönüşüm olmaması kg'ın
+  yanlışlıkla TL'ye dönüşmesini engeller. Kültürden bağımsız yazım, testlerin
+  Türkçe ve İngilizce Windows'ta aynı sonucu vermesini sağlar.
+- **Kanıt:** `ParaTestleri` (26 test). Yuvarlama kuralı geçici olarak
+  `ToEven`'a çevrildiğinde 3 testin kırıldığı görüldü; testler kuralı
+  gerçekten denetliyor.
+- **Brooks:** Görünmezlik, Değişkenlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM | Kodda yeri | Soru |
 |------|----------|-----------|------|
-| Yuvarlama yöntemi | 2 ondalık, yarım yukarı (`AwayFromZero`) | `Para` | S9 |
+| Yuvarlama yöntemi | 2 ondalık, yarım yukarı (`AwayFromZero`) | `Para.YuvarlamaKurali` | S9 |
 | Yuvarlama seviyesi | Her fişin brüt tutarı ayrı yuvarlanır; ödeme brütü = yuvarlanmış fiş tutarlarının toplamı | `OdemeHesaplayici` | S9 |
 | Kesinti seviyesi | Kesintiler ödeme brüt toplamı üzerinden, her tür için bir kez hesaplanıp yuvarlanır | `KesintiHesaplayici` | S9 |
 | Fiyat tarihi | Fişin teslim (tartım) tarihindeki fiyat uygulanır | `FiyatBelirlemeKurali` | S7 (S14 ile birlikte) |

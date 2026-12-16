@@ -47,6 +47,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K17 | Çözüm dosyası klasik `.sln` (`.slnx` değil). |
 | K18 | Minimal API (controller yok). HTTPS yönlendirmesi kaldırıldı — VARSAYIM (S2). |
 | K19 | `Directory.Build.props`: net10.0, Nullable, ImplicitUsings, uyarılar = hata. `.csproj`'da bu ayarlar tekrarlanmaz. `.gitattributes`: LF (`.sln` CRLF). |
+| K20 | `Para` ≤ 2 ondalık; giriş `Para.TL` (katı) / `Para.Yuvarla` (hesap sonucu, yuvarlamanın tek yeri); `decimal`'den otomatik dönüşüm yok; negatif serbest; `ToString` kültürden bağımsız. Değer tipleri `Cekirdek/Degerler/`. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
