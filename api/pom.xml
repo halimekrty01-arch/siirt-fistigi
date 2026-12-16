@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  api: dış dünyaya açılan HTTP uç noktaları ve DTO'lar; sözleşme katmanı (K3).
+  K9: burada hesap veya iş kararı yoktur; uç nokta isteği okur, cekirdek'i
+  çağırır, sonucu sözleşmedeki biçime çevirir.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>siirtfistik</groupId>
+    <artifactId>siirtfistik</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>siirtfistik-api</artifactId>
+  <name>siirtfistik-api</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>siirtfistik</groupId>
+      <artifactId>siirtfistik-cekirdek</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>siirtfistik</groupId>
+      <artifactId>siirtfistik-veri</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <!-- Spring MVC + gömülü web sunucusu (Spring Boot 4'teki adıyla). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Çalıştırılabilir jar üretir: mvnw -pl api spring-boot:run -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Üst (parent) pom: tüm modüllerin ortak ayarları burada, tek yerde durur (K27).
+  C# sürümündeki SiirtFistik.sln + Directory.Build.props + global.json'un
+  Java karşılığıdır.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Spring Boot'un sürüm yönetimi: JUnit, Spring vb. kütüphanelerin uyumlu
+       sürümleri buradan gelir; modüllerde sürüm yazılmaz. -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>siirtfistik</groupId>
+  <artifactId>siirtfistik</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Siirt Fistigi Alim ve Uretici Odeme Sistemi</name>
+
+  <!-- Bağımlılık yönü (K12): api → veri → cekirdek, arayuz → cekirdek.
+       cekirdek hiçbir modüle bağlı değildir. -->
+  <modules>
+    <module>cekirdek</module>
+    <module>veri</module>
+    <module>api</module>
+    <module>arayuz</module>
+  </modules>
+
+  <properties>
+    <!-- Kaynak ve hedef Java sürümü (spring-boot-starter-parent bunu
+         maven.compiler.release olarak kullanır). -->
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <build>
+    <plugins>
+      <!-- Derleyici: tüm uyarılar açık ve uyarılar hata sayılır (K19'un karşılığı). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+            <arg>-Werror</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+
+      <!-- Ortam şartları (K8'in karşılığı): Java 21 veya üstü ve Maven 3.9 veya
+           üstü değilse derleme baştan durur. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>ortam-sartlari</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[21,)</version>
+                </requireJavaVersion>
+                <requireMavenVersion>
+                  <version>[3.9,)</version>
+                </requireMavenVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

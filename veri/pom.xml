@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  veri: veritabanı erişimi. cekirdek'teki I...Kayitlari arayüzlerini uygular,
+  Para/Agirlik/Oran/BirimFiyat için katı converter'ları içerir (K12, K13).
+  JPA ve SQLite bağımlılıkları, veri katmanı yazılırken eklenecek.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>siirtfistik</groupId>
+    <artifactId>siirtfistik</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>siirtfistik-veri</artifactId>
+  <name>siirtfistik-veri</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>siirtfistik</groupId>
+      <artifactId>siirtfistik-cekirdek</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,16 +1,15 @@
-# Derleme çıktıları (her derlemede yeniden üretilir)
-bin/
-obj/
+# Maven derleme çıktıları (her derlemede yeniden üretilir)
+target/
 
 # SQLite veritabanı dosyaları (veri repoya girmez; şema koddan üretilir)
 *.db
 *.db-shm
 *.db-wal
 
-# Visual Studio / Rider / VS Code kişisel ayarları
-.vs/
+# IDE kişisel ayarları (IntelliJ IDEA, VS Code, Eclipse)
 .idea/
-*.user
-
-# Test çalıştırma sonuçları
-TestResults/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

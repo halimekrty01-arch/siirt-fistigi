@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  cekirdek: iş kuralları, değer tipleri, hesaplayıcılar, iş akışları ve
+  I...Kayitlari arayüzleri (K12). Hiçbir modüle ve hiçbir çatıya (Spring dahil)
+  bağımlı DEĞİLDİR; yalnızca test için JUnit kullanır. Böylece kurallar
+  veritabanı ve web olmadan, milisaniyeler içinde test edilir (K9).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>siirtfistik</groupId>
+    <artifactId>siirtfistik</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>siirtfistik-cekirdek</artifactId>
+  <name>siirtfistik-cekirdek</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
