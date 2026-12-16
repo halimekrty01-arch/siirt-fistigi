@@ -30,6 +30,9 @@ açıklayıp canlı değiştirebilmek).
 | K14 | Kesinti türleri ve oranları koda sabit yazılmaz; geçerlilik tarihli parametre kayıtlarından okunur | Değişkenlik, Uyum | 2026-12-12 | Geçerli |
 | K15 | `BirimFiyat` tipi (TL/kg, 2 ondalık → DB'de kuruş/kg `long`); `Agirlik × BirimFiyat → Para` ve yuvarlama tipin içinde | Görünmezlik, Değişkenlik | 2026-12-12 | Geçerli |
 | K16 | Hesap zinciri sabit; ağırlık düşümleri (`Agirlik`) ve para kesintileri (`Para`) ayrı kavramlar, ayrı hesaplayıcılar | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-12 | Geçerli |
+| K17 | Çözüm dosyası klasik `.sln` formatında (`.slnx` değil) | Uyum | 2026-12-16 | Geçerli |
+| K18 | API minimal API stilinde (controller yok) | Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K19 | Ortak derleme ayarları `Directory.Build.props`'ta (uyarılar hata sayılır); satır sonları `.gitattributes` ile sabit | Görünmezlik, Uyum | 2026-12-16 | Geçerli |
 
 ## Ayrıntılar
 
@@ -255,6 +258,41 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Karmaşıklık, Görünmezlik, Değişkenlik.
 - **Tarih:** 2026-12-12
 
+### K17 — Çözüm dosyası formatı
+- **Karar:** `SiirtFistik.sln` klasik formatta oluşturulur
+  (`dotnet new sln --format sln`).
+- **Gerekçe:** .NET 10 varsayılan olarak yeni `.slnx` formatını üretir; eski
+  Visual Studio sürümleri onu açamaz. Hocanın bilgisayarındaki sürüm
+  bilinmediğinden her yerde açılan format seçildi.
+- **Brooks:** Uyum.
+- **Tarih:** 2026-12-16
+
+### K18 — Minimal API
+- **Karar:** Uç noktalar controller sınıflarıyla değil, minimal API ile
+  (`app.MapPost("/odemeler", ...)`) tanımlanır.
+- **Gerekçe:** Uç nokta kısa bir fonksiyondur; içine iş mantığı yazmak için
+  yer yoktur, K9 ("API ince") doğal olarak korunur. Savunmada bir uç nokta
+  birkaç satırda gösterilebilir.
+- **VARSAYIM (S2):** Şablondaki HTTP→HTTPS yönlendirmesi
+  (`UseHttpsRedirection`) kaldırıldı. Gizli testlerin API'ye nasıl
+  bağlanacağı bilinmiyor; düz HTTP ile çağrılırsa yönlendirme testleri
+  bozabilir. S2 cevaplanınca yeniden değerlendirilecek.
+- **Brooks:** Değişkenlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
+### K19 — Ortak derleme ayarları ve satır sonları
+- **Karar:** Kökteki `Directory.Build.props` tüm projelere uygulanır:
+  `net10.0`, `ImplicitUsings`, `Nullable` açık, `TreatWarningsAsErrors` açık.
+  Bu ayarlar `.csproj` dosyalarından kaldırıldı; `.csproj` yalnızca paket ve
+  referans içerir. `.gitattributes` metin dosyalarını LF, `.sln`'i CRLF
+  olarak sabitler.
+- **Gerekçe:** Ayar tek yerde değişir. Uyarıların hata sayılması, olası null
+  hatalarının gizli testte değil derlemede yakalanmasını sağlar. Satır sonu
+  sabitlemesi farklı bilgisayarlarda sahte "her satır değişti" farklarını
+  önler.
+- **Brooks:** Görünmezlik, Uyum.
+- **Tarih:** 2026-12-16
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM | Kodda yeri | Soru |
@@ -273,6 +311,7 @@ açıklayıp canlı değiştirebilmek).
 | Avans mahsup sırası | En eski avanstan başlanır; kısmen mahsup edilen avansın kalanı açık kalır | `OdemeHesaplayici` | S10 |
 | Kesinti matrahı | Kesintiler avanstan önce, ödeme brütü üzerinden; avans kesinti tutarını azaltmaz | `KesintiHesaplayici` | S8, S10 |
 | Ödeme kapsamı | Üreticinin ödenmemiş fişlerinin hepsi tek seferde ödenir; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır | `OdemeServisi` | S10, S11 |
+| HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `Api/Program.cs` | S2 |
 
 ## Açık Sorular
 

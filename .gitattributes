@@ -1,0 +1,8 @@
+# Satır sonlarını sabitler (K19). Metin dosyaları hem depoda hem çalışma
+# klasöründe LF ile tutulur (Visual Studio ve VS Code LF'i sorunsuz okur).
+# Böylece farklı bilgisayarlarda "her satır değişmiş" gibi sahte farklar
+# oluşmaz.
+* text=auto eol=lf
+
+# Visual Studio çözüm dosyası Windows satır sonu (CRLF) ister.
+*.sln text eol=crlf

@@ -44,6 +44,9 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K14 | Kesinti türü/oranı koda yazılmaz; geçerlilik tarihli parametre kayıtlarından (oran, başlangıç, bitiş) okunur. |
 | K15 | `BirimFiyat` (TL/kg, 2 ondalık → DB kuruş/kg `long`); `Agirlik × BirimFiyat → Para` ve yuvarlama tipin içinde. |
 | K16 | Hesap zinciri: brüt kg → düşümler (`NetAgirlikHesaplayici`) → net kg × `BirimFiyat` → fiş tutarı → kesintiler (`KesintiHesaplayici`) → avans mahsubu → net ödeme. Düşüm ≠ kesinti. |
+| K17 | Çözüm dosyası klasik `.sln` (`.slnx` değil). |
+| K18 | Minimal API (controller yok). HTTPS yönlendirmesi kaldırıldı — VARSAYIM (S2). |
+| K19 | `Directory.Build.props`: net10.0, Nullable, ImplicitUsings, uyarılar = hata. `.csproj`'da bu ayarlar tekrarlanmaz. `.gitattributes`: LF (`.sln` CRLF). |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -69,6 +72,8 @@ Bağımlılık yönü: `Api → Veri → Cekirdek` (Cekirdek hiçbir projeyi tan
 - `src/SiirtFistik.Veri` — EF Core + SQLite, `I...Kayitlari` uygulamaları, tip converter'ları
 - `src/SiirtFistik.Api` — uç noktalar ve DTO'lar (sözleşme katmanı, hesap yok)
 - `tests/SiirtFistik.Cekirdek.Testler`, `tests/SiirtFistik.Api.Testler`
+
+Komutlar (kökte): `dotnet build SiirtFistik.sln`, `dotnet test SiirtFistik.sln`
 
 ## Teknoloji
 

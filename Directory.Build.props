@@ -1,0 +1,24 @@
+<!--
+  Bu dosya, klasör ağacındaki TÜM projelere otomatik uygulanır (K19).
+  Ortak ayarları tek yerde tutar; projelerin .csproj dosyaları yalnızca
+  kendilerine özgü şeyleri (paketler, referanslar) içerir.
+-->
+<Project>
+
+  <PropertyGroup>
+    <!-- Hedef çatı: .NET 10 (global.json'daki SDK ile uyumlu, K8). -->
+    <TargetFramework>net10.0</TargetFramework>
+
+    <!-- Sık kullanılan using'ler (System, System.Linq ...) otomatik eklenir. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Null olabilecek değerler tipte belirtilir (string? gibi);
+         derleyici olası null hatalarını uyarır. -->
+    <Nullable>enable</Nullable>
+
+    <!-- Her uyarı derleme hatası sayılır: olası null hatası ya da
+         kullanılmayan değişken "sonra bakarım" diye geçiştirilemez. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>
