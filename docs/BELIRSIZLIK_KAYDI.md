@@ -95,7 +95,7 @@ kural değiştirilir ve testi güncellenir.
   olmayacak mı, yoksa sizin verdiğiniz bir başlangıç verisi mi yüklenecek?
   Testler uygulamaya `http://` ile mi `https://` ile mi bağlanacak?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): HTTP→HTTPS yönlendirmesi kaldırıldı (K18); düz HTTP ile de çağrılabilir.
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): HTTP→HTTPS yönlendirmesi yok (K18 → K29); düz HTTP ile de çağrılabilir.
 - **Etkilediği yer:** `api/.../ApiUygulamasi.java` (K29).
 
 ## B. Üretici kaydı
@@ -137,7 +137,7 @@ kural değiştirilir ve testi güncellenir.
   zincirleme değil; ölçülen oranın tamamı düşülür; her düşüm grama yuvarlanır;
   dara toplam kg olarak girilir; ölçümler tartımla birlikte girilir; net ağırlık
   fiş oluşurken hesaplanıp fişte saklanır.
-- **Etkilediği yer:** `NetAgirlikHesaplayici` (Adım 7), `Agirlik.YuvarlamaKurali`, kantar ekranı.
+- **Etkilediği yer:** `NetAgirlikHesaplayici` (Adım 7), `Agirlik.YUVARLAMA_KURALI`, kantar ekranı, Gİ-04, Gİ-05.
 
 ### S5 — Ağırlık hassasiyeti
 - **İlgili ifade / kural:** Ağırlıkların saklanması.
@@ -147,7 +147,7 @@ kural değiştirilir ve testi güncellenir.
   artıyor? Fişte '1.250,5 kg' mı, '1.250 kg' mı, '1.250,500 kg' mı yazıyor?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K13, K21: kg cinsinden 3 ondalık (gram).
-- **Etkilediği yer:** `Agirlik.OndalikBasamak`.
+- **Etkilediği yer:** `Agirlik.ONDALIK_BASAMAK`.
 
 ## D. Kalite sınıflandırması
 
@@ -166,7 +166,7 @@ kural değiştirilir ve testi güncellenir.
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): her kalite sınıfının o gün için
   ayrı birim fiyatı vardır. Çarpan %100'ü aşarsa `Oran`'ın 0–100 sınırı gevşetilir (K21).
-- **Etkilediği yer:** `FiyatBelirlemeKurali`, `Oran.Yuzde`, kalite ve fiyat ekranları.
+- **Etkilediği yer:** `FiyatBelirlemeKurali`, `Oran.yuzde`, kalite ve fiyat ekranları, Gİ-07–Gİ-09.
 
 ## E. Günlük fiyat ve esas tarihler
 
@@ -252,7 +252,7 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K5, K10, K15, K20: 2 ondalık, yarım
   yukarı; fiş tutarı fiş başına yuvarlanır; kesintiler ödeme brütünden, tür başına
   bir kez; birim fiyat 2 ondalık.
-- **Etkilediği yer:** `Para.YuvarlamaKurali`, `BirimFiyat`, `OdemeHesaplayici`, `KesintiHesaplayici`.
+- **Etkilediği yer:** `Para.YUVARLAMA_KURALI`, `BirimFiyat`, `OdemeHesaplayici`, `KesintiHesaplayici`, Gİ-11, Gİ-14.
 
 ### S10 — Avans, üreticinin alacağından büyükse
 - **İlgili ifade / kural:** "Avans ve kesintiler"; avans mahsubu.
@@ -415,6 +415,7 @@ kural değiştirilir ve testi güncellenir.
   bekliyor ve bir kamyonun işlemi en fazla kaç dakika sürmeli? Üreticiye 'ödemeniz
   zamanında yapılacak' derken kaç günü kastediyorsunuz?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** Öneriler `docs/GEREKSINIMLER.md`'deki işlevsel olmayan
-  gereksinimlere aktarılacak (A2).
+- **Karar / Kaynak:** Öneriler [GEREKSINIMLER.md](GEREKSINIMLER.md)'de GİO-01–GİO-05
+  olarak ölçülebilir gereksinimlere aktarıldı (VARSAYIM (DOĞRULANMALI); "zamanında"
+  için N AÇIK). Hedefler müşteri onaylayınca ÇÖZÜLDÜ olur.
 - **Etkilediği yer:** İşlevsel olmayan gereksinimler, kabul testleri.
