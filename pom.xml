@@ -24,13 +24,12 @@
   <packaging>pom</packaging>
   <name>Siirt Fistigi Alim ve Uretici Odeme Sistemi</name>
 
-  <!-- Bağımlılık yönü (K12): api → veri → cekirdek, arayuz → cekirdek.
+  <!-- Bağımlılık yönü (K12): api → veri → cekirdek.
        cekirdek hiçbir modüle bağlı değildir. -->
   <modules>
     <module>cekirdek</module>
     <module>veri</module>
     <module>api</module>
-    <module>arayuz</module>
   </modules>
 
   <properties>

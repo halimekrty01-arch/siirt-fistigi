@@ -54,13 +54,15 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K20 | `Para` ≤ 2 ondalık; giriş `Para.tl` (katı) / `Para.yuvarla` (hesap sonucu, yuvarlamanın tek yeri); `BigDecimal`'den otomatik dönüşüm yok; negatif serbest; `toString` yerel ayardan bağımsız. Değer tipleri `cekirdek/.../degerler/`. |
 | K21 | `Agirlik` (≤3 ondalık, `kg`/`yuvarla`, negatif serbest), `Oran` (≤2 ondalık, 0–100, yalnız `yuzde`), `BirimFiyat` (≤2 ondalık, >0, yalnız `tlKg`). Çarpımlar: `agirlik.yuzdesi(oran)`, `para.yuzdesi(oran)`, `birimFiyat.tutar(agirlik)`; yuvarlama dönüşümde bir kez. |
 | K22–K23 | Önerildi, Adım 7 (`NetAgirlikHesaplayici`) ile birlikte bekliyor: `IsKuraliIhlali` + `IsKuraliKodu`; hesaplayıcılar `static`, girdi/sonuç değişmez tip (Java `record`). |
-| K24 | Prototip arayüz `arayuz` modülünde (teknoloji: K30), yalnız cekirdek'e bağlı, hesapları cekirdek'ten alır, uydurma hesap yok, "TASLAK VERİ" bellekte. Api'ye dokunmaz. |
+| K24 | Prototip arayüz: uydurma hesap yok, "TASLAK VERİ" bellekte (teknoloji ve bağlantı: K31, K32). |
 | K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir, kopyalamaz. |
 | K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`. Belirsizlikler `docs/BELIRSIZLIK_KAYDI.md`'de, 6 türle; S-numaraları korunur. |
 | K27 | Java 21 + Spring Boot 4.2.0 + Maven çok modüllü; Maven Wrapper (3.9.16), enforcer (Java ≥ 21), `-Xlint:all -Werror`; `.gitattributes` LF (`*.cmd` CRLF). |
 | K28 | Değer tipleri `private` yapıcılı `final class` (record değil), içinde `BigDecimal`, ölçek sabit; `HALF_UP`; null reddedilir; operatör yerine `topla`/`cikar`/`kucuktur`…; C#→Java karşılık tablosu KARARLAR'da. |
 | K29 | Uç noktalar ince `@RestController` sınıflarında. HTTPS yönlendirmesi yok — VARSAYIM (DOĞRULANMALI), S2. |
-| K30 | Prototip arayüz: Spring MVC + Thymeleaf; Markdown kütüphanesi A4'te seçilecek. |
+| K30 | ~~Thymeleaf~~ → K31. |
+| K31 | Arayüz `arayuz/`: React + TypeScript + Tailwind (Vite), veriyi Spring Boot api'den (`/api`) alır. `npm run gelistir` ikisini birden başlatır. |
+| K32 | Arayüzde iş hesabı yok; hesaplanmış her sayı api → cekirdek'ten. Model adları Türkçe (İngilizce eşleme belgede); `AdvanceDeduction` → `Avans` + `KesintiParametresi`. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -81,22 +83,26 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 
 ## Proje yapısı
 
-Bağımlılık yönü: `api → veri → cekirdek`, `arayuz → cekirdek` (cekirdek hiçbir
-modülü ve hiçbir çatıyı tanımaz). Paketler `siirtfistik.<modul>`.
+Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (cekirdek hiçbir
+modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
 - `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`), iş kuralları, hesaplayıcılar, `isakislari/`, `I...Kayitlari` arayüzleri
 - `veri` — JPA + SQLite, `I...Kayitlari` uygulamaları, tip converter'ları
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`), uç noktalar ve DTO'lar (sözleşme katmanı, hesap yok)
-- `arayuz` — prototip ekranlar ve gereksinim belgeleri görünümü (Thymeleaf)
+- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/bilesenler/`, `src/sayfalar/`
+- `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
 
 Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - `.\mvnw.cmd verify` — tüm modülleri derler, tüm testleri çalıştırır
 - `.\mvnw.cmd -pl cekirdek test` — yalnızca cekirdek testleri
+- `npm install` (ilk kez), sonra `npm run gelistir` — api (8080) + arayüz (http://localhost:5173)
+- `npm run derle` — arayüzü tip kontrolüyle derler
 
 ## Teknoloji
 
 - Java 21 (Temurin), Maven 3.9.16 (Maven Wrapper ile sabit)
-- Spring Boot 4.2.0 (Spring MVC, Thymeleaf)
+- Spring Boot 4.2.0 (Spring MVC)
+- Node.js 26 LTS; Vite 8, React 19, TypeScript 7, Tailwind CSS 4, React Router 8
 - SQLite + JPA (veri katmanı yazılırken eklenecek)
 - JUnit 5 (`@ParameterizedTest`), Spring Boot Test (MockMvc)

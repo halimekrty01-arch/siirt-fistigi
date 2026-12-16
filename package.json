@@ -1,0 +1,15 @@
+{
+  "name": "siirtfistik",
+  "private": true,
+  "description": "Siirt Fıstığı Alım ve Üretici Ödeme Sistemi — geliştirme komutları (K31)",
+  "scripts": {
+    "postinstall": "npm --prefix arayuz install --no-fund --no-audit",
+    "gelistir": "concurrently --names api,arayuz --prefix-colors blue,green --kill-others \"npm:api\" \"npm:arayuz\"",
+    "api": "node araclar/api-baslat.mjs",
+    "arayuz": "npm --prefix arayuz run dev",
+    "derle": "npm --prefix arayuz run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

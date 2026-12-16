@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
  * testlerinden önce burada yakalar.
  */
 @SpringBootTest
-class ApiUygulamasiAcilisTesti {
+class ApiUygulamasiAcilisTest {
 
     @Test
     void uygulamaBaglamiAcilir() {

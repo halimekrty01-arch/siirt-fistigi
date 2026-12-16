@@ -37,13 +37,15 @@ açıklayıp canlı değiştirebilmek).
 | K21 | `Agirlik` (≤3 ondalık, negatif serbest, `Kg`/`Yuvarla`), `Oran` (≤2 ondalık, 0–100, yalnız katı kapı), `BirimFiyat` (≤2 ondalık, >0, yalnız katı kapı); çarpımlar sonucu kendi tipine çevirip bir kez yuvarlar | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli (Java: K28) |
 | K22 | (önerildi, Adım 7 ile birlikte bekliyor) İş kuralı ihlali için `IsKuraliIhlali` + `IsKuraliKodu` | — | — | Bekliyor |
 | K23 | (önerildi, Adım 7 ile birlikte bekliyor) Hesaplayıcılar `static`, girdi/sonuç değişmez tip (Java'da `record`) | — | — | Bekliyor |
-| K24 | Prototip arayüz ayrı Razor Pages projesi (`SiirtFistik.Arayuz`), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, taslak veri bellekte | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli; teknoloji kısmı → K30 |
+| K24 | Prototip arayüz ayrı Razor Pages projesi (`SiirtFistik.Arayuz`), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, taslak veri bellekte | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Kısmen değiştirildi → K30 → K31, K32 |
 | K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir | Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`; SORULAR.md → BELIRSIZLIK_KAYDI.md (6 tür), S-numaraları korunur | Karmaşıklık, Görünmezlik | 2026-12-16 | Geçerli |
 | K27 | Java 21 + Spring Boot 4.2.0 + Maven çok modüllü (cekirdek, veri, api, arayuz); Maven Wrapper, enforcer, `-Xlint:all -Werror` | Uyum, Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K28 | Değer tipleri `private` yapıcılı `final class`, içinde `BigDecimal`; `HALF_UP`; null reddedilir; C# kavramlarının Java karşılıkları | Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K29 | API uç noktaları ince `@RestController` sınıflarında (minimal API yerine) | Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
-| K30 | Prototip arayüz `arayuz` modülünde, Spring MVC + Thymeleaf | Uyum, Sorumluluk | 2026-12-16 | Geçerli |
+| K30 | Prototip arayüz `arayuz` modülünde, Spring MVC + Thymeleaf | Uyum, Sorumluluk | 2026-12-16 | Değiştirildi → K31 |
+| K31 | Arayüz React + TypeScript + Tailwind (Vite) `arayuz/` klasöründe; veriyi Spring Boot api'den alır; `npm run gelistir` ikisini birden başlatır | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K32 | Arayüz hiçbir iş hesabı yapmaz; gösterdiği her hesaplanmış sayı api üzerinden cekirdek'ten gelir. Model adları Türkçe (K2), İngilizce eşlemesi belgede | Görünmezlik, Değişkenlik | 2026-12-16 | Geçerli |
 
 ## Ayrıntılar
 
@@ -413,8 +415,9 @@ açıklayıp canlı değiştirebilmek).
   ekranlarını oraya koymak gizli testlerde risk yaratır. Kuralların JavaScript'te
   ikinci kez yazılması ekranla kodun ayrışmasına yol açardı (K9).
 - **Brooks:** Uyum, Değişkenlik, Sorumluluk.
-- **Durum:** Kapsam kararı geçerli; teknoloji (Razor Pages) → K30. Proje adı
-  artık `arayuz` modülü.
+- **Durum:** Teknoloji (Razor Pages) → K30 → K31. "Yalnız Cekirdek'e bağlı"
+  kısmı K31 ile değişti: arayüz artık api üzerinden konuşur. "Hesap uydurmaz"
+  ve "TASLAK VERİ" kısımları K32 ile geçerli; taslak veri api'de bellekte durur.
 - **Tarih:** 2026-12-16
 
 ### K25 — Gereksinim belgelerinin tek kaynağı `docs/`
@@ -513,6 +516,42 @@ açıklayıp canlı değiştirebilmek).
   HTML üretir, hesapları cekirdek'ten alır, JavaScript'te kural tekrarı olmaz.
 - **Değiştirdiği karar:** K24'ün teknoloji kısmı.
 - **Brooks:** Uyum, Sorumluluk.
+- **Durum:** Değiştirildi → K31 (kullanıcı React + TypeScript + Tailwind istedi).
+- **Tarih:** 2026-12-16
+
+### K31 — React + TypeScript + Tailwind arayüz, Spring Boot api ile
+- **Karar:** Prototip arayüz `arayuz/` klasöründe bir Vite projesidir: React 19,
+  TypeScript 7, Tailwind CSS 4, React Router 8. Maven modülü değildir
+  (üst `pom.xml`'den çıkarıldı). Veriyi Spring Boot api'den (`/api/...`) alır;
+  geliştirme sunucusu `/api` isteklerini 8080'e iletir.
+  - Tek komut: kökte ilk kez `npm install`, sonra `npm run gelistir` — api'yi
+    (`araclar/api-baslat.mjs`: Java modüllerini kurar, `spring-boot:run`) ve
+    arayüzü (5173) birlikte başlatır. Adres: http://localhost:5173
+  - Modül listesi tek yerde: `arayuz/src/moduller.ts`.
+  - Etiket rozetleri tek bileşende (`Etiket.tsx`), K26 adlarıyla:
+    `VARSAYIM (DOĞRULANMALI)`, `AÇIK`, `TASLAK VERİ`.
+- **Gerekçe:** Kullanıcı modern bir web arayüzü istedi (React + TS + Tailwind).
+  Arka uç olarak ayrı bir Node mock API yerine mevcut Spring Boot api seçildi
+  (kullanıcı onayı): hesaplar 84 testli Java çekirdeğinde kalır, JavaScript'te
+  ikinci kez yazılmaz (K9).
+- **Değiştirdiği karar:** K30; K24'ün "yalnız Cekirdek'e bağlı" kısmı.
+- **Brooks:** Uyum, Değişkenlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
+### K32 — Arayüzde hesap yok; Türkçe model adları
+- **Karar:** Arayüz yalnızca gösterir ve veri girişi toplar. Net ağırlık, tutar,
+  kesinti, ödeme gibi hesaplanmış her sayı api üzerinden cekirdek'ten gelir;
+  arayüz sayıları toplamaz, yuvarlamaz, yeniden hesaplamaz. Henüz yazılmamış bir
+  kural için ekran sonuç uydurmaz, `AÇIK` rozetiyle "kural henüz yok" gösterir.
+  Veri modellerinin adları Türkçe (K2); İngilizce karşılıkları R2'de belgeye
+  eklenir (`Producer` → `Uretici` …). `AdvanceDeduction`, `Avans` ve
+  `KesintiParametresi` olarak ikiye ayrılır (K16: avans ≠ kesinti).
+  Belirsizlik kaydı bir veritabanı tablosu değildir; tek kaynak
+  `docs/BELIRSIZLIK_KAYDI.md`'dir (K25).
+- **Gerekçe:** Kural iki dilde yazılırsa biri değiştiğinde diğeri eskir ve
+  ekran yanlış sayı gösterir; gizli testler Java'yı, kullanıcı ekranı görür.
+  Türkçe adlar alan sözlüğüyle (depo, mahsup, dara) bağı korur.
+- **Brooks:** Görünmezlik, Değişkenlik.
 - **Tarih:** 2026-12-16
 
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
