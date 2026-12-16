@@ -1,0 +1,16 @@
+# Derleme çıktıları (her derlemede yeniden üretilir)
+bin/
+obj/
+
+# SQLite veritabanı dosyaları (veri repoya girmez; şema koddan üretilir)
+*.db
+*.db-shm
+*.db-wal
+
+# Visual Studio / Rider / VS Code kişisel ayarları
+.vs/
+.idea/
+*.user
+
+# Test çalıştırma sonuçları
+TestResults/

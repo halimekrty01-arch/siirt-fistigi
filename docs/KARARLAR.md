@@ -1,0 +1,291 @@
+# Alınan Kararlar
+
+Bu dosya projedeki her tasarım kararının tek kaynağıdır. Yeni karar bir sonraki
+numarayla eklenir; eski bir karar değişirse silinmez, "Durum" alanı
+`Değiştirildi → Kxx` yapılır ve yeni karar eklenir. Böylece savunmada
+"neden böyle yaptık, ne zaman fikir değiştirdik" sorusunun cevabı burada durur.
+
+Brooks zorlukları: **Karmaşıklık** (gereksinim çıkarma), **Uyum** (sözleşme ve
+dış kurallar), **Değişkenlik** (Hafta 11 değişiklik talebi), **Görünmezlik**
+(gizli kabul testleri, doğruluğun testle kanıtı), **Sorumluluk** (Naur; kodu
+açıklayıp canlı değiştirebilmek).
+
+## Özet
+
+| No | Karar | Brooks | Tarih | Durum |
+|----|-------|--------|-------|-------|
+| K1 | C# + .NET (ASP.NET Core Web API); para her yerde `decimal` | Uyum, Görünmezlik | 2026-12-12 | Geçerli |
+| K2 | Kod isimleri Türkçe, Türkçe karakter yok | Sorumluluk, Karmaşıklık | 2026-12-12 | Geçerli |
+| K3 | Arayüz sözleşmesi henüz verilmedi | Uyum | 2026-12-12 | Açık risk |
+| K4 | Proje kullanıcının bilgisayarında yerel klasörde | Sorumluluk | 2026-12-12 | Geçerli |
+| K5 | Hesaplar C#'ta `decimal`; DB'de para kuruş cinsinden tam sayı | Değişkenlik, Görünmezlik | 2026-12-12 | Geçerli |
+| K6 | API testleri bellek içi SQLite kullanır (EF InMemory değil) | Görünmezlik | 2026-12-12 | Geçerli |
+| K7 | `DateTime.Now` yasak; `TimeProvider` kullanılır | Görünmezlik | 2026-12-12 | Geçerli |
+| K8 | `global.json` ile SDK .NET 10.0'a sabitlenir | Uyum | 2026-12-12 | Geçerli |
+| K9 | API uç noktalarında hesap/iş kararı yok; her iş kuralı Cekirdek testiyle doğrulanabilir | Değişkenlik, Görünmezlik, Uyum | 2026-12-12 | Geçerli |
+| K10 | Para tutarları Cekirdek'te `Para` (readonly record struct); kuruş converter yalnızca `Para`'ya | Görünmezlik, Sorumluluk | 2026-12-12 | Geçerli |
+| K11 | Adım 4'te `git init` + `.gitignore`; her adım sonunda commit önerisi, onay kullanıcıda | Sorumluluk, Değişkenlik | 2026-12-12 | Geçerli |
+| K12 | İş akışları Cekirdek/IsAkislari'nda; veri erişimi Cekirdek'teki `I...Kayitlari` arayüzleriyle, Veri uygular; saf hesaplar ayrı sınıflar | Değişkenlik, Görünmezlik | 2026-12-12 | Geçerli |
+| K13 | `Agirlik` (kg, 3 ondalık → DB'de gram `long`) ve `Oran` (yüzde, 2 ondalık → DB'de ×100 `long`) ayrı tipler; her tipin kendi converter'ı | Görünmezlik, Uyum | 2026-12-12 | Geçerli |
+| K14 | Kesinti türleri ve oranları koda sabit yazılmaz; geçerlilik tarihli parametre kayıtlarından okunur | Değişkenlik, Uyum | 2026-12-12 | Geçerli |
+| K15 | `BirimFiyat` tipi (TL/kg, 2 ondalık → DB'de kuruş/kg `long`); `Agirlik × BirimFiyat → Para` ve yuvarlama tipin içinde | Görünmezlik, Değişkenlik | 2026-12-12 | Geçerli |
+| K16 | Hesap zinciri sabit; ağırlık düşümleri (`Agirlik`) ve para kesintileri (`Para`) ayrı kavramlar, ayrı hesaplayıcılar | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-12 | Geçerli |
+
+## Ayrıntılar
+
+### K1 — Dil, çatı ve para tipi
+- **Karar:** C# + .NET, ASP.NET Core Web API. Para tutarları her yerde
+  `decimal`; `double` ve `float` hiç kullanılmaz.
+- **Gerekçe:** `double` ikili kayan noktadır; 0,1 + 0,2 tam 0,3 etmez, kuruş
+  farkları birikir. `decimal` onluk tabanda tam çalışır.
+- **Brooks:** Uyum (ödeme tutarı dış kurallara kuruşu kuruşuna uymalı),
+  Görünmezlik (kuruş farkı gizli testte yakalanır).
+- **Tarih:** 2026-12-12
+
+### K2 — İsimlendirme
+- **Karar:** Sınıf, metot, değişken adları Türkçe (`Uretici`, `KantarFisi`,
+  `GunlukFiyat`); Türkçe karakter kullanılmaz (ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c).
+- **Gerekçe:** Kod, alanın (fıstık alımı) diliyle konuşur; savunmada
+  gereksinimle kod arasındaki bağ doğrudan görülür. Türkçe karakterler
+  derleyicide sorun çıkarmaz ama klavye, dosya adı ve araç uyumsuzluğu riski
+  taşır.
+- **Brooks:** Sorumluluk, Karmaşıklık.
+- **Tarih:** 2026-12-12
+
+### K3 — Arayüz sözleşmesi
+- **Karar:** Sözleşme henüz verilmedi. Sözleşme gelene kadar API katmanı
+  ince tutulur; iş kuralları API'ye bağımlı olmaz.
+- **Gerekçe:** Sözleşmedeki alan adları ve formatlar bilinmediğinden onları
+  iş kurallarına sızdırmak, sözleşme gelince geniş çaplı değişiklik demektir.
+- **Brooks:** Uyum.
+- **Tarih:** 2026-12-12
+
+### K4 — Çalışma yeri
+- **Karar:** Proje kullanıcının bilgisayarındaki yerel klasörde durur.
+- **Gerekçe:** Kullanıcı kodun sahibidir ve savunmada canlı değiştirecektir.
+- **Brooks:** Sorumluluk.
+- **Tarih:** 2026-12-12
+
+### K5 — Para hesabı ve saklama
+- **Karar:** İş kuralları ve tüm para hesapları C# kodunda `decimal` ile
+  yapılır. Veritabanında para alanları **kuruş cinsinden tam sayı**
+  (`long` / SQLite `INTEGER`) saklanır; dönüşümü EF Core value converter
+  yapar. Yuvarlama tek bir yardımcı sınıfta toplanır.
+- **VARSAYIM (yuvarlama):** Tutarlar 2 ondalığa, yarım değerler sıfırdan
+  uzağa (`MidpointRounding.AwayFromZero`, "yarım yukarı") yuvarlanır. Kural
+  netleşince yalnızca o yardımcı sınıf değişir. → Bkz. SORULAR.md, S9.
+- **Gerekçe:** SQLite'ın gerçek `decimal` tipi yok; EF Core decimal'i metin
+  olarak saklar ve SQL'de toplama/sıralama çalışmaz. Kuruş tam sayısıyla
+  hem kesinlik hem SQL toplama korunur. Hesapların C#'ta olması iş
+  kurallarını veritabanı olmadan test edilebilir kılar.
+- **Brooks:** Değişkenlik (kural tek yerde değişir), Görünmezlik (birim testi).
+- **Tarih:** 2026-12-12
+
+### K6 — Test veritabanı
+- **Karar:** API testleri EF InMemory sağlayıcısını değil, bellek içi SQLite
+  (`DataSource=:memory:`) kullanır.
+- **Gerekçe:** EF InMemory gerçek bir veritabanı değildir; kısıtları,
+  benzersizlik kurallarını ve SQL çevirisini denetlemez. Bellek içi SQLite,
+  üretimdekiyle aynı motoru kullanır, testler gerçeği yansıtır.
+- **Brooks:** Görünmezlik.
+- **Tarih:** 2026-12-12
+
+### K7 — Zaman
+- **Karar:** Kod `DateTime.Now` / `DateTime.UtcNow` çağırmaz; .NET'in
+  `TimeProvider` sınıfı enjekte edilir.
+- **Gerekçe:** Günlük fiyat, teslim tarihi ve raporlar tarihe bağlıdır.
+  Testlerde tarih sabitlenebilmelidir, yoksa testler güne göre değişir.
+- **Brooks:** Görünmezlik.
+- **Tarih:** 2026-12-12
+
+### K8 — SDK sürümü
+- **Karar:** Proje kökündeki `global.json` SDK'yı `10.0.100` ve üzeri
+  10.0.x sürümlerine sabitler (`rollForward: latestFeature`); .NET 11
+  gibi başka bir ana sürüme kaymaz.
+- **Gerekçe:** .NET 8 desteği Kasım 2026'da bitti; .NET 10 güncel uzun destekli
+  sürüm. Hocanın bilgisayarında farklı SDK ile derlenip farklı davranması
+  engellenir.
+- **Brooks:** Uyum.
+- **Tarih:** 2026-12-12
+
+### K9 — İş kuralları API'de değil
+- **Karar:** API uç noktalarında hiçbir hesap veya iş kararı bulunmaz. Uç nokta
+  yalnızca isteği okur, Cekirdek'i çağırır, sonucu sözleşmedeki biçime çevirir.
+  Her iş kuralı bir Cekirdek testiyle (veritabanı ve HTTP olmadan)
+  doğrulanabilir olmalıdır.
+- **Gerekçe:** Kural API'de olursa yalnızca yavaş uçtan uca testlerle
+  denetlenebilir; sözleşme değişince kural da yanlışlıkla değişebilir. Kuralı
+  tek yerde tutmak Hafta 11 değişikliğini yerel tutar.
+- **Brooks:** Değişkenlik, Görünmezlik, Uyum.
+- **Tarih:** 2026-12-12
+
+### K10 — `Para` tipi
+- **Karar:** Para tutarları düz `decimal` değil, Cekirdek'te `Para` adlı
+  `readonly record struct` ile temsil edilir (içinde `decimal`). Toplama,
+  çıkarma ve yuvarlama bu tipte yapılır. Kuruş value converter'ı
+  **yalnızca** `Para` tipine uygulanır.
+  Ağırlık, oranlar (nem, fire %) ve birim fiyat (TL/kg) `Para` değildir.
+- **VARSAYIM (hassasiyet, S5 ve S9 cevaplanana kadar):**
+  - Ağırlık: kg cinsinden, 3 ondalık (gram hassasiyeti). → K13: `Agirlik` tipi.
+  - Oranlar (nem, fire, kesinti): yüzde cinsinden, 2 ondalık (ör. %12,50). → K13: `Oran` tipi.
+  - Birim fiyat: TL/kg cinsinden, 2 ondalık. → K15: `BirimFiyat` tipi.
+  - Ağırlık × birim fiyat çarpımının ara sonucu yuvarlanmaz; `Para`'ya
+    dönüşürken K5'teki kuralla bir kez yuvarlanır.
+- **Gerekçe:** Düz `decimal` ile "bu sayı TL mi, kg mı, yüzde mi?" karışabilir;
+  derleyici kg ile TL'nin toplanmasını engellemez. `Para` tipi bunu engeller ve
+  yuvarlama kuralını tek yere bağlar. Converter'ın yalnızca `Para`'ya
+  uygulanması, ağırlık gibi kuruşla ilgisi olmayan değerlerin yanlışlıkla
+  kuruşa çevrilmesini önler.
+- **Brooks:** Görünmezlik (tip hatası derlemede yakalanır), Sorumluluk.
+- **Tarih:** 2026-12-12
+
+### K11 — Sürüm kontrolü
+- **Karar:** Adım 4'te projeler oluşturulmadan önce `git init` yapılır ve
+  `.gitignore` eklenir (`bin/`, `obj/`, `*.db`, `.vs/`). Her adımın sonunda
+  anlamlı mesajlı bir commit önerilir; commit'i kullanıcı onaylar.
+- **Gerekçe:** Her kararın kodda ne zaman ve neden yapıldığı geçmişte görünür;
+  Hafta 11 değişikliğinin farkı (diff) tek commit olarak gösterilebilir.
+  Veritabanı dosyası ve derleme çıktıları repoya girmez.
+- **Brooks:** Sorumluluk, Değişkenlik.
+- **Tarih:** 2026-12-12
+
+### K12 — İş akışlarının yeri ve veri erişimi
+- **Karar:** Birden çok adımlı iş akışları (ör. "ödeme yap") Cekirdek'te
+  `IsAkislari/` altında durur. Veriye erişim Cekirdek'te tanımlı arayüzlerle
+  (`IKantarFisiKayitlari`, `IAvansKayitlari`, `ICalismaBirimi` …) yapılır; bu
+  arayüzleri Veri projesi uygular. Saf hesaplar (`...Hesaplayici`) ve iş
+  kuralları (ör. `FiyatBelirlemeKurali`) akışlardan ayrı sınıflardır ve
+  veritabanı, ağ, dosya erişimi yapmaz. Ayrı bir "Application" katmanı
+  açılmaz.
+- **İsimlendirme:** Veri erişim arayüzleri `...Kayitlari` ekiyle adlandırılır,
+  `...Deposu` değil; çünkü alan dilinde "depo" fıstık ambarıdır (bkz. CLAUDE.md
+  sözlüğü).
+- **Gerekçe:** Akış kuralları (avans kapanır mı, aynı fiş iki kez ödenir mi)
+  da iş kuralıdır; K9 gereği Cekirdek testiyle, sahte kayıtlarla, veritabanı
+  olmadan doğrulanabilmelidir. Bağımlılık yönü korunur: Cekirdek hiçbir
+  projeyi tanımaz.
+- **Brooks:** Değişkenlik, Görünmezlik.
+- **Tarih:** 2026-12-12
+
+### K13 — `Agirlik` ve `Oran` tipleri
+- **Karar:** Cekirdek'te `Para` gibi ayrı `readonly record struct` tipler:
+  - `Agirlik` — kg cinsinden, 3 ondalık. Veritabanında **gram** cinsinden `long`.
+  - `Oran` — yüzde cinsinden, 2 ondalık (ör. %12,50). Veritabanında
+    **×100** ölçeklenmiş `long` (%12,50 → 1250).
+  Her tipin (`Para`, `Agirlik`, `Oran`) kendi converter'ı vardır. Converter'lar
+  katıdır: izin verilenden fazla ondalıklı değer gelirse sessizce yuvarlamaz,
+  hata verir (yuvarlama yalnızca Cekirdek'te, bilinçli yapılır).
+- **Gerekçe:** Depo stoku bir kg toplamıdır; `decimal` SQLite'ta metin olarak
+  saklanırsa `Sum()` hata verir. Tam sayı saklama SQL'de toplama ve sıralamayı
+  mümkün kılar. Ayrı tipler kg ile TL'nin ya da yüzde ile kg'nin karışmasını
+  derleme anında engeller.
+- **Açık nokta (kapandı → K15):** Birim fiyat (TL/kg) ayrı tip değildi; K15
+  ile `BirimFiyat` tipi eklendi.
+- **Brooks:** Görünmezlik, Uyum.
+- **Tarih:** 2026-12-12
+
+### K14 — Kesinti parametreleri
+- **Karar:** Kesinti türleri ve oranları koda sabit yazılmaz. Geçerlilik
+  tarihli bir parametre yapısından okunur: kesinti türü, `Oran`, başlangıç
+  tarihi, bitiş tarihi. Okuma `IKesintiParametresiKayitlari` arayüzüyle yapılır.
+- **VARSAYIM (S8, S14 cevaplanana kadar):**
+  - Bir ödemede, **ödeme tarihinde** geçerli olan oran uygulanır.
+  - Başlangıç ve bitiş tarihleri dahildir; bitiş tarihi boşsa süresizdir.
+  - Aynı kesinti türü için geçerlilik aralıkları çakışamaz (kayıt sırasında
+    reddedilir).
+- **Gerekçe:** Yasal oranlar yıl içinde değişebilir; eski ödemeler eski oranla
+  yeniden hesaplanabilmeli, yeni oran kod değişmeden girilebilmelidir.
+  Hafta 11 değişiklik talebi büyük olasılıkla bir oran veya kesinti türü
+  olacaktır.
+- **Brooks:** Değişkenlik, Uyum.
+- **Tarih:** 2026-12-12
+
+### K15 — `BirimFiyat` tipi
+- **Karar:** Cekirdek'te `BirimFiyat` adlı `readonly record struct`: TL/kg
+  cinsinden, içinde `decimal`. Veritabanında **kuruş/kg** cinsinden `long`
+  (285,50 TL/kg → 28550), kendi katı converter'ıyla.
+  `Agirlik × BirimFiyat → Para` çarpımı ve sonucun yuvarlanması bu tipin
+  içinde tanımlıdır: ara sonuç (ör. 123,456 kg × 285,50 = 35.246,688) hiç
+  yuvarlanmadan hesaplanır, `Para`'ya dönüşürken K5 kuralıyla **bir kez**
+  yuvarlanır.
+- **VARSAYIM (S9):** 2 ondalık.
+- **Gerekçe:** Günlük fiyatlar sıralanabilir/raporlanabilir olmalı; `decimal`
+  SQLite'ta metin olarak saklanır (K13 ile aynı sorun). Çarpımı tipin içine
+  koymak "tutar nasıl hesaplanır" sorusunun cevabını tek satıra indirir ve
+  kg × kg, TL × TL gibi anlamsız çarpımları derlemede engeller.
+- **Brooks:** Görünmezlik, Değişkenlik.
+- **Tarih:** 2026-12-12
+
+### K16 — Hesap zinciri; ağırlık düşümü ≠ para kesintisi
+- **Karar:** Bir fişten net ödemeye giden zincir sabittir:
+
+  ```
+  brüt kg
+    − dara                                  ┐
+    − nem düşümü                            │ NetAgirlikHesaplayici
+    − yabancı madde / fire düşümü           │ (Agirlik üzerinde)
+  = net kg                                  ┘
+  × birim fiyat (BirimFiyat)                → fiş brüt tutarı (Para, fiş başına yuvarlanır)
+  Σ fiş brüt tutarları                      → ödeme brütü
+    − para kesintileri                      ┐ KesintiHesaplayici (Para üzerinde, K14 parametreleri)
+  = net alacak                              ┘
+    − avans mahsubu                         ┐ OdemeHesaplayici
+  = net ödeme                               ┘
+  ```
+
+  **Düşüm** ağırlıktan (kg), **kesinti** paradan (TL) düşülen şeydir; ayrı
+  kavramlar, ayrı hesaplayıcılar, ayrı testlerdir. `OdemeHesaplayici` zinciri
+  birleştirir ama düşüm ya da kesinti kuralı içermez.
+- **VARSAYIM (net ağırlığın zamanı, S4):** Net ağırlık **fiş oluşurken**
+  (tartım ve nem/yabancı madde ölçümü girildiğinde) hesaplanır ve fişte
+  saklanır: brüt, dara, ölçülen oranlar, her düşümün kg'ı ve net kg.
+  Ödeme sırasında yeniden hesaplanmaz, yalnızca okunur.
+  - *Neden:* Depo stoku girişi net kg ile ve teslim anında olur, ödemeyi
+    beklemez. Üreticiye verilen fiş net kg'yi gösterir; sonradan değişmesi
+    belgeyle sistemin çelişmesi demektir.
+- **VARSAYIM (düşüm kuralları, S4):**
+  - Nem ve yabancı madde düşümleri aynı taban üzerinden hesaplanır:
+    (brüt − dara). Birbirinin ardından (zincirleme) uygulanmaz.
+  - Ölçülen oranın tamamı düşülür; "standart nem" gibi bir eşik yoktur.
+  - Her düşüm `Agirlik` tipinde grama, yarım yukarı (`AwayFromZero`) yuvarlanır.
+- **Gerekçe:** Düşüm ve kesinti karışırsa (ör. nem kesintisi TL'den düşülürse)
+  kuruş farkları ve yanlış stok oluşur. Ayrı hesaplayıcılar her kuralı tek
+  başına test edilebilir kılar (K9); Hafta 11'de yeni bir düşüm veya kesinti
+  türü tek sınıfa eklenir.
+- **Brooks:** Karmaşıklık, Görünmezlik, Değişkenlik.
+- **Tarih:** 2026-12-12
+
+## Bekleyen VARSAYIMlar (kodda tek yerde)
+
+| Konu | VARSAYIM | Kodda yeri | Soru |
+|------|----------|-----------|------|
+| Yuvarlama yöntemi | 2 ondalık, yarım yukarı (`AwayFromZero`) | `Para` | S9 |
+| Yuvarlama seviyesi | Her fişin brüt tutarı ayrı yuvarlanır; ödeme brütü = yuvarlanmış fiş tutarlarının toplamı | `OdemeHesaplayici` | S9 |
+| Kesinti seviyesi | Kesintiler ödeme brüt toplamı üzerinden, her tür için bir kez hesaplanıp yuvarlanır | `KesintiHesaplayici` | S9 |
+| Fiyat tarihi | Fişin teslim (tartım) tarihindeki fiyat uygulanır | `FiyatBelirlemeKurali` | S7 (S14 ile birlikte) |
+| Fiyat ve kalite | Her kalite sınıfının o gün için ayrı birim fiyatı vardır (tarih + sınıf → fiyat) | `FiyatBelirlemeKurali` | S6 |
+| Kesinti oranı tarihi | Ödeme tarihinde geçerli oran | `KesintiHesaplayici` | S14 (S7 ile birlikte) |
+| Hassasiyet | Ağırlık 3, oran 2, birim fiyat 2 ondalık | `Agirlik`, `Oran`, `BirimFiyat` | S5, S9 |
+| Net ağırlığın zamanı | Fiş oluşurken hesaplanır ve fişte saklanır; ödemede yeniden hesaplanmaz | `NetAgirlikHesaplayici` (fiş oluşturma akışında) | S4 |
+| Düşüm tabanı | Nem ve yabancı madde düşümleri (brüt − dara) üzerinden, zincirleme değil; eşik yok | `NetAgirlikHesaplayici` | S4 |
+| Ağırlık yuvarlama | Her düşüm grama, yarım yukarı | `Agirlik` | S4, S5 |
+| Avans > net alacak | Net ödeme 0; kalan avans açık kalır, sonraki ödemede mahsup edilir | `OdemeHesaplayici` | S10 |
+| Avans mahsup sırası | En eski avanstan başlanır; kısmen mahsup edilen avansın kalanı açık kalır | `OdemeHesaplayici` | S10 |
+| Kesinti matrahı | Kesintiler avanstan önce, ödeme brütü üzerinden; avans kesinti tutarını azaltmaz | `KesintiHesaplayici` | S8, S10 |
+| Ödeme kapsamı | Üreticinin ödenmemiş fişlerinin hepsi tek seferde ödenir; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır | `OdemeServisi` | S10, S11 |
+
+## Açık Sorular
+
+Ayrıntılar ve hocaya iletilecek liste: [SORULAR.md](SORULAR.md).
+
+- Arayüz sözleşmesi ne zaman ve hangi formatta gelecek? (K3)
+- Gizli kabul testleri API'yi nasıl çağıracak?
+- Kesinti türleri ve oranları
+- Kalite sınıflandırma ölçütleri ve fiyata etkisi
+- Kantar: dara, nem ve fire düşümü; net ağırlık ne zaman hesaplanır (K16)
+- Esas tarihler: fiyat teslim tarihine, kesinti oranı ödeme tarihine göre mi? (S7 + S14 birlikte)
+- Avansın alacaktan büyük olması durumu
+- Yuvarlama kuralı (K5'teki VARSAYIM)
+- Ağırlık, oran ve birim fiyat hassasiyeti (K10, K13'teki VARSAYIM)
+- Yuvarlama ve kesinti seviyesi: fiş başına mı, ödeme toplamında mı?
+- Kesinti oranında hangi tarih esas alınır? (K14)
