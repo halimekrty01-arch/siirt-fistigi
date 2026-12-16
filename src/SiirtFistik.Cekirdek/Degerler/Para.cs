@@ -20,7 +20,7 @@ public readonly record struct Para : IComparable<Para>
     private const int OndalikBasamak = 2;
 
     /// <summary>
-    /// VARSAYIM (K5, S9): yarım kuruş sıfırdan uzağa yuvarlanır
+    /// VARSAYIM (DOĞRULANMALI) — K5, S9: yarım kuruş sıfırdan uzağa yuvarlanır
     /// (0,005 → 0,01; -0,005 → -0,01). Kural değişirse yalnızca bu satır değişir.
     /// </summary>
     private const MidpointRounding YuvarlamaKurali = MidpointRounding.AwayFromZero;

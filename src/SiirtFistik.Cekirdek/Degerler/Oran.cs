@@ -6,8 +6,8 @@ namespace SiirtFistik.Cekirdek.Degerler;
 /// Yüzde cinsinden bir oran: nem, yabancı madde/fire, kesinti oranı (K13, K21).
 ///
 /// Kurallar:
-///   - En fazla 2 ondalık (%12,50). VARSAYIM (S5, S8, S9).
-///   - 0 ile 100 arasında (ikisi dahil). VARSAYIM (S6): kalite katsayısı %100'ü
+///   - En fazla 2 ondalık (%12,50). VARSAYIM (DOĞRULANMALI) — S5, S8, S9.
+///   - 0 ile 100 arasında (ikisi dahil). VARSAYIM (DOĞRULANMALI) — S6: kalite katsayısı %100'ü
 ///     aşabilirse bu sınır gevşetilir ya da ayrı bir tip açılır.
 ///   - Oran hesapla üretilmez, hep dışarıdan gelir (ölçüm, parametre).
 ///     Bu yüzden yalnızca KATI kapı vardır; yuvarlayan kapı yoktur.

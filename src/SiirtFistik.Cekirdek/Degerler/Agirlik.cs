@@ -19,7 +19,7 @@ public readonly record struct Agirlik : IComparable<Agirlik>
     private const int OndalikBasamak = 3;
 
     /// <summary>
-    /// VARSAYIM (K16, S4, S5): yarım gram sıfırdan uzağa yuvarlanır.
+    /// VARSAYIM (DOĞRULANMALI) — K16, S4, S5: yarım gram sıfırdan uzağa yuvarlanır.
     /// Para'nın kuralından bağımsızdır; S4 ve S9'a farklı cevap gelebilir.
     /// </summary>
     private const MidpointRounding YuvarlamaKurali = MidpointRounding.AwayFromZero;

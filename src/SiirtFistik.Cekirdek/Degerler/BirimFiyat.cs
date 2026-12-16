@@ -6,8 +6,8 @@ namespace SiirtFistik.Cekirdek.Degerler;
 /// Kilogram başına TL cinsinden fiyat (K15, K21).
 ///
 /// Kurallar:
-///   - En fazla 2 ondalık (285,50 TL/kg). VARSAYIM (S9).
-///   - Sıfırdan büyük. VARSAYIM: sıfır/eksi fiyat neredeyse kesin yanlış
+///   - En fazla 2 ondalık (285,50 TL/kg). VARSAYIM (DOĞRULANMALI) — S9.
+///   - Sıfırdan büyük. VARSAYIM (DOĞRULANMALI): sıfır/eksi fiyat neredeyse kesin yanlış
 ///     giriştir ve sessizce 0 TL ödeme üretir.
 ///   - Fiyat hesapla üretilmez, hep dışarıdan gelir (günlük fiyat girişi):
 ///     yalnızca KATI kapı vardır.

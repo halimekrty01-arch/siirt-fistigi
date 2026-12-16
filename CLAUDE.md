@@ -12,15 +12,19 @@ testleri), Sorumluluk (Naur; sözlü savunmada kodu canlı değiştirip açıkla
 ## Çalışma kuralları
 
 - Kullanıcıyla Türkçe konuş; hiç bilmeyen birine anlatır gibi adım adım anlat.
-- Belirsiz noktada kendin varsayım yapma: önce sor ya da açıkça
-  **"VARSAYIM:"** diye işaretle.
+- Belirsiz noktada kendin varsayım yapma: önce sor ya da açıkça işaretle (K26):
+  - **VARSAYIM (DOĞRULANMALI)** — geçici seçim yapıldı; kodda tek yerde durur,
+    bir belirsizlik kaydına (Sxx) bağlanır.
+  - **AÇIK** — geçici seçim yok; bu konuya dayanan kod yazılmaz.
 - Kod yazarken her dosyanın ne işe yaradığını ve neden öyle tasarlandığını açıkla.
 - Bir seferde tek bir adım yap, sonra kullanıcının onayını bekle.
 - Kod yazmadan önce yapıyı açıkla ve onay al.
 - Kararlar hafızada değil, bu repoda tutulur:
   - Yeni karar → `docs/KARARLAR.md` (numara, karar, gerekçe, tarih, Brooks
     zorluğu) ve aşağıdaki özet tablo.
-  - Yeni açık soru → `docs/SORULAR.md`.
+  - Yeni belirsizlik → `docs/BELIRSIZLIK_KAYDI.md` (sonraki S numarası; tür,
+    olası yorumlar, senaryo sorusu, durum, karar/kaynak).
+  - Gereksinim belgeleri `docs/` altında tek kaynaktır; arayüz onları okur (K25).
 
 ## Karar özeti
 
@@ -32,12 +36,12 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K2 | Kod isimleri Türkçe, Türkçe karakter yok (`Uretici`, `KantarFisi`, `GunlukFiyat`). |
 | K3 | Arayüz sözleşmesi henüz yok; API katmanı ince, iş kuralları ondan bağımsız. |
 | K4 | Proje kullanıcının bilgisayarında yerel klasörde. |
-| K5 | Hesaplar C#'ta `decimal`; DB'de para kuruş cinsinden `long`/`INTEGER` (EF value converter). Yuvarlama tek yardımcı sınıfta — kural henüz VARSAYIM. |
+| K5 | Hesaplar C#'ta `decimal`; DB'de para kuruş cinsinden `long`/`INTEGER` (EF value converter). Yuvarlama tek yardımcı sınıfta — kural VARSAYIM (DOĞRULANMALI). |
 | K6 | API testleri bellek içi SQLite (`DataSource=:memory:`), EF InMemory değil. |
 | K7 | `DateTime.Now`/`UtcNow` yasak; `TimeProvider` enjekte edilir. |
 | K8 | `global.json` SDK'yı .NET 10.0.x'e sabitler. |
 | K9 | API uç noktalarında hesap/iş kararı yok; her iş kuralı bir Cekirdek testiyle doğrulanabilir. |
-| K10 | Para tutarları Cekirdek'te `Para` (readonly record struct, içinde decimal); kuruş converter yalnızca `Para`'ya. Ağırlık, oran, birim fiyat `Para` değil — hassasiyetleri VARSAYIM. |
+| K10 | Para tutarları Cekirdek'te `Para` (readonly record struct, içinde decimal); kuruş converter yalnızca `Para`'ya. Ağırlık, oran, birim fiyat `Para` değil — hassasiyetleri VARSAYIM (DOĞRULANMALI). |
 | K11 | `git init` + `.gitignore` (bin/, obj/, *.db, .vs/). Her adım sonunda commit öner; commit'i kullanıcı onaylar, kendiliğinden commit yok. |
 | K12 | İş akışları `Cekirdek/IsAkislari`; veri erişimi Cekirdek'teki `I...Kayitlari` arayüzleriyle, Veri uygular. Saf hesaplar ve kurallar (`...Hesaplayici`, `FiyatBelirlemeKurali`) G/Ç yapmaz. |
 | K13 | `Agirlik` (kg, 3 ondalık → DB gram `long`), `Oran` (yüzde, 2 ondalık → DB ×100 `long`). Her tipin kendi katı converter'ı. |
@@ -45,10 +49,14 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K15 | `BirimFiyat` (TL/kg, 2 ondalık → DB kuruş/kg `long`); `Agirlik × BirimFiyat → Para` ve yuvarlama tipin içinde. |
 | K16 | Hesap zinciri: brüt kg → düşümler (`NetAgirlikHesaplayici`) → net kg × `BirimFiyat` → fiş tutarı → kesintiler (`KesintiHesaplayici`) → avans mahsubu → net ödeme. Düşüm ≠ kesinti. |
 | K17 | Çözüm dosyası klasik `.sln` (`.slnx` değil). |
-| K18 | Minimal API (controller yok). HTTPS yönlendirmesi kaldırıldı — VARSAYIM (S2). |
+| K18 | Minimal API (controller yok). HTTPS yönlendirmesi kaldırıldı — VARSAYIM (DOĞRULANMALI), S2. |
 | K19 | `Directory.Build.props`: net10.0, Nullable, ImplicitUsings, uyarılar = hata. `.csproj`'da bu ayarlar tekrarlanmaz. `.gitattributes`: LF (`.sln` CRLF). |
 | K20 | `Para` ≤ 2 ondalık; giriş `Para.TL` (katı) / `Para.Yuvarla` (hesap sonucu, yuvarlamanın tek yeri); `decimal`'den otomatik dönüşüm yok; negatif serbest; `ToString` kültürden bağımsız. Değer tipleri `Cekirdek/Degerler/`. |
 | K21 | `Agirlik` (≤3 ondalık, `Kg`/`Yuvarla`, negatif serbest), `Oran` (≤2 ondalık, 0–100, yalnız `Yuzde`), `BirimFiyat` (≤2 ondalık, >0, yalnız `TLKg`). Çarpımlar: `Agirlik.Yuzdesi(Oran)`, `Para.Yuzdesi(Oran)`, `Agirlik * BirimFiyat → Para`; yuvarlama dönüşümde bir kez. |
+| K22–K23 | Önerildi, Adım 7 (`NetAgirlikHesaplayici`) ile birlikte bekliyor: `IsKuraliIhlali` + `IsKuraliKodu`; hesaplayıcılar `static`, girdi/sonuç `sealed record`. |
+| K24 | Prototip arayüz: `src/SiirtFistik.Arayuz` (Razor Pages), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, uydurma hesap yok, "TASLAK VERİ" bellekte. Api'ye dokunmaz. |
+| K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir, kopyalamaz. |
+| K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`. Belirsizlikler `docs/BELIRSIZLIK_KAYDI.md`'de, 6 türle; S-numaraları korunur. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -65,6 +73,7 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 | dara | Çuval/kap ağırlığı; brüt kg'den düşülür. |
 | dusum | **Ağırlıktan** (kg) düşülen: dara, nem, yabancı madde/fire. `Agirlik` üzerinde. |
 | kesinti | **Paradan** (TL) düşülen: stopaj, borsa tescil vb. `Para` üzerinde. |
+| fire | Üreticiden düşülen yabancı madde (taş, dal, boş kabuk) — VARSAYIM (DOĞRULANMALI), S17. Depoda oluşan kayıp **depo firesi** diye ayrı anılır. |
 
 ## Proje yapısı
 

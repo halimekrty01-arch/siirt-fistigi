@@ -1,0 +1,420 @@
+# Belirsizlik Kaydı — Siirt Fıstığı Alım ve Üretici Ödeme Sistemi
+
+Bu kayıt, problem tanımındaki ve tasarım sırasında ortaya çıkan her belirsizliği
+**görünür** tutar (Brooks: Karmaşıklık; Hafta 4: Belirsizlik Avı). Belirsiz bir
+kural kafadan uydurulmaz: ya burada **AÇIK** olarak durur ya da kodda tek bir
+yerde **VARSAYIM (DOĞRULANMALI)** olarak işaretlenir ve buraya bağlanır.
+
+> **Kaynak durumu:** Problem tanımı belgesi ve Müşteri Saati yanıtları henüz bu
+> kayda eklenmedi. Aşağıdaki kayıtların tümü ekip analizinden çıkmıştır ve
+> **AÇIK** durumdadır. Yanıt geldikçe ilgili kaydın "Durum" ve "Karar / Kaynak"
+> alanları güncellenir.
+
+## Nasıl okunur?
+
+**Alanlar:** `ID` · `İlgili ifade / kural` · `Belirsizlik türü` · `Olası yorumlar`
+· `Senaryo sorusu` (müşteriye sorulacak, somut sayılarla) · `Durum`
+(AÇIK / ÇÖZÜLDÜ) · `Karar / Kaynak` · `Etkilediği yer` (kod, ekran, karar).
+
+**Etiketler (K26):**
+- **AÇIK** — cevap yok ve geçici bir karar da verilmedi; bu konuya dayanan kod
+  yazılmaz.
+- **VARSAYIM (DOĞRULANMALI)** — cevap yok ama ilerleyebilmek için geçici bir
+  seçim yapıldı; seçim kodda tek bir yerde durur, cevap gelince yalnızca orası
+  değişir.
+
+**Altı belirsizlik türü:**
+
+| Tür | Ne demek? | Örnek |
+|-----|-----------|-------|
+| Sözcüksel | Bir sözcüğün birden fazla anlamı var | "fire" = yabancı madde mi, kuruma kaybı mı? |
+| Yapısal | Cümlenin dizilişi iki farklı okumaya izin veriyor | "nem ve yabancı madde oranı kadar düşülür" — toplamı mı, ayrı ayrı mı? |
+| Kapsam | Bir niceleyicinin ("her", "bir", "tüm") neyi kapsadığı belirsiz | "kesintiler uygulanır" — her fişe mi, ödemenin toplamına mı? |
+| Gönderim | Bir ifadenin neyi işaret ettiği belirsiz | "günün fiyatı" — teslim günü mü, ödeme günü mü? |
+| Muğlaklık | Sınırı belirsiz, ölçülemeyen nitelik | "hızlı", "zamanında", "kullanıcı dostu" |
+| Eksiklik | Gerekli bilgi hiç verilmemiş | kesinti oranları, ödeme durumları |
+
+**Bir kayıt ÇÖZÜLDÜ olunca:** "Karar / Kaynak" alanına cevap ve kaynağı
+(ör. "Müşteri Saati 2, 2026-12-20") yazılır; `docs/KARARLAR.md`'ye karar
+eklenir; koddaki ilgili `VARSAYIM (DOĞRULANMALI)` etiketi kaldırılır ya da
+kural değiştirilir ve testi güncellenir.
+
+## Özet
+
+| ID | Konu | Tür | Durum | Geçici seçim | Etkilediği yer |
+|----|------|-----|-------|--------------|----------------|
+| S1 | Arayüz sözleşmesinin biçimi | Eksiklik | AÇIK | — | Api, DTO'lar (K3) |
+| S2 | Gizli testlerin sistemi çağırma biçimi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): HTTPS yönlendirmesi yok | `Api/Program.cs` (K18) |
+| S3 | Üreticiyi ne tanımlar? | Eksiklik, Sözcüksel | AÇIK | — | Üretici kaydı |
+| S4 | Net ağırlık ve düşüm kuralları | Sözcüksel, Yapısal | AÇIK | VARSAYIM (DOĞRULANMALI) | `NetAgirlikHesaplayici` (K16) |
+| S5 | Ağırlık hassasiyeti | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): 3 ondalık | `Agirlik` (K13, K21) |
+| S6 | Kalite sınıfının fiyata etkisi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): sınıf başına fiyat | `FiyatBelirlemeKurali` |
+| S7 | Hangi günün fiyatı? (S14 ile birlikte) | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): teslim günü | `FiyatBelirlemeKurali` |
+| S8 | Kesinti türleri ve oranları | Eksiklik, Sözcüksel | AÇIK | Oranlar parametre (K14) | `KesintiHesaplayici` |
+| S9 | Yuvarlama kuralı ve seviyesi | Kapsam, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI) | `Para`, `OdemeHesaplayici`, `KesintiHesaplayici` |
+| S10 | Avans alacaktan büyükse | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI) | `OdemeHesaplayici` |
+| S11 | Ödeme ne zaman, hangi fişleri kapsar? | Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tüm açık fişler | `OdemeServisi` |
+| S12 | Depo stoku nasıl izlenir? | Sözcüksel, Kapsam | AÇIK | — | Depo stoku |
+| S13 | Hangi raporlar? | Muğlaklık | AÇIK | — | Raporlama |
+| S14 | Kesinti oranında hangi tarih? (S7 ile birlikte) | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): ödeme günü | `KesintiHesaplayici` (K14) |
+| S15 | Aynı gün birden fazla teslimat | Kapsam, Eksiklik | AÇIK | — | Kantar, fiyat |
+| S16 | Gün içinde fiyat değişimi ve tartım anı | Gönderim | AÇIK | — | `FiyatBelirlemeKurali` |
+| S17 | "Fire" sözcüğünün anlamı | Sözcüksel | AÇIK | VARSAYIM (DOĞRULANMALI): fire = yabancı madde | `NetAgirlikHesaplayici` |
+| S18 | "Avans" nakit mi, ayni mi? | Sözcüksel, Eksiklik | AÇIK | — | Avans ve kesintiler |
+| S19 | Muğlak nitelik ifadeleri | Muğlaklık | AÇIK | Ölçülebilir öneriler | İşlevsel olmayan gereksinimler |
+| S20 | Ödeme durumları ve onay | Eksiklik | AÇIK | — | Ödeme |
+| S21 | Üreticinin kişisel ve ödeme bilgileri (KVKK) | Eksiklik | AÇIK | — | Üretici kaydı, kısıtlar |
+
+---
+
+## A. Arayüz ve testler
+
+### S1 — Arayüz sözleşmesinin biçimi
+- **İlgili ifade / kural:** "Bize verilen sabit arayüz sözleşmesine birebir uymak" (ders değerlendirme ölçütü).
+- **Tür:** Eksiklik — sözleşme henüz verilmedi (K3).
+- **Olası yorumlar:**
+  1. REST API: uç noktalar, JSON alan adları, HTTP durum kodları.
+  2. Komut satırı ya da dosya biçimi (CSV giriş/çıkış).
+  3. Alan adları Türkçe mi İngilizce mi; tutar `125.5` (sayı), `"125.50"` (metin) ya da `12550` (kuruş) mu?
+- **Senaryo sorusu:** "Sistem bir ödemenin net tutarını dışarıya bildirirken
+  125 lira 50 kuruşu tam olarak nasıl yazmalı: `125.5`, `"125.50"` ya da
+  `12550`? Bir hata durumunda (ör. dara brütten büyük) hangi HTTP kodu ve hangi
+  gövde bekleniyor?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** — (Şimdilik API katmanı ince tutuluyor, iş kuralları ondan bağımsız: K3, K9.)
+- **Etkilediği yer:** `SiirtFistik.Api`, DTO'lar.
+
+### S2 — Gizli testlerin sistemi çağırma biçimi
+- **İlgili ifade / kural:** "Gizli kabul testleri olacak."
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. HTTP ile çalışan uygulamaya istek atılır (hangi adres/port?).
+  2. Kod derlenip doğrudan çağrılır.
+  3. Testler boş veritabanıyla mı başlar, hazır veri mi yüklenir?
+- **Senaryo sorusu:** "Kabul testleri başladığında sistemde hiç üretici kayıtlı
+  olmayacak mı, yoksa sizin verdiğiniz bir başlangıç verisi mi yüklenecek?
+  Testler uygulamaya `http://` ile mi `https://` ile mi bağlanacak?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): HTTP→HTTPS yönlendirmesi kaldırıldı (K18); düz HTTP ile de çağrılabilir.
+- **Etkilediği yer:** `Api/Program.cs`.
+
+## B. Üretici kaydı
+
+### S3 — Üreticiyi ne tanımlar?
+- **İlgili ifade / kural:** "Üretici kaydı."
+- **Tür:** Eksiklik; Sözcüksel ("üretici" bir kişi mi, bir hane mi, bir ortaklık mı?).
+- **Olası yorumlar:**
+  1. TC kimlik numarası benzersiz anahtardır; kimlik numarası algoritma ile doğrulanır.
+  2. Firmanın verdiği üretici numarası anahtardır.
+  3. Bir bahçenin birden fazla sahibi (ortak üretim) olabilir; ödeme kime yapılır?
+- **Senaryo sorusu:** "İki kardeş aynı bahçeden fıstık getiriyor ve ödemenin
+  ikisi arasında yarı yarıya bölünmesini istiyor. Sistemde bir üretici mi, iki
+  üretici mi kaydedilir? Bir üretici kaydı silinebilir mi, yoksa yalnızca pasife mi alınır?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** —
+- **Etkilediği yer:** Üretici kaydı modülü.
+
+## C. Kantar tartımı
+
+### S4 — Net ağırlık ve düşüm kuralları
+- **İlgili ifade / kural:** "Kantar tartımı"; tasarımdaki zincir: brüt − dara − nem − yabancı madde = net (K16).
+- **Tür:** Sözcüksel ("net" = brüt − dara mı, yoksa düşümlerden sonraki mi?);
+  Yapısal ("nem ve yabancı madde oranında düşülür" — aynı tabandan mı, sırayla mı?).
+- **Olası yorumlar:**
+  1. Net = brüt − dara; nem ve yabancı madde ağırlıktan değil fiyattan düşülür.
+  2. Nem ve yabancı madde aynı tabandan (brüt − dara) düşülür.
+  3. Önce nem düşülür, kalan üzerinden yabancı madde düşülür (zincirleme).
+  4. Yalnızca bir standardı aşan kısım düşülür (ör. "%7 nemin üstü").
+  5. Dara toplam kg olarak mı girilir, "çuval sayısı × çuval darası" olarak mı hesaplanır?
+  6. Nem ölçümü tartımla aynı anda mı yapılır, sonradan mı gelir?
+- **Senaryo sorusu:** "Brüt 1.250,500 kg, dara 15,933 kg, nem %12,50, yabancı
+  madde %2 olan bir teslimatta net ağırlık kaç kg'dır?
+  Aynı tabandan düşersek **1.055,555 kg**, sırayla düşersek **1.058,641 kg**
+  çıkıyor. Hangisi doğru? Nem için bir standart (ör. %7) var mı?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K16: net = brüt − dara − nem
+  düşümü − yabancı madde düşümü; iki düşüm de (brüt − dara) üzerinden,
+  zincirleme değil; ölçülen oranın tamamı düşülür; her düşüm grama yuvarlanır;
+  dara toplam kg olarak girilir; ölçümler tartımla birlikte girilir; net ağırlık
+  fiş oluşurken hesaplanıp fişte saklanır.
+- **Etkilediği yer:** `NetAgirlikHesaplayici` (Adım 7), `Agirlik.YuvarlamaKurali`, kantar ekranı.
+
+### S5 — Ağırlık hassasiyeti
+- **İlgili ifade / kural:** Ağırlıkların saklanması.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:** Tam kg; 0,1 kg; 0,5 kg (kantar adımı); gram.
+- **Senaryo sorusu:** "Kantarınızın göstergesi en küçük kaç kg'lık adımla
+  artıyor? Fişte '1.250,5 kg' mı, '1.250 kg' mı, '1.250,500 kg' mı yazıyor?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K13, K21: kg cinsinden 3 ondalık (gram).
+- **Etkilediği yer:** `Agirlik.OndalikBasamak`.
+
+## D. Kalite sınıflandırması
+
+### S6 — Kalite sınıfının fiyata etkisi
+- **İlgili ifade / kural:** "Kalite sınıflandırması."
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Her sınıfın kendi günlük fiyatı vardır (tarih + sınıf → fiyat).
+  2. Tek bir baz fiyat vardır; sınıfa göre çarpan uygulanır (ör. B sınıfı %90).
+  3. Kalite fiyatı etkilemez, yalnızca stokta ayrılır.
+  4. Ölçütler: randıman, nem, iri/ufak, çürük/kurtlu oranı — hangileri, kaç sınıf?
+  5. Bir teslimat birden fazla sınıfa bölünebilir mi?
+- **Senaryo sorusu:** "Bir üretici aynı çuvallarda 700 kg A sınıfı ve 300 kg B
+  sınıfı fıstık getirdi. Bu iki ayrı fiyatla mı ödenir, yoksa ortalama bir
+  sınıf mı verilir? B sınıfının fiyatı A'nın yüzde kaçıdır ve bunu kim belirler?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): her kalite sınıfının o gün için
+  ayrı birim fiyatı vardır. Çarpan %100'ü aşarsa `Oran`'ın 0–100 sınırı gevşetilir (K21).
+- **Etkilediği yer:** `FiyatBelirlemeKurali`, `Oran.Yuzde`, kalite ve fiyat ekranları.
+
+## E. Günlük fiyat ve esas tarihler
+
+> **S7, S14 ve S16 birlikte sorulmalı.** Teslim ile ödeme arasında hem fıstık
+> fiyatı hem kesinti oranı değişebilir; fiyat gün içinde de değişebilir.
+> Şu anki geçici seçimlerde fiyat **teslim** gününe, kesinti oranı **ödeme**
+> gününe bağlı. Bu bilinçli bir fark mı olmalı?
+
+### S7 — Hangi günün fiyatı uygulanır? (→ S14, S16)
+- **İlgili ifade / kural:** "Günlük fiyat."
+- **Tür:** Gönderim ("günün fiyatı" hangi günü işaret ediyor?).
+- **Olası yorumlar:**
+  1. Teslim (kantar fişi) gününün fiyatı.
+  2. Ödeme gününün fiyatı.
+  3. Üreticinin seçtiği bir "fiyat sabitleme" günü.
+  4. O gün fiyat girilmemişse: önceki günün fiyatı geçerli / teslim alınmaz / ödeme bekletilir.
+- **Senaryo sorusu:** "Ahmet Bey 10 Eylül'de 1.000 kg net fıstık teslim etti;
+  o gün fiyat 280 TL/kg. Ödeme 20 Eylül'de yapılıyor ve o gün fiyat 300 TL/kg.
+  Ahmet Bey'in brüt alacağı 280.000 TL mi, 300.000 TL mi? 10 Eylül'de hiç fiyat
+  girilmemiş olsaydı ne olurdu?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): fişin teslim günündeki fiyat; o
+  gün fiyat yoksa ödeme hata verir.
+- **Etkilediği yer:** `FiyatBelirlemeKurali`, günlük fiyat ve ödeme ekranları.
+
+### S14 — Kesinti oranında hangi tarih esas alınır? (→ S7)
+- **İlgili ifade / kural:** Kesinti oranlarının geçerlilik tarihli parametreler olması (K14).
+- **Tür:** Gönderim.
+- **Olası yorumlar:** Teslim günündeki oran; ödeme günündeki oran.
+- **Senaryo sorusu:** "Borsa tescil kesintisi 1 Ocak'ta %0,20'den %0,30'a çıktı.
+  28 Aralık'ta teslim edilen, 5 Ocak'ta ödenen 100.000 TL'lik fıstıktan 200 TL
+  mi, 300 TL mi kesilir?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K14: ödeme günündeki oran;
+  başlangıç ve bitiş tarihleri dahil.
+- **Etkilediği yer:** `KesintiHesaplayici`.
+
+### S16 — Gün içinde fiyat değişimi ve tartım anı (→ S7)
+- **İlgili ifade / kural:** "Günlük fiyat" — fiyatın gün içinde değişip değişmediği belirtilmemiş.
+- **Tür:** Gönderim ("teslim anı" tartım anı mı, boşaltma anı mı, fiş kesim anı mı?).
+- **Olası yorumlar:**
+  1. Fiyat günde bir kez belirlenir, gün içinde değişmez.
+  2. Gün içinde değişebilir; tartım anındaki fiyat geçerlidir.
+  3. Boşaltma ya da fiş kesim anındaki fiyat geçerlidir.
+- **Senaryo sorusu:** "Saat 14:00'te fiyat 280'den 290 TL/kg'a çıktı. Bir kamyon
+  13:55'te tartıldı, 14:10'da boşaltıldı, fişi 14:20'de kesildi. Hangi fiyat
+  uygulanır?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** — (Geçici seçim yok; S7'nin varsayımı "günde tek fiyat" anlamına gelir.)
+- **Etkilediği yer:** `FiyatBelirlemeKurali`, `GunlukFiyat` modeli (tarih mi, tarih-saat mi?).
+
+## F. Avans ve kesintiler
+
+### S8 — Kesinti türleri ve oranları
+- **İlgili ifade / kural:** "Avans ve kesintiler."
+- **Tür:** Eksiklik (oranlar verilmedi); Sözcüksel ("kesinti" yasal mı, firma kesintisi mi, ağırlık düşümü mü?).
+- **Olası yorumlar:**
+  1. Yasal kesintiler: gelir vergisi stopajı, borsa tescil ücreti, Bağ-Kur kesintisi.
+  2. Firma kesintileri: kooperatif aidatı, nakliye, çuval bedeli.
+  3. Oranlar üreticinin durumuna göre değişir (borsaya/ÇKS'ye kayıtlı mı?).
+  4. Hepsi brüt tutardan mı, birbirinin ardından mı hesaplanır? Oranın 2'den fazla ondalığı olabilir mi (%0,125)?
+- **Senaryo sorusu:** "Brüt alacağı 100.000 TL olan, ÇKS kaydı bulunan bir
+  üreticiden hangi kesintiler, hangi oranla ve hangi sırayla yapılır? ÇKS kaydı
+  olmayan bir üreticide ne değişir?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** Oranlar koda yazılmıyor, geçerlilik tarihli parametre
+  kayıtlarından okunuyor (K14). VARSAYIM (DOĞRULANMALI): oran 2 ondalıklı yüzde
+  (K13); kesintiler ödeme brütü üzerinden, avanstan önce.
+- **Etkilediği yer:** `KesintiHesaplayici`, `Oran`, kesinti ekranı.
+
+### S9 — Yuvarlama kuralı ve seviyesi
+- **İlgili ifade / kural:** Para hesapları (K5).
+- **Tür:** Kapsam ("yuvarlanır" her fişe mi, toplama mı uygulanır?); Eksiklik (yöntem verilmedi).
+- **Olası yorumlar:**
+  1. Yarım kuruş yukarı (sıfırdan uzağa) / banker yuvarlaması (yarımda çifte).
+  2. Tutar fiş başına yuvarlanır / yalnızca ödeme toplamında.
+  3. Kesinti her fişte ayrı / ödeme brütü üzerinden bir kez.
+  4. Birim fiyat kaç ondalık olabilir?
+- **Senaryo sorusu:** "%2 kesinti, 10,25 TL ve 10,25 TL'lik iki fiş. Kesintiyi
+  fiş başına hesaplarsak 0,205 → 0,21 + 0,21 = **0,42 TL**, toplamdan
+  hesaplarsak 20,50 × %2 = **0,41 TL**. Muhasebeniz hangisini bekliyor?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K5, K10, K15, K20: 2 ondalık, yarım
+  yukarı; fiş tutarı fiş başına yuvarlanır; kesintiler ödeme brütünden, tür başına
+  bir kez; birim fiyat 2 ondalık.
+- **Etkilediği yer:** `Para.YuvarlamaKurali`, `BirimFiyat`, `OdemeHesaplayici`, `KesintiHesaplayici`.
+
+### S10 — Avans, üreticinin alacağından büyükse
+- **İlgili ifade / kural:** "Avans ve kesintiler"; avans mahsubu.
+- **Tür:** Eksiklik; Kapsam ("avans mahsup edilir" — hangi avans, ne kadarı?).
+- **Olası yorumlar:**
+  1. Net ödeme 0; kalan avans açık kalır, sonraki ödemede mahsup edilir.
+  2. Üretici firmaya borçlu görünür (eksi bakiye) ve borcu ödemesi istenir.
+  3. Avansa faiz veya vade farkı uygulanır.
+  4. Birden fazla açık avansta önce en eskisi / en büyüğü mahsup edilir.
+  5. Kesinti avans düşülmeden önceki tutardan mı hesaplanır?
+- **Senaryo sorusu:** "Mehmet Bey'in kesintilerden sonraki alacağı 8.000 TL,
+  Mart'ta aldığı 6.000 TL ve Mayıs'ta aldığı 4.000 TL olmak üzere toplam 10.000 TL
+  açık avansı var. Bugün eline ne geçer? Kalan 2.000 TL hangi avanstan kalmış sayılır?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K16: kesintiler önce, ödeme brütü
+  üzerinden; net ödeme en az 0; kalan avans açık kalır; mahsup en eski avanstan
+  başlar; faiz yok; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır.
+- **Etkilediği yer:** `OdemeHesaplayici`, `OdemeServisi`.
+
+### S17 — "Fire" sözcüğünün anlamı
+- **İlgili ifade / kural:** Tasarımda kullanılan "yabancı madde / fire düşümü" (K16).
+- **Tür:** Sözcüksel.
+- **Olası yorumlar:**
+  1. Yabancı madde: taş, dal, yaprak, boş kabuk.
+  2. Kuruma kaybı: fıstık kurudukça kaybettiği ağırlık (nemle örtüşür).
+  3. Depo firesi: stokta bekleme süresince oluşan kayıp (üreticiyi değil firmayı ilgilendirir).
+- **Senaryo sorusu:** "Bir fişte 'fire %3' yazıyorsa bu neyi ifade eder? Fire
+  üreticinin teslim ettiği ağırlıktan mı düşülür, yoksa depoda firmanın kaybı
+  olarak mı kaydedilir?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): "fire" üreticiden düşülen yabancı
+  madde anlamında kullanılıyor; depo firesi ayrı kavramdır (S12).
+- **Etkilediği yer:** `NetAgirlikHesaplayici`, CLAUDE.md sözlüğü, stok modülü.
+
+### S18 — "Avans" nakit mi, ayni mi?
+- **İlgili ifade / kural:** "Avans ve kesintiler."
+- **Tür:** Sözcüksel; Eksiklik.
+- **Olası yorumlar:**
+  1. Yalnızca nakit para avansı.
+  2. Ayni avans da var: gübre, ilaç, çuval verilir, TL karşılığı mahsup edilir.
+  3. Ayni avansın TL karşılığı verildiği günün mü, mahsup gününün fiyatıyla mı hesaplanır?
+- **Senaryo sorusu:** "Nisan'da bir üreticiye 20 torba gübre verdiniz. Bu,
+  sistemde kaç TL'lik avans olarak görünür ve bu tutarı kim, hangi fiyatla belirler?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** —
+- **Etkilediği yer:** Avans modeli, avans ekranı.
+
+## G. Ödeme
+
+### S11 — Ödeme ne zaman, hangi fişleri kapsar?
+- **İlgili ifade / kural:** "Üreticilere ödeme yapılır."
+- **Tür:** Kapsam ("ödeme" her teslimat için mi, dönem için mi?).
+- **Olası yorumlar:**
+  1. Her teslimat (fiş) için ayrı ödeme.
+  2. Dönemlik (haftalık / sezon sonu) toplu hesap.
+  3. Kısmi ödeme: üreticinin bazı fişleri seçilir.
+  4. Ödeme yöntemi (nakit / banka) kaydedilir mi; ödeme iptal edilebilir mi?
+- **Senaryo sorusu:** "Bir üretici 1, 5 ve 9 Eylül'de üç kez teslimat yaptı.
+  Ödemesini ne zaman, kaç kalem hâlinde alır? 9 Eylül'ün fiyatı henüz kesinleşmediyse
+  ilk iki teslimat ödenebilir mi?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): üreticinin ödenmemiş fişlerinin
+  hepsi tek seferde ödenir.
+- **Etkilediği yer:** `OdemeServisi`, ödeme ekranı.
+
+### S20 — Ödeme durumları ve onay
+- **İlgili ifade / kural:** "Ödeme ... durum takibi."
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Durumlar: hesaplandı → onaylandı → ödendi; iptal.
+  2. Onayı kim verir (muhasebe, yönetim)? Ödeme yapıldıktan sonra düzeltme nasıl olur (iptal + yeni ödeme mi)?
+  3. Banka havalesinin gerçekleştiği sisteme nasıl girilir?
+- **Senaryo sorusu:** "Muhasebe 12.450,75 TL'lik bir ödemeyi hesapladı ama
+  üretici fişteki nem oranına itiraz etti. Ödeme hangi durumda bekler, kim
+  düzeltir, düzeltmenin izi nasıl kalır?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** —
+- **Etkilediği yer:** Ödeme modeli ve ekranı.
+
+## H. Depo stoku
+
+### S12 — Depo stoku nasıl izlenir?
+- **İlgili ifade / kural:** "Depo stoku."
+- **Tür:** Sözcüksel ("depo" bir bina mı, firmanın toplam stoku mu?); Kapsam (stok neye göre ayrılır?).
+- **Olası yorumlar:**
+  1. Tek depo, toplam kg.
+  2. Kalite sınıfına göre ayrı stok.
+  3. Birden fazla depo.
+  4. Stoktan çıkışlar (satış, depo firesi) da sistemde tutulur; stok eksiye düşebilir mi?
+- **Senaryo sorusu:** "Depoda 12 ton A, 5 ton B sınıfı fıstık var. Bir tüccara
+  4 ton A satıldı ve kurumadan dolayı 150 kg kayıp oluştu. Bunlar bu sistemde mi
+  kaydedilir, yoksa başka bir yazılımda mı?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** —
+- **Etkilediği yer:** Depo stoku modülü.
+
+## I. Raporlama
+
+### S13 — Hangi raporlar?
+- **İlgili ifade / kural:** "Raporlama."
+- **Tür:** Muğlaklık.
+- **Olası yorumlar:** Üretici hesap dökümü; günlük alım özeti; dönemsel kesinti
+  toplamı (vergi beyanı için); depo stok raporu. Biçim: ekran, CSV, PDF.
+- **Senaryo sorusu:** "Ay sonunda yönetim kuruluna hangi üç rakamı
+  gösteriyorsunuz? Vergi dairesine stopaj beyanı için hangi listeyi hazırlıyorsunuz?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** —
+- **Etkilediği yer:** Raporlama modülü.
+
+## J. Teslimat senaryoları
+
+### S15 — Aynı gün birden fazla teslimat
+- **İlgili ifade / kural:** "Kantar tartımı" — bir üreticinin günde kaç teslimat yapabileceği belirtilmemiş.
+- **Tür:** Kapsam ("bir teslimat = bir fiş" mi?); Eksiklik.
+- **Olası yorumlar:**
+  1. Her tartım ayrı fiştir.
+  2. Aynı gün aynı üreticinin tartımları tek fişte birleşir.
+  3. Kalite analizi her tartım için ayrı mı yapılır?
+- **Senaryo sorusu:** "Bir üretici 09:00'da 600 kg, 15:00'te 400 kg getirdi.
+  Eline bir fiş mi, iki fiş mi verilir? Öğleden sonraki yükün nemi farklı
+  çıkarsa ne olur?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** — (Şu anki tasarım her tartımı ayrı fiş sayıyor; bu bir karar değil, kapsam dışında bırakılmış durum.)
+- **Etkilediği yer:** Kantar fişi modeli, kantar ekranı, S16.
+
+## K. Kişisel veri ve nitelik ifadeleri
+
+### S21 — Üreticinin kişisel ve ödeme bilgileri (KVKK)
+- **İlgili ifade / kural:** "Üretici bilgileri, kimlik/iletişim/ödeme bilgileri."
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. TC kimlik no, IBAN, telefon, adres saklanır; kimlerin görebileceği sınırlıdır.
+  2. 6698 sayılı KVKK kapsamında aydınlatma ve saklama süresi gerekir.
+  3. IBAN üreticinin kendisine mi ait olmalı, yoksa başkasının hesabına ödeme yapılabilir mi?
+- **Senaryo sorusu:** "Kantar görevlisi üreticinin IBAN'ını görmeli mi?
+  Sezon bittikten kaç yıl sonra üretici bilgileri silinir? Bir üretici ödemesinin
+  oğlunun hesabına yatırılmasını isterse ne yapılır?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** —
+- **Etkilediği yer:** Üretici kaydı, yetkilendirme, kısıt gereksinimleri.
+
+### S19 — Muğlak nitelik ifadeleri
+- **İlgili ifade / kural:** Gereksinimlerde sık geçen nitelik sözcükleri:
+  "hızlı", "zamanında", "doğru", "kullanıcı dostu", "güvenilir".
+  (Not: problem tanımı belgesi henüz eklenmediği için bu ifadelerin orada geçip
+  geçmediği **AÇIK**; liste ders isteğindeki örneklerden ve alandan derlendi.)
+- **Tür:** Muğlaklık.
+- **Olası yorumlar ve ölçülebilir öneriler:** Önerilerin hepsi
+  VARSAYIM (DOĞRULANMALI); hedef değerleri müşteri belirler.
+
+  | İfade | Olası anlamlar | Ölçülebilir öneri |
+  |-------|----------------|-------------------|
+  | "hızlı" (tartım/fiş) | kantarda kuyruk oluşmasın | Bir fişin kaydı ve yazdırılması ≤ 30 sn; sistem yanıtı ≤ 2 sn (%95'lik dilim) |
+  | "zamanında" (ödeme) | teslimden sonra kaç gün? | Ödeme, fiş tarihinden en geç N iş günü sonra yapılır (N müşteriden) |
+  | "doğru" (ödeme) | elle hesapla aynı mı? | Örnek fiş setinde elle hesaplanan ile sistem arasındaki fark **0 kuruş** |
+  | "kullanıcı dostu" | kantar görevlisi eğitimsiz kullanabilsin | Yeni bir görevli 15 dakikalık tanıtımdan sonra fişi yardımsız keser; bir fiş ≤ 5 alan girişi |
+  | "güvenilir" | veri kaybolmasın | Kaydedilen fiş elektrik kesintisinde kaybolmaz; günlük yedek; geri yükleme ≤ 1 saat |
+
+- **Senaryo sorusu:** "Hasat döneminin en yoğun gününde kantar önünde kaç kamyon
+  bekliyor ve bir kamyonun işlemi en fazla kaç dakika sürmeli? Üreticiye 'ödemeniz
+  zamanında yapılacak' derken kaç günü kastediyorsunuz?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** Öneriler `docs/GEREKSINIMLER.md`'deki işlevsel olmayan
+  gereksinimlere aktarılacak (A2).
+- **Etkilediği yer:** İşlevsel olmayan gereksinimler, kabul testleri.

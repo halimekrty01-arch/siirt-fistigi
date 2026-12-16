@@ -35,6 +35,11 @@ açıklayıp canlı değiştirebilmek).
 | K19 | Ortak derleme ayarları `Directory.Build.props`'ta (uyarılar hata sayılır); satır sonları `.gitattributes` ile sabit | Görünmezlik, Uyum | 2026-12-16 | Geçerli |
 | K20 | `Para` en fazla 2 ondalıklı; giriş `TL` (katı) veya `Yuvarla` (hesap sonucu); otomatik dönüşüm yok; negatif serbest; kültürden bağımsız `ToString` | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K21 | `Agirlik` (≤3 ondalık, negatif serbest, `Kg`/`Yuvarla`), `Oran` (≤2 ondalık, 0–100, yalnız katı kapı), `BirimFiyat` (≤2 ondalık, >0, yalnız katı kapı); çarpımlar sonucu kendi tipine çevirip bir kez yuvarlar | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K22 | (önerildi, Adım 7 ile birlikte bekliyor) İş kuralı ihlali için `IsKuraliIhlali` + `IsKuraliKodu` | — | — | Bekliyor |
+| K23 | (önerildi, Adım 7 ile birlikte bekliyor) Hesaplayıcılar `static`, girdi/sonuç `sealed record` | — | — | Bekliyor |
+| K24 | Prototip arayüz ayrı Razor Pages projesi (`SiirtFistik.Arayuz`), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, taslak veri bellekte | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir | Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
+| K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`; SORULAR.md → BELIRSIZLIK_KAYDI.md (6 tür), S-numaraları korunur | Karmaşıklık, Görünmezlik | 2026-12-16 | Geçerli |
 
 ## Ayrıntılar
 
@@ -76,9 +81,9 @@ açıklayıp canlı değiştirebilmek).
   yapılır. Veritabanında para alanları **kuruş cinsinden tam sayı**
   (`long` / SQLite `INTEGER`) saklanır; dönüşümü EF Core value converter
   yapar. Yuvarlama tek bir yardımcı sınıfta toplanır.
-- **VARSAYIM (yuvarlama):** Tutarlar 2 ondalığa, yarım değerler sıfırdan
+- **VARSAYIM (DOĞRULANMALI) — yuvarlama:** Tutarlar 2 ondalığa, yarım değerler sıfırdan
   uzağa (`MidpointRounding.AwayFromZero`, "yarım yukarı") yuvarlanır. Kural
-  netleşince yalnızca o yardımcı sınıf değişir. → Bkz. SORULAR.md, S9.
+  netleşince yalnızca o yardımcı sınıf değişir. → Bkz. BELIRSIZLIK_KAYDI.md, S9.
 - **Gerekçe:** SQLite'ın gerçek `decimal` tipi yok; EF Core decimal'i metin
   olarak saklar ve SQL'de toplama/sıralama çalışmaz. Kuruş tam sayısıyla
   hem kesinlik hem SQL toplama korunur. Hesapların C#'ta olması iş
@@ -130,7 +135,7 @@ açıklayıp canlı değiştirebilmek).
   çıkarma ve yuvarlama bu tipte yapılır. Kuruş value converter'ı
   **yalnızca** `Para` tipine uygulanır.
   Ağırlık, oranlar (nem, fire %) ve birim fiyat (TL/kg) `Para` değildir.
-- **VARSAYIM (hassasiyet, S5 ve S9 cevaplanana kadar):**
+- **VARSAYIM (DOĞRULANMALI) — hassasiyet, S5 ve S9 cevaplanana kadar:**
   - Ağırlık: kg cinsinden, 3 ondalık (gram hassasiyeti). → K13: `Agirlik` tipi.
   - Oranlar (nem, fire, kesinti): yüzde cinsinden, 2 ondalık (ör. %12,50). → K13: `Oran` tipi.
   - Birim fiyat: TL/kg cinsinden, 2 ondalık. → K15: `BirimFiyat` tipi.
@@ -193,7 +198,7 @@ açıklayıp canlı değiştirebilmek).
 - **Karar:** Kesinti türleri ve oranları koda sabit yazılmaz. Geçerlilik
   tarihli bir parametre yapısından okunur: kesinti türü, `Oran`, başlangıç
   tarihi, bitiş tarihi. Okuma `IKesintiParametresiKayitlari` arayüzüyle yapılır.
-- **VARSAYIM (S8, S14 cevaplanana kadar):**
+- **VARSAYIM (DOĞRULANMALI) — S8, S14 cevaplanana kadar:**
   - Bir ödemede, **ödeme tarihinde** geçerli olan oran uygulanır.
   - Başlangıç ve bitiş tarihleri dahildir; bitiş tarihi boşsa süresizdir.
   - Aynı kesinti türü için geçerlilik aralıkları çakışamaz (kayıt sırasında
@@ -213,7 +218,7 @@ açıklayıp canlı değiştirebilmek).
   içinde tanımlıdır: ara sonuç (ör. 123,456 kg × 285,50 = 35.246,688) hiç
   yuvarlanmadan hesaplanır, `Para`'ya dönüşürken K5 kuralıyla **bir kez**
   yuvarlanır.
-- **VARSAYIM (S9):** 2 ondalık.
+- **VARSAYIM (DOĞRULANMALI) — S9:** 2 ondalık.
 - **Gerekçe:** Günlük fiyatlar sıralanabilir/raporlanabilir olmalı; `decimal`
   SQLite'ta metin olarak saklanır (K13 ile aynı sorun). Çarpımı tipin içine
   koymak "tutar nasıl hesaplanır" sorusunun cevabını tek satıra indirir ve
@@ -241,14 +246,14 @@ açıklayıp canlı değiştirebilmek).
   **Düşüm** ağırlıktan (kg), **kesinti** paradan (TL) düşülen şeydir; ayrı
   kavramlar, ayrı hesaplayıcılar, ayrı testlerdir. `OdemeHesaplayici` zinciri
   birleştirir ama düşüm ya da kesinti kuralı içermez.
-- **VARSAYIM (net ağırlığın zamanı, S4):** Net ağırlık **fiş oluşurken**
+- **VARSAYIM (DOĞRULANMALI) — net ağırlığın zamanı, S4:** Net ağırlık **fiş oluşurken**
   (tartım ve nem/yabancı madde ölçümü girildiğinde) hesaplanır ve fişte
   saklanır: brüt, dara, ölçülen oranlar, her düşümün kg'ı ve net kg.
   Ödeme sırasında yeniden hesaplanmaz, yalnızca okunur.
   - *Neden:* Depo stoku girişi net kg ile ve teslim anında olur, ödemeyi
     beklemez. Üreticiye verilen fiş net kg'yi gösterir; sonradan değişmesi
     belgeyle sistemin çelişmesi demektir.
-- **VARSAYIM (düşüm kuralları, S4):**
+- **VARSAYIM (DOĞRULANMALI) — düşüm kuralları, S4:**
   - Nem ve yabancı madde düşümleri aynı taban üzerinden hesaplanır:
     (brüt − dara). Birbirinin ardından (zincirleme) uygulanmaz.
   - Ölçülen oranın tamamı düşülür; "standart nem" gibi bir eşik yoktur.
@@ -275,7 +280,7 @@ açıklayıp canlı değiştirebilmek).
 - **Gerekçe:** Uç nokta kısa bir fonksiyondur; içine iş mantığı yazmak için
   yer yoktur, K9 ("API ince") doğal olarak korunur. Savunmada bir uç nokta
   birkaç satırda gösterilebilir.
-- **VARSAYIM (S2):** Şablondaki HTTP→HTTPS yönlendirmesi
+- **VARSAYIM (DOĞRULANMALI) — S2:** Şablondaki HTTP→HTTPS yönlendirmesi
   (`UseHttpsRedirection`) kaldırıldı. Gizli testlerin API'ye nasıl
   bağlanacağı bilinmiyor; düz HTTP ile çağrılırsa yönlendirme testleri
   bozabilir. S2 cevaplanınca yeniden değerlendirilecek.
@@ -310,7 +315,7 @@ açıklayıp canlı değiştirebilmek).
   - Değer ölçeği 2'ye sabitlenir (1,5 → 1,50); `ToString` kültürden bağımsızdır
     ("1234.56 TL").
   - Değer tipleri `Cekirdek/Degerler/` altında durur.
-- **VARSAYIM:** Hatalı girişte standart `ArgumentException`; alanımıza özgü hata
+- **VARSAYIM (DOĞRULANMALI):** Hatalı girişte standart `ArgumentException`; alanımıza özgü hata
   tipi iş akışları yazılınca ayrıca değerlendirilecek.
 - **Gerekçe:** Toplama/çıkarma 2 ondalığı kendiliğinden korur, böylece katı
   kuruş converter'ı (K13) hiç hata vermez ve "nerede yuvarlandı?" sorusunun
@@ -346,7 +351,7 @@ açıklayıp canlı değiştirebilmek).
   tek başına okunur, kurallar bağımsız değişebilir). `Oran` ve `BirimFiyat`'ın
   veritabanı kapıları (`BazPuandan`, `KurusKgdan`) da aynı kurallardan geçer;
   bozuk veritabanı değeri sessizce kabul edilmez.
-- **VARSAYIM:**
+- **VARSAYIM (DOĞRULANMALI):**
   - `Agirlik.YuvarlamaKurali`: yarım gram sıfırdan uzağa (S4, S5); `Para`'nın
     kuralından bağımsız sabit.
   - `Oran` 0–100 aralığında (S6: kalite katsayısı %100'ü aşarsa gevşetilir ya
@@ -368,9 +373,44 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Görünmezlik, Değişkenlik, Sorumluluk.
 - **Tarih:** 2026-12-16
 
+### K24 — Prototip arayüz ayrı bir Razor Pages projesi
+- **Karar:** Hafta 1–4 isteğindeki 8 modül ekranı ve gereksinim belgeleri
+  görünümü `src/SiirtFistik.Arayuz` adlı ayrı bir Razor Pages projesinde durur.
+  Arayuz yalnızca Cekirdek'e referans verir; hesap gösteren ekranlar Cekirdek'teki
+  gerçek hesaplayıcıları çağırır. Henüz yazılmamış bir kural için ekran sonuç
+  uydurmaz, "Hesap kuralı henüz yazılmadı — bkz. Sxx" gösterir. Veriler bellekte
+  tutulan, "TASLAK VERİ" etiketli örnek setten gelir. Api'ye dokunulmaz.
+- **Gerekçe:** Api sabit sözleşmeye birebir uymak zorundadır (K3); prototip
+  ekranlarını oraya koymak gizli testlerde risk yaratır. Kuralların JavaScript'te
+  ikinci kez yazılması ekranla kodun ayrışmasına yol açardı (K9).
+- **Brooks:** Uyum, Değişkenlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
+### K25 — Gereksinim belgelerinin tek kaynağı `docs/`
+- **Karar:** Belirsizlik kaydı, gereksinimler, paydaşlar ve önceliklendirme
+  `docs/*.md` dosyalarında tutulur. Arayüz bu dosyaları okuyup gösterir
+  (Markdown → HTML), kendi kopyasını tutmaz. Bir bilgi tek belgede durur; diğer
+  belgeler ona bağlantı verir (ör. açık sorular yalnızca BELIRSIZLIK_KAYDI.md'de).
+- **Gerekçe:** Aynı bilginin iki yerde tutulması zamanla çelişki üretir; hoca
+  belgeyi editörde de uygulamada da aynı görür.
+- **Brooks:** Görünmezlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
+### K26 — Belirsizlik etiketleri ve kayıt numaraları
+- **Karar:** Kodda ve belgelerde iki etiket kullanılır:
+  **VARSAYIM (DOĞRULANMALI)** — geçici seçim yapıldı, kodda tek yerde duruyor;
+  **AÇIK** — geçici seçim de yok. Eski `VARSAYIM:` etiketleri bu biçime
+  çevrildi. `SORULAR.md`, 6 belirsizlik türüyle (Sözcüksel, Yapısal, Kapsam,
+  Gönderim, Muğlaklık, Eksiklik) `BELIRSIZLIK_KAYDI.md`'ye dönüştürüldü;
+  S1–S14 numaraları korundu, yeni kayıtlar S15'ten devam eder (S15–S21).
+- **Gerekçe:** Ders (Hafta 4) bu etiketleri ve kayıt biçimini istiyor. Numaraların
+  korunması, kod yorumlarındaki ve kararlardaki atıfların kopmamasını sağlar.
+- **Brooks:** Karmaşıklık, Görünmezlik.
+- **Tarih:** 2026-12-16
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
-| Konu | VARSAYIM | Kodda yeri | Soru |
+| Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
 |------|----------|-----------|------|
 | Yuvarlama yöntemi | 2 ondalık, yarım yukarı (`AwayFromZero`) | `Para.YuvarlamaKurali` | S9 |
 | Yuvarlama seviyesi | Her fişin brüt tutarı ayrı yuvarlanır; ödeme brütü = yuvarlanmış fiş tutarlarının toplamı | `OdemeHesaplayici` | S9 |
@@ -389,19 +429,11 @@ açıklayıp canlı değiştirebilmek).
 | Kesinti matrahı | Kesintiler avanstan önce, ödeme brütü üzerinden; avans kesinti tutarını azaltmaz | `KesintiHesaplayici` | S8, S10 |
 | Ödeme kapsamı | Üreticinin ödenmemiş fişlerinin hepsi tek seferde ödenir; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır | `OdemeServisi` | S10, S11 |
 | HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `Api/Program.cs` | S2 |
+| Dara girişi | Dara toplam kg olarak girilir (çuval sayısı × birim dara hesabı yok) | `NetAgirlikHesaplayici` (girdi) | S4 |
+| "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |
 
 ## Açık Sorular
 
-Ayrıntılar ve hocaya iletilecek liste: [SORULAR.md](SORULAR.md).
-
-- Arayüz sözleşmesi ne zaman ve hangi formatta gelecek? (K3)
-- Gizli kabul testleri API'yi nasıl çağıracak?
-- Kesinti türleri ve oranları
-- Kalite sınıflandırma ölçütleri ve fiyata etkisi
-- Kantar: dara, nem ve fire düşümü; net ağırlık ne zaman hesaplanır (K16)
-- Esas tarihler: fiyat teslim tarihine, kesinti oranı ödeme tarihine göre mi? (S7 + S14 birlikte)
-- Avansın alacaktan büyük olması durumu
-- Yuvarlama kuralı (K5'teki VARSAYIM)
-- Ağırlık, oran ve birim fiyat hassasiyeti (K10, K13'teki VARSAYIM)
-- Yuvarlama ve kesinti seviyesi: fiş başına mı, ödeme toplamında mı?
-- Kesinti oranında hangi tarih esas alınır? (K14)
+Tüm belirsizlikler, türleri, senaryo soruları ve durumlarıyla
+[BELIRSIZLIK_KAYDI.md](BELIRSIZLIK_KAYDI.md)'de tutulur (S1–S21). Bu dosyada
+kopyası tutulmaz (K25).
