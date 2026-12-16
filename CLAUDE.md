@@ -53,7 +53,8 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K19 | ~~Directory.Build.props~~ → K27. |
 | K20 | `Para` ≤ 2 ondalık; giriş `Para.tl` (katı) / `Para.yuvarla` (hesap sonucu, yuvarlamanın tek yeri); `BigDecimal`'den otomatik dönüşüm yok; negatif serbest; `toString` yerel ayardan bağımsız. Değer tipleri `cekirdek/.../degerler/`. |
 | K21 | `Agirlik` (≤3 ondalık, `kg`/`yuvarla`, negatif serbest), `Oran` (≤2 ondalık, 0–100, yalnız `yuzde`), `BirimFiyat` (≤2 ondalık, >0, yalnız `tlKg`). Çarpımlar: `agirlik.yuzdesi(oran)`, `para.yuzdesi(oran)`, `birimFiyat.tutar(agirlik)`; yuvarlama dönüşümde bir kez. |
-| K22–K23 | Önerildi, Adım 7 (`NetAgirlikHesaplayici`) ile birlikte bekliyor: `IsKuraliIhlali` + `IsKuraliKodu`; hesaplayıcılar `static`, girdi/sonuç değişmez tip (Java `record`). |
+| K22 | Kural ihlali: `IsKuraliIhlali` + sabit `IsKuraliKodu` (enum); ilk çiğnenen bildirilir, sonuç üretilmez (`cekirdek/.../kurallar/`). |
+| K23 | Hesaplayıcılar örneklenemez `final class` + `static` metot, durum ve G/Ç yok; girdi/sonuç `record` (`cekirdek/.../hesaplayicilar/`). |
 | K24 | Prototip arayüz: uydurma hesap yok, "TASLAK VERİ" bellekte (teknoloji ve bağlantı: K31, K32). |
 | K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir, kopyalamaz. |
 | K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`. Belirsizlikler `docs/BELIRSIZLIK_KAYDI.md`'de, 6 türle; S-numaraları korunur. |
@@ -86,7 +87,7 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (cekirdek hiçbir
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
-- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), iş kuralları, hesaplayıcılar, `isakislari/`, `I...Kayitlari` arayüzleri
+- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`), `isakislari/`, `I...Kayitlari` arayüzleri
 - `veri` — JPA + SQLite, `I...Kayitlari` uygulamaları, tip converter'ları
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`), uç noktalar ve DTO'lar (sözleşme katmanı, hesap yok)
 - `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/bilesenler/`, `src/sayfalar/`

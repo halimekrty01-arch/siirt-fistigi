@@ -148,11 +148,14 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, 84 test) aşağıdaki kabul ölçütlerinin **yapı taşlarını** kanıtlıyor:
+tipleri, `NetAgirlikHesaplayici`, 108 test) aşağıdaki kabul ölçütlerini ya da
+yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
 |-----------|------------------|------|
-| Gİ-05 | Düşümün grama yuvarlanması: 1.234,567 kg × %12,50 → 154,321 kg | `AgirlikTest.yuzdesi_oranKadariniGramaYuvarlar` |
+| Gİ-04 | Brüt > 0, dara ≥ 0, dara < brüt; ihlalde sonuç yok ve kural kodu | `NetAgirlikHesaplayiciTest.kuralIhlalleri` |
+| Gİ-05 | **Tam:** 1.250,500 / 15,933 / %12,50 / %2 → net 1.055,555 kg; aynı taban, zincirleme değil | `NetAgirlikHesaplayiciTest.kabulOrnegi_gi05`, `dusumlerAyniTabandan_zincirlemeDegil` |
+| Gİ-22 | İhlalde hesap durur, kural adıyla bildirilir (kayıt kısmı iş akışı yazılınca) | `NetAgirlikHesaplayiciTest.kuralIhlalleri` |
 | Gİ-09 | Fiyat > 0 ve ≤ 2 ondalık | `BirimFiyatTest` |
 | Gİ-11 | 123,456 × 285,50 → 35.246,69 TL | `BirimFiyatTest.tutar_fisTutariniKurusaBirKezYuvarlar` |
 | Gİ-14 | 20,50 × %2 → 0,41 TL | `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar` |

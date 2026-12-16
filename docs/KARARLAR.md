@@ -35,8 +35,8 @@ açıklayıp canlı değiştirebilmek).
 | K19 | Ortak derleme ayarları `Directory.Build.props`'ta (uyarılar hata sayılır); satır sonları `.gitattributes` ile sabit | Görünmezlik, Uyum | 2026-12-16 | Değiştirildi → K27 |
 | K20 | `Para` en fazla 2 ondalıklı; giriş `TL` (katı) veya `Yuvarla` (hesap sonucu); otomatik dönüşüm yok; negatif serbest; kültürden bağımsız `ToString` | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli (Java: K28) |
 | K21 | `Agirlik` (≤3 ondalık, negatif serbest, `Kg`/`Yuvarla`), `Oran` (≤2 ondalık, 0–100, yalnız katı kapı), `BirimFiyat` (≤2 ondalık, >0, yalnız katı kapı); çarpımlar sonucu kendi tipine çevirip bir kez yuvarlar | Görünmezlik, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli (Java: K28) |
-| K22 | (önerildi, Adım 7 ile birlikte bekliyor) İş kuralı ihlali için `IsKuraliIhlali` + `IsKuraliKodu` | — | — | Bekliyor |
-| K23 | (önerildi, Adım 7 ile birlikte bekliyor) Hesaplayıcılar `static`, girdi/sonuç değişmez tip (Java'da `record`) | — | — | Bekliyor |
+| K22 | İş kuralı ihlali: `IsKuraliIhlali` (hata) + `IsKuraliKodu` (enum); ilk çiğnenen kural bildirilir, sonuç üretilmez | Görünmezlik, Uyum, Değişkenlik | 2026-12-16 | Geçerli |
+| K23 | Hesaplayıcılar örneklenemez `final class` + `static` metot; girdi ve sonuç `record` | Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K24 | Prototip arayüz ayrı Razor Pages projesi (`SiirtFistik.Arayuz`), yalnız Cekirdek'e bağlı, hesapları Cekirdek'ten alır, taslak veri bellekte | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Kısmen değiştirildi → K30 → K31, K32 |
 | K25 | Gereksinim belgelerinin tek kaynağı `docs/*.md`; arayüz okuyup gösterir | Görünmezlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K26 | Etiketler `VARSAYIM (DOĞRULANMALI)` / `AÇIK`; SORULAR.md → BELIRSIZLIK_KAYDI.md (6 tür), S-numaraları korunur | Karmaşıklık, Görünmezlik | 2026-12-16 | Geçerli |
@@ -404,6 +404,41 @@ açıklayıp canlı değiştirebilmek).
   bozma denemesi yine 2'şer test kırdı.
 - **Tarih:** 2026-12-16
 
+### K22 — İş kuralı ihlalleri
+- **Karar:** (`cekirdek/.../kurallar/`) Bir iş kuralı çiğnenince
+  `IsKuraliIhlali` fırlatılır; içinde makine için sabit bir `IsKuraliKodu`
+  (enum) ve insan için Türkçe mesaj vardır. Hesap o noktada durur, sonuç
+  üretilmez (Gİ-22). Kod adları değiştirilmez, yalnızca eklenir.
+  İlk kodlar (Adım 7): `BRUT_SIFIR_VEYA_EKSI`, `DARA_EKSI`,
+  `DARA_BRUTTEN_BUYUK_VEYA_ESIT`, `NET_AGIRLIK_SIFIR_VEYA_EKSI`.
+- **VARSAYIM (DOĞRULANMALI):**
+  - Kurallar belli bir sırayla denetlenir ve **ilk** çiğnenen bildirilir,
+    hepsinin listesi değil (S1: dış sözleşme liste isteyebilir).
+  - Net tam 0 kg da geçersizdir (S4).
+- **Gerekçe:** `IllegalArgumentException` programlama hatasıdır (ör. 3
+  ondalıklı Para); iş kuralı ihlali ise kullanıcının düzeltebileceği veri
+  sorunudur. Ayrı tip, API'nin ikisini farklı yanıtlamasını sağlar. Sabit kod,
+  gizli testlerin ve arayüzün mesaj metnine bağlanmasını önler.
+- **Kanıt:** `NetAgirlikHesaplayiciTest` her kodu ayrı denetler.
+- **Brooks:** Görünmezlik, Uyum, Değişkenlik.
+- **Tarih:** 2026-12-16
+
+### K23 — Hesaplayıcı biçimi
+- **Karar:** Hesaplayıcılar (`cekirdek/.../hesaplayicilar/`) örneklenemez
+  `final class` ve tek `static` metottur; durumları yoktur, veritabanı, dosya ve
+  saat kullanmazlar (K12). Girdi ve sonuç ayrı `record`'lardır
+  (`TartimOlcumu` → `NetAgirlikSonucu`); sonuç fişte saklanacak her ara değeri
+  taşır (GİO-08).
+- **Gerekçe:** Aynı girdi her zaman aynı sonucu verir; test için sahte nesne
+  gerekmez, savunmada tek metot okunarak kural anlatılır. Kayıt tipi olduğu
+  için sonuç sonradan değiştirilemez.
+- **Kanıt:** `NetAgirlikHesaplayiciTest` (15 test): Gİ-05 kabul örneği
+  (1.250,500 / 15,933 / %12,50 / %2 → 1.055,555 kg), sınırlar, 4 ihlal.
+  Kural bozma: düşüm tabanı zincirlemeye çevrildi → 4 test; dara = brüt kabul
+  edildi → 1 test; net 0 kabul edildi → 1 test kırıldı.
+- **Brooks:** Görünmezlik, Sorumluluk.
+- **Tarih:** 2026-12-16
+
 ### K24 — Prototip arayüz ayrı bir Razor Pages projesi
 - **Karar:** Hafta 1–4 isteğindeki 8 modül ekranı ve gereksinim belgeleri
   görünümü `src/SiirtFistik.Arayuz` adlı ayrı bir Razor Pages projesinde durur.
@@ -577,6 +612,8 @@ açıklayıp canlı değiştirebilmek).
 | HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `api/.../ApiUygulamasi.java` (K29) | S2 |
 | Dara girişi | Dara toplam kg olarak girilir (çuval sayısı × birim dara hesabı yok) | `NetAgirlikHesaplayici` (girdi) | S4 |
 | "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |
+| Net 0 kg | Net tam 0 kg olan fiş de geçersiz | `NetAgirlikHesaplayici` (`NET_AGIRLIK_SIFIR_VEYA_EKSI`) | S4 |
+| İhlal bildirimi | Yalnızca ilk çiğnenen kural bildirilir | `NetAgirlikHesaplayici` (denetim sırası) | S1 |
 
 ## Açık Sorular
 

@@ -140,8 +140,8 @@ kural değiştirilir ve testi güncellenir.
   düşümü − yabancı madde düşümü; iki düşüm de (brüt − dara) üzerinden,
   zincirleme değil; ölçülen oranın tamamı düşülür; her düşüm grama yuvarlanır;
   dara toplam kg olarak girilir; ölçümler tartımla birlikte girilir; net ağırlık
-  fiş oluşurken hesaplanıp fişte saklanır.
-- **Etkilediği yer:** `NetAgirlikHesaplayici` (Adım 7), `Agirlik.YUVARLAMA_KURALI`, kantar ekranı, Gİ-04, Gİ-05.
+  fiş oluşurken hesaplanıp fişte saklanır; net tam 0 kg olan fiş geçersizdir (K22).
+- **Etkilediği yer:** `NetAgirlikHesaplayici` (K23), `Agirlik.YUVARLAMA_KURALI`, kantar ekranı, Gİ-04, Gİ-05.
 
 ### S5 — Ağırlık hassasiyeti
 - **İlgili ifade / kural:** Ağırlıkların saklanması.
