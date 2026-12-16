@@ -58,6 +58,18 @@ class ParaTest {
         assertEquals(Para.tl(beklenen), Para.yuvarla(girdi));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "20.50,  2,   0.41",   // S9 örneği: toplamda kesinti
+        "10.25,  2,   0.21",   // 0,205 → yarım kuruş yukarı
+        "100,    0,   0",
+        "100,    100, 100",
+        "-10.25, 2,   -0.21",
+    })
+    void yuzdesi_oranKadariniKurusaYuvarlar(BigDecimal tutar, BigDecimal yuzde, BigDecimal beklenen) {
+        assertEquals(Para.tl(beklenen), Para.tl(tutar).yuzdesi(Oran.yuzde(yuzde)));
+    }
+
     @Test
     void cikarma_negatifSonucaIzinVerir() {
         Para sonuc = tl("100").cikar(tl("150.25"));

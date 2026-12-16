@@ -100,6 +100,15 @@ public final class Para implements Comparable<Para> {
         return tutar.movePointRight(ONDALIK_BASAMAK).longValueExact();
     }
 
+    /**
+     * Bu tutarın verilen oran kadarı, kuruşa yuvarlanmış (K21). Kesintiler
+     * bununla hesaplanır: odemeBrutu.yuzdesi(stopajOrani).
+     * Ara sonuç (ör. 10,25 × %2 = 0,205) yalnızca bu satırda yaşar.
+     */
+    public Para yuzdesi(Oran oran) {
+        return yuvarla(tutar.multiply(Objects.requireNonNull(oran, "oran").kesir()));
+    }
+
     // İki ondalıklı iki sayının toplamı/farkı da iki ondalıklıdır:
     // bu işlemler değişmez kuralı kendiliğinden korur, yuvarlama gerekmez.
 
