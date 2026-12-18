@@ -99,11 +99,11 @@ Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (c
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
 - `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`, `FiyatBelirlemeKurali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`, `KesintiHesaplayici`, `OdemeHesaplayici`, `StokHesaplayici`, rapor: `Donem`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici`, `UreticiDokumuHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `AvansKaydi`, `AvansDurumu`, `KesintiParametresiGirisi`, `UreticiOdemesi`, `RaporHazirlama`), `kayitlar/` (`I...Kayitlari` arayüzleri)
-- `veri` — `sqlite/` (`SqliteVeritabani` bağlantı + şema, `SqliteCalismaBirimi`, `SqliteZaman`, `KimlikSayaci`; şema `resources/siirtfistik/veri/sema.sql`; K43), `bellek/` (eski bellek uygulamaları, K33; V3'te kalkacak)
+- `veri` — `sqlite/` (`Sqlite...Kayitlari` ×10, `SqliteVeritabani` bağlantı + şema, `SqliteCalismaBirimi`, `SqliteZaman`, `KimlikSayaci`; şema `resources/siirtfistik/veri/sema.sql`; K43), `bellek/` (eski bellek uygulamaları, K33; V3'te kalkacak)
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`, `rapor/`: controller, istek/yanıt DTO'ları, TASLAK veri)
 - `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi`, `RaporSayfasi`, `KayitSayfasi` (docs/*.md gösterimi, K42) …)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
-- Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
+- Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …); `KayitlarSozlesmeTest` aynı testleri bellek ve SQLite kayıtlarında koşar
 
 Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - `.\mvnw.cmd verify` — tüm modülleri derler, tüm testleri çalıştırır

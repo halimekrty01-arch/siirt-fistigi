@@ -56,7 +56,7 @@ açıklayıp canlı değiştirebilmek).
 | K40 | Depo: giriş kalite analizi kaydedilince (`KaliteSiniflandirma`), kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen tartım neti); çıkış ve depo firesi AÇIK | Karmaşıklık, Uyum, Değişkenlik | 2026-12-18 | Geçerli |
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 | K42 | Gereksinim ve Belirsizlik Kaydı ekranı `docs/*.md`'yi Vite ile derlemede okur (kopya yok, API'siz); Markdown `react-markdown` + `remark-gfm`; etiketler rozet, S/K/Gİ başlıkları kısa adres; sayfa ayrı parça | Görünmezlik, Sorumluluk | 2026-12-18 | Geçerli |
-| K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli (V1; V2–V3 sürüyor) |
+| K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli (V1, V2; V3 sürüyor) |
 
 ## Ayrıntılar
 
@@ -875,6 +875,15 @@ açıklayıp canlı değiştirebilmek).
     Uygulaması `SqliteCalismaBirimi` (Spring işlem yöneticisi).
   - SQLite kısıt ihlali (kod 19) `DataIntegrityViolationException`'a çevrilir.
   - Testler bellek içi SQLite (K6), sahte veritabanı değil.
+  - V2: on `Sqlite...Kayitlari` sınıfı (`veri/.../sqlite/`). Sıralama
+    sözleşmesi bellek sınıflarıyla aynı: numaralı kayıtlar `id`, diğerleri
+    giriş sırası (`rowid`). Bu yüzden `kalite_analizi` ve `fis_fiyati`'nda
+    `fis_id` birincil anahtar değil UNIQUE (birincil anahtar olsaydı sıra fiş
+    numarasına dönerdi). Birden çok komutlu yazma (fiş + durum geçmişi, ödeme +
+    alt tablolar) kendi içinde tek işlemdir; dışta işlem varsa ona katılır.
+  - Sözleşme testi `KayitlarSozlesmeTest`: aynı testler bellek ve SQLite
+    sınıflarında koşar; değerler kuruş/gram/baz puan/nanosaniyeye kadar aynı
+    dönmeli.
   - Alt adımlar: V1 altyapı (bu karar), V2 on `Sqlite...Kayitlari` sınıfı,
     V3 geçiş (bellek sınıfları kaldırılır, TASLAK yalnızca boş veritabanına).
 - **Gerekçe:** Modeller değiştirilemez `record`; JPA bunlar için ikinci bir

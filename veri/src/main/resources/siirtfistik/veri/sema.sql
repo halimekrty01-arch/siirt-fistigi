@@ -49,16 +49,18 @@ CREATE TABLE IF NOT EXISTS fis_durum_kaydi (
     PRIMARY KEY (fis_id, sira)
 );
 
--- Eklenme sırası: rowid.
+-- Birincil anahtarı tam sayı olmayan tablolarda eklenme / giriş sırası rowid'dir
+-- (silme yok; SQLite yeni satıra en büyük rowid + 1 verir).
 CREATE TABLE IF NOT EXISTS kalite_sinifi (
     kod   TEXT PRIMARY KEY,
     ad    TEXT NOT NULL,
     aktif INTEGER NOT NULL CHECK (aktif IN (0, 1))
 );
 
--- Fiş başına bir analiz (K36): fis_id birincil anahtar.
+-- Fiş başına bir analiz (K36): fis_id UNIQUE. Birincil anahtar DEĞİL: öyle
+-- olsaydı rowid = fis_id olur, giriş sırası (rowid) kaybolurdu.
 CREATE TABLE IF NOT EXISTS kalite_analizi (
-    fis_id                       INTEGER PRIMARY KEY REFERENCES kantar_fisi (id),
+    fis_id                       INTEGER NOT NULL UNIQUE REFERENCES kantar_fisi (id),
     zaman                        TEXT NOT NULL,
     kalite_sinifi_kodu           TEXT NOT NULL REFERENCES kalite_sinifi (kod),
     nem_orani_baz_puan           INTEGER NOT NULL,
@@ -76,9 +78,9 @@ CREATE TABLE IF NOT EXISTS gunluk_fiyat (
     PRIMARY KEY (tarih, kalite_sinifi_kodu)
 );
 
--- Fiş başına bir fiyatlandırma (K37).
+-- Fiş başına bir fiyatlandırma (K37): fis_id UNIQUE (giriş sırası rowid).
 CREATE TABLE IF NOT EXISTS fis_fiyati (
-    fis_id               INTEGER PRIMARY KEY REFERENCES kantar_fisi (id),
+    fis_id               INTEGER NOT NULL UNIQUE REFERENCES kantar_fisi (id),
     zaman                TEXT NOT NULL,
     fiyat_tarihi         TEXT NOT NULL,
     kalite_sinifi_kodu   TEXT NOT NULL REFERENCES kalite_sinifi (kod),
