@@ -36,6 +36,7 @@ const SIRA: { ad: string; baslik: string }[] = [
   { ad: 'VERI_MODELI', baslik: 'Veri Modeli' },
   { ad: 'API_SOZLESMESI', baslik: 'API Sözleşmesi' },
   { ad: 'SAVUNMA_REHBERI', baslik: 'Savunma Rehberi' },
+  { ad: 'SAVUNMA_SORU_BANKASI', baslik: 'Savunma Soru Bankası' },
 ];
 
 const BELGELER: { ad: string; baslik: string; metin: string }[] = (() => {
@@ -147,6 +148,16 @@ function baslik(Etiketi: 'h1' | 'h2' | 'h3' | 'h4') {
   };
 }
 
+/**
+ * Aynı belgenin bir bölümüne bağlantı (içindekiler, "#soru-9-zaman").
+ * Yalnızca `hash` verilirse adres `?belge=` parametresini kaybeder ve ilk
+ * belgeye dönülür; bu yüzden şu anki `search` korunur.
+ */
+function AyniBelgedeBaglanti({ hash, children }: { hash: string; children: ReactNode }) {
+  const { search } = useLocation();
+  return <Link to={{ search, hash }}>{children}</Link>;
+}
+
 const BILESENLER: Components = {
   h1: baslik('h1'),
   h2: baslik('h2'),
@@ -163,7 +174,7 @@ const BILESENLER: Components = {
     if (belge && BELGELER.some((b) => b.ad === belge[1])) {
       return <Link to={`/kayit?belge=${belge[1]}${belge[2] ?? ''}`}>{children}</Link>;
     }
-    if (href?.startsWith('#')) return <Link to={{ hash: href }}>{children}</Link>;
+    if (href?.startsWith('#')) return <AyniBelgedeBaglanti hash={href}>{children}</AyniBelgedeBaglanti>;
     if (href && /^https?:/.test(href)) return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
     // Repodaki başka bir dosya (kaynak kod vb.): uygulamada açılamaz, adı gösterilir.
     return <span title={href}>{children}</span>;

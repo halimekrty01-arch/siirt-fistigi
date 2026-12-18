@@ -249,7 +249,9 @@ git checkout -- .
 
 ## 6. Kendini sınama soruları
 
-Cevaplar yazılı değil; yalnızca cevabın nerede bulunacağı gösterilir.
+Burada cevaplar yazılı değil; yalnızca cevabın nerede bulunacağı gösterilir.
+Örnek cevaplı 20 soru (Hafta 3–9, ek sorular, ölçülmüş sayılar kartı):
+[Savunma Soru Bankası](SAVUNMA_SORU_BANKASI.md).
 
 | # | Soru | Bakılacak yer |
 |---|---|---|
@@ -293,4 +295,4 @@ yanında dersin sorduğu "kendinize sorun" sorusu ve bizim cevabımız var.
 | Değişiklik talebi | %15 | Yapınız değişime dayanıklı mı? | Bölüm 3'teki ölçülmüş provalar; [Mimari §3](MIMARI.md) etki tablosu. |
 | Hatalı sürümleri yakalama | %20 | Testleriniz yanlış bir sistemi fark edebiliyor mu? | Her adımda kural bozma denemeleri (kural bilerek bozulup testlerin kırıldığı görüldü); durum tablosundan türetilmiş olumsuz testler. |
 | Spesifikasyon ve karar kayıtları | %15 | Teorinin yazıya dökülebilen kısmı ne kadar iyi? | Gereksinimler, kabul kriterleri, sözleşmeler, ADR'ler; hepsi uygulamanın Belgeler ekranında. |
-| Sözlü savunma | %20 | Teori sizde mi? | Bu rehber: bölüm 1–6. |
+| Sözlü savunma | %20 | Teori sizde mi? | Bu rehber (bölüm 1–6) ve [Savunma Soru Bankası](SAVUNMA_SORU_BANKASI.md). |
