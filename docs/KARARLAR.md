@@ -55,6 +55,7 @@ açıklayıp canlı değiştirebilmek).
 | K39 | Ödeme: `OdemeHesaplayici` (K16 zinciri; avans en eskisinden, net ≥ 0); `UreticiOdemesi` ("Fiyatlandı" fişlerin hepsi, ödeme tarihi bugün; önizle / kaydet); fişler "Ödemeye Hazır" olur, ödemenin tek durumu "hesaplandı" (onay/iptal AÇIK); avans kalanı ödemelerdeki mahsuplardan | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
 | K40 | Depo: giriş kalite analizi kaydedilince (`KaliteSiniflandirma`), kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen tartım neti); çıkış ve depo firesi AÇIK | Karmaşıklık, Uyum, Değişkenlik | 2026-12-18 | Geçerli |
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
+| K42 | Gereksinim ve Belirsizlik Kaydı ekranı `docs/*.md`'yi Vite ile derlemede okur (kopya yok, API'siz); Markdown `react-markdown` + `remark-gfm`; etiketler rozet, S/K/Gİ başlıkları kısa adres; sayfa ayrı parça | Görünmezlik, Sorumluluk | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -827,6 +828,28 @@ açıklayıp canlı değiştirebilmek).
   görünür (Görünmezlik). CSV biçimi bilinmediği için uydurulmadı (K26).
 - **VARSAYIM (DOĞRULANMALI):** S13, S23, S30.
 - **Brooks:** Karmaşıklık, Görünmezlik.
+- **Tarih:** 2026-12-18
+
+### K42 — Gereksinim ve Belirsizlik Kaydı ekranı
+- **Karar:**
+  - `arayuz/src/sayfalar/KayitSayfasi.tsx`, `docs/*.md` dosyalarını Vite'ın
+    `import.meta.glob(..., { query: '?raw' })` ile okur. Belge kopyalanmaz;
+    geliştirmede dosya kaydedilince ekran kendiliğinden yenilenir. Derlenmiş
+    sürüm belgelerin derleme anındaki hâlini taşır. API'ye uç nokta eklenmedi.
+    `vite.config.ts` yalnızca `../docs` klasörüne erişim izni verir.
+  - Markdown → HTML: `react-markdown` + `remark-gfm` (tablolar). Kendi
+    çözümleyicimiz yazılmadı.
+  - Gösterim eklemeleri (metin değişmez): "VARSAYIM (DOĞRULANMALI)" ve "AÇIK"
+    `Etiket` rozeti olur; S/K/Gİ numaralı başlıklar kısa adres alır
+    (`/kayit?belge=BELIRSIZLIK_KAYDI#s30`); belgeler arası `.md` bağlantıları
+    uygulama içinde açılır; içindekiler `##`/`###` başlıklarından.
+  - Ekranda sayım/hesap yok; özetler belgelerin kendi tablolarında.
+  - Sayfa ayrı parça olarak (`lazy`) yüklenir; ana paket büyümez.
+  - Yer tutucu `ModulSayfasi` kaldırıldı: her menü maddesinin sayfası var.
+- **Gerekçe:** K25'in uygulanması: bilgi tek yerde, hoca editörde ve
+  uygulamada aynı metni görür. API seçeneği dosya yolu ve yol aşımı riski
+  getirirdi; değeri (derlenmiş sürümde anlık güncellik) bu projede gerekmiyor.
+- **Brooks:** Görünmezlik, Sorumluluk.
 - **Tarih:** 2026-12-18
 
 ## Bekleyen VARSAYIMlar (kodda tek yerde)

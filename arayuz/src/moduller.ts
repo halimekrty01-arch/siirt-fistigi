@@ -2,8 +2,8 @@
 // yönlendirmeleri bu listeden üretilir; yeni bir modül yalnızca buraya eklenir.
 //
 // Bilerek YOK: ilgili gereksinim (Gİ) ve belirsizlik (S) numaraları. Onların tek
-// kaynağı docs/*.md (K25); R4'te "Gereksinim ve Belirsizlik Kaydı" sekmesi
-// belgeleri okuyup gösterecek. Burada kopyalamak, belge değişince ekranın
+// kaynağı docs/*.md (K25); "Gereksinim ve Belirsizlik Kaydı" sekmesi
+// (KayitSayfasi, K42) belgeleri okuyup gösterir. Burada kopyalamak, belge değişince ekranın
 // eskimesine yol açardı.
 
 export interface Modul {

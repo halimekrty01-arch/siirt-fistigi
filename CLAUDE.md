@@ -73,6 +73,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K39 | Ödeme: `OdemeHesaplayici` (K16 zinciri, avans en eskisinden, net ≥ 0); `UreticiOdemesi` ("Fiyatlandı" fişlerin hepsi, bugün; önizle/kaydet) → fişler `ODEMEYE_HAZIR`; ödemenin tek durumu "hesaplandı", onay/iptal AÇIK (S20, S28). |
 | K40 | Depo girişi kalite analizi kaydedilince (`KaliteSiniflandirma`): kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen); çıkış ve depo firesi AÇIK (S12, S17). |
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar, `RaporHazirlama`, yazma yok); kayıt kendi günüyle döneme girer (S30); "yok" ≠ 0; ekran + yazdırma, CSV/PDF AÇIK. |
+| K42 | Belge ekranı (`KayitSayfasi`): `docs/*.md` Vite ile okunur (kopya yok), `react-markdown` + `remark-gfm`; etiketler rozet, `#s30` gibi kısa adresler. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -99,7 +100,7 @@ modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 - `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`, `FiyatBelirlemeKurali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`, `KesintiHesaplayici`, `OdemeHesaplayici`, `StokHesaplayici`, rapor: `Donem`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici`, `UreticiDokumuHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `AvansKaydi`, `AvansDurumu`, `KesintiParametresiGirisi`, `UreticiOdemesi`, `RaporHazirlama`), `kayitlar/` (`I...Kayitlari` arayüzleri)
 - `veri` — `bellek/` (bellekteki `I...Kayitlari` uygulamaları, K33); sonra JPA + SQLite ve converter'lar
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`, `rapor/`: controller, istek/yanıt DTO'ları, TASLAK veri)
-- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi`, `RaporSayfasi` …)
+- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi`, `RaporSayfasi`, `KayitSayfasi` (docs/*.md gösterimi, K42) …)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
 
@@ -113,6 +114,6 @@ Komutlar (kökte, Maven kurulu olmasa da çalışır):
 
 - Java 21 (Temurin), Maven 3.9.16 (Maven Wrapper ile sabit)
 - Spring Boot 4.2.0 (Spring MVC)
-- Node.js 26 LTS; Vite 8, React 19, TypeScript 7, Tailwind CSS 4, React Router 8
+- Node.js 26 LTS; Vite 8, React 19, TypeScript 7, Tailwind CSS 4, React Router 8, react-markdown + remark-gfm
 - SQLite + JPA (veri katmanı yazılırken eklenecek)
 - JUnit 5 (`@ParameterizedTest`), Spring Boot Test (MockMvc)
