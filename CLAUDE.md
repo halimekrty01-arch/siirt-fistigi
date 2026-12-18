@@ -77,6 +77,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; sütunlar tam sayı (kuruş/gram/baz puan/kuruş-kg) değer tiplerinin dönüşümleriyle; `sema.sql`; `ICalismaBirimi` tek işlem; `kimlik_sayaci`. |
 | K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); iş soruları `FisDurumu`'nda (`kantardaBekliyor`, `fiyatBekliyor`); sıraya (`ordinal`/`compareTo`) dayanan karar yok; bekçi test eksik satırı yakalar. |
 | K45 | API'nin bugünkü hâli `docs/API_SOZLESMESI.md` (resmî sözleşme değil, K3); `ApiSozlesmesiTest` uç noktaları ve hata kodlarını belgeyle eşit tutar; üç ölçülmüş tutarsızlık belgede. |
+| K46 | Hata gövdesi her yerde `{kod, mesaj, alan}`: parametre hatası 400 `GECERSIZ_ISTEK`; detayda olmayan kayıt 404 + kod (S31); tek üretici hesabı olmayan üreticide 422, liste süzgeci boş liste. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 

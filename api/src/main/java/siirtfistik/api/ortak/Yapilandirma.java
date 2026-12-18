@@ -151,8 +151,8 @@ class Yapilandirma {
     }
 
     @Bean
-    AvansDurumu avansDurumu(IAvansKayitlari avanslar, IOdemeKayitlari odemeler) {
-        return new AvansDurumu(avanslar, odemeler);
+    AvansDurumu avansDurumu(IUreticiKayitlari ureticiler, IAvansKayitlari avanslar, IOdemeKayitlari odemeler) {
+        return new AvansDurumu(ureticiler, avanslar, odemeler);
     }
 
     @Bean

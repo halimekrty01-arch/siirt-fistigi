@@ -3,8 +3,10 @@ package siirtfistik.api.ortak;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import siirtfistik.cekirdek.kurallar.IsKuraliIhlali;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
 
@@ -12,8 +14,10 @@ import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
  * Hataları HTTP yanıtına çevirir; tüm uç noktalar için tek yer (K29, K33).
  * <ul>
  *   <li>İş kuralı ihlali → 422 Unprocessable Content (istek okundu, veri kurala uymuyor)</li>
- *   <li>Okunamayan / eksik istek → 400 Bad Request</li>
+ *   <li>Okunamayan / eksik istek, eksik ya da biçimsiz sorgu/yol parametresi → 400 Bad Request</li>
+ *   <li>Adresteki numarayla kayıt yok ({@link KayitBulunamadi}) → 404 Not Found</li>
  * </ul>
+ * Hepsinin gövdesi aynı biçimdedir: {@code {kod, mesaj, alan}} (K33, K46).
  */
 @RestControllerAdvice
 class HataYakalayici {
@@ -27,6 +31,24 @@ class HataYakalayici {
     @ExceptionHandler(GecersizIstek.class)
     ResponseEntity<HataYaniti> gecersiz(GecersizIstek hata) {
         return ResponseEntity.badRequest().body(new HataYaniti("GECERSIZ_ISTEK", hata.getMessage(), hata.alan()));
+    }
+
+    @ExceptionHandler(KayitBulunamadi.class)
+    ResponseEntity<HataYaniti> bulunamadi(KayitBulunamadi hata) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new HataYaniti(hata.kod().name(), hata.getMessage(), null));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    ResponseEntity<HataYaniti> parametreEksik(MissingServletRequestParameterException hata) {
+        String ad = hata.getParameterName();
+        return ResponseEntity.badRequest().body(new HataYaniti("GECERSIZ_ISTEK", "'" + ad + "' parametresi gerekli.", ad));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<HataYaniti> parametreBicimsiz(MethodArgumentTypeMismatchException hata) {
+        String ad = hata.getName();
+        return ResponseEntity.badRequest()
+                .body(new HataYaniti("GECERSIZ_ISTEK", "'" + ad + "' bir sayı olmalıdır: " + hata.getValue(), ad));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

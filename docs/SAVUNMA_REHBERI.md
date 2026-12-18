@@ -164,7 +164,7 @@ Kendi cümlelerinizle anlatmak için işaretler:
   - Hesap zinciri tek akışa bölündü ([K16](KARARLAR.md#k16)); her halka ayrı hesaplayıcı.
 - **Uyum** (dış kurallar, sabit sözleşme)
   - Değer tipleri dış kuralları içine alır: `KimlikNo` (TC kontrol haneleri), `Iban` (mod-97), `Telefon`.
-  - Hata sözleşmesi: `{kod, mesaj, alan}`, 422/400 ([K33](KARARLAR.md#k33)); kodlar sabit `IsKuraliKodu`. İstisnaları ölçüldü ve yazıldı ([API Sözleşmesi → Bilinen tutarsızlıklar](API_SOZLESMESI.md#5-bilinen-tutarsızlıklar)).
+  - Hata sözleşmesi: `{kod, mesaj, alan}`, 422/400 ([K33](KARARLAR.md#k33)); kodlar sabit `IsKuraliKodu`. K45'te ölçülen istisnalar K46 ile giderildi; artık parametre hataları ve 404'ler de bu biçimde ([API Sözleşmesi → Bilinen tutarsızlıklar](API_SOZLESMESI.md#5-bilinen-tutarsızlıklar), [K46](KARARLAR.md#k46)).
   - [API Sözleşmesi](API_SOZLESMESI.md): 35 uç nokta ve 28 hata kodu tek yerde; `ApiSozlesmesiTest` belgeyle kodun ayrışmasını engeller ([K45](KARARLAR.md#k45)). Resmî sözleşme gelince karşılaştırma tabanı.
   - `KayitlarSozlesmeTest`: arayüz sözleşmesini her uygulamaya dayatır.
 - **Değişkenlik** (Hafta 11)

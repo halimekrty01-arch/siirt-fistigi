@@ -651,3 +651,20 @@ kural değiştirilir ve testi güncellenir.
   dönem dışında verilmiş bir avans, dönemdeki ödemede mahsup olarak görünür
   ama "verilen avans" satırında görünmez.
 - **Etkilediği yer:** `UreticiDokumuHesaplayici`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici`.
+
+## S. API sözleşmesi (K45'ten)
+
+### S31 — Olmayan kayıt için 404 mü, 422 mi? (→ K3)
+- **İlgili ifade / kural:** "Sabit arayüz sözleşmesi" (henüz verilmedi, K3); API Sözleşmesi belgesindeki ölçülen tutarsızlıklar.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Adresteki numarayla kayıt yoksa (`GET /api/ureticiler/999`) 404; istek gövdesindeki ya da sorgudaki numaranın kaydı yoksa (tartımda `ureticiId`) 422. İkisinde de gövde `{kod, mesaj, alan}`.
+  2. Olmayan kayıt her yerde 422 ve iş kuralı kodu.
+  3. Olmayan kayıt her yerde 404.
+- **Senaryo sorusu:** "Kabul testiniz olmayan bir üreticinin bilgisini isterse
+  hangi HTTP durumunu bekliyor? Olmayan üreticiye kantar fişi kesilmek
+  istendiğinde aynı durumu mu bekliyor?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), kullanıcı kararı 2026-12-18
+  (K46): yorum 1 (A seçeneği). Resmî sözleşme gelince doğrulanacak.
+- **Etkilediği yer:** `api/.../ortak/KayitBulunamadi`, `HataYakalayici`, `UreticiController.detay`, `KantarController.detay`.

@@ -88,7 +88,7 @@ class UreticiOdemesiTest {
     private final Kesintiler kesintiler = new Kesintiler();
     private final IslemSayaci islem = new IslemSayaci();
     private final UreticiOdemesi akis = new UreticiOdemesi(new TekUretici(), fisler, fisFiyatlari, kesintiler,
-            new AvansDurumu(avanslar, odemeler), odemeler, Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE), islem);
+            new AvansDurumu(new TekUretici(), avanslar, odemeler), odemeler, Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE), islem);
 
     private static Para tl(String s) {
         return Para.tl(new BigDecimal(s));
@@ -141,7 +141,7 @@ class UreticiOdemesiTest {
         assertEquals(FisDurumu.ODEMEYE_HAZIR, fisler.bul(1).orElseThrow().durum());
         assertEquals(FisDurumu.ODEMEYE_HAZIR, fisler.bul(2).orElseThrow().durum());
         assertEquals(FisDurumu.KALITE_BEKLIYOR, fisler.bul(3).orElseThrow().durum());
-        assertEquals(tl("2000"), new AvansDurumu(avanslar, odemeler).acikAvansToplami(1));
+        assertEquals(tl("2000"), new AvansDurumu(new TekUretici(), avanslar, odemeler).acikAvansToplami(1));
 
         // Fiş #3 sonradan fiyatlanır; ikinci ödemede Mayıs avansının kalanı (2000) düşülür.
         fisler.guncelle(ilerlet(3));
@@ -151,7 +151,7 @@ class UreticiOdemesiTest {
         assertEquals(List.of(3L), ikinci.fisIdleri());
         assertEquals(List.of(new AvansMahsubu(2, tl("2000"))), ikinci.avansMahsuplari());
         assertEquals(tl("500"), ikinci.netOdeme());
-        assertEquals(Para.SIFIR, new AvansDurumu(avanslar, odemeler).acikAvansToplami(1));
+        assertEquals(Para.SIFIR, new AvansDurumu(new TekUretici(), avanslar, odemeler).acikAvansToplami(1));
     }
 
     private KantarFisi ilerlet(long id) {
@@ -222,5 +222,6 @@ class UreticiOdemesiTest {
     @Test
     void olmayanUretici() {
         assertEquals(IsKuraliKodu.URETICI_BULUNAMADI, hata(() -> akis.onizle(9)));
+        assertEquals(IsKuraliKodu.URETICI_BULUNAMADI, hata(() -> akis.odemeyeGirmeyenFisler(9)));
     }
 }

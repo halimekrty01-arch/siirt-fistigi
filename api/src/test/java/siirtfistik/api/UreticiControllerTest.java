@@ -82,6 +82,7 @@ class UreticiControllerTest {
 
     @Test
     void olmayanUretici404Doner() throws Exception {
-        mockMvc.perform(get("/api/ureticiler/999")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/ureticiler/999")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.kod").value("URETICI_BULUNAMADI"));
     }
 }

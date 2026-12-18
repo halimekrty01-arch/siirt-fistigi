@@ -16,9 +16,11 @@ import siirtfistik.api.ortak.GecersizIstek;
 import siirtfistik.api.ortak.IslemGunlugu;
 import siirtfistik.api.ortak.IslemOzeti;
 import siirtfistik.api.ortak.IslemOzeti.AlanDegeri;
+import siirtfistik.api.ortak.KayitBulunamadi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
 import siirtfistik.cekirdek.isakislari.YeniUretici;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
+import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
 import siirtfistik.cekirdek.model.KayitTuru;
 import siirtfistik.cekirdek.model.Uretici;
 
@@ -50,8 +52,9 @@ class UreticiController {
     }
 
     @GetMapping("/api/ureticiler/{id}")
-    ResponseEntity<UreticiYaniti> detay(@PathVariable long id) {
-        return ResponseEntity.of(kayitlar.bul(id).map(UreticiYaniti::kaynak));
+    UreticiYaniti detay(@PathVariable long id) {
+        return kayitlar.bul(id).map(UreticiYaniti::kaynak).orElseThrow(
+                () -> new KayitBulunamadi(IsKuraliKodu.URETICI_BULUNAMADI, "Üretici #" + id + " kayıtlı değil."));
     }
 
     /** Yanıt: eklenen üretici + işlem özeti. */

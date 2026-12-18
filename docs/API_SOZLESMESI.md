@@ -75,8 +75,14 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 | Durum | Ne zaman | `kod` |
 |---|---|---|
 | 422 | İstek okundu, veri bir iş kuralına uymuyor | Bölüm 4'teki kodlardan biri |
-| 400 | Gövde okunamadı ya da bir alan eksik/biçimsiz | `GECERSIZ_ISTEK` |
-| 404 | Adresteki numarayla kayıt yok (yalnızca detay uç noktaları) | Gövde yok (bkz. Bölüm 5) |
+| 400 | Gövde okunamadı, bir alan eksik/biçimsiz, ya da sorgu/yol parametresi eksik veya sayı değil (`alan` = parametre adı) | `GECERSIZ_ISTEK` |
+| 404 | Adresteki numarayla kayıt yok (yalnızca detay uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
+
+**Olmayan üretici: liste süzgeci mi, hesap mı?** ([K46](KARARLAR.md#k46))
+`?ureticiId=` ile süzülen listeler ("bu üreticinin fişleri") olmayan üretici
+için boş liste döner. Tek bir üretici için hesap yapan uç noktalar
+(`avans-durumu`, `hesap-ozeti`, `odemeler/onizleme`, `odemeler/bekleyen-fisler`)
+`URETICI_BULUNAMADI` (422) döner: "yok" ≠ 0.
 
 `alan` mesajın ekranda hangi form alanının altında gösterileceğidir; bir
 alana ait olmayan hatalarda `null` gelir. Bir istekte birden çok kural
@@ -103,7 +109,7 @@ kodları; 400 her uç noktada olabilir).
 | Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
 |---|---|---|---|---|---|
 | GET | `/api/ureticiler` | — | `UreticiYaniti[]` | — | [K34](KARARLAR.md#k34) |
-| GET | `/api/ureticiler/{id}` | — | `UreticiYaniti`; yoksa 404 | — | [K34](KARARLAR.md#k34) |
+| GET | `/api/ureticiler/{id}` | — | `UreticiYaniti`; yoksa 404 `URETICI_BULUNAMADI` | — | [K34](KARARLAR.md#k34) |
 | POST | `/api/ureticiler` | `adSoyad`, `kimlikNo`, `kayitTuru` (`URETICI` / `TUCCAR` / `ORTAK`), `telefon?`, `koyBolge?`, `iban?` | 201 `{uretici: UreticiYaniti, islem}` | `AD_SOYAD_BOS`, `KIMLIK_NO_GECERSIZ`, `TC_KIMLIK_NO_GECERSIZ`, `KIMLIK_NO_ZATEN_KAYITLI`, `TELEFON_GECERSIZ`, `IBAN_GECERSIZ` | [K34](KARARLAR.md#k34), [S3](BELIRSIZLIK_KAYDI.md#s3), [S21](BELIRSIZLIK_KAYDI.md#s21) |
 
 ### Kantar
@@ -111,7 +117,7 @@ kodları; 400 her uç noktada olabilir).
 | Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
 |---|---|---|---|---|---|
 | GET | `/api/kantar-fisleri` | `?ureticiId?` | `KantarFisiYaniti[]`, en yeni başta | — | [K35](KARARLAR.md#k35) |
-| GET | `/api/kantar-fisleri/{id}` | — | `KantarFisiYaniti`; yoksa 404 | — | [K35](KARARLAR.md#k35) |
+| GET | `/api/kantar-fisleri/{id}` | — | `KantarFisiYaniti`; yoksa 404 `FIS_BULUNAMADI` | — | [K35](KARARLAR.md#k35) |
 | POST | `/api/kantar-fisleri/onizleme` | `ureticiId?`, `brut?`, `dara?`, `plakaVeyaPartiNo?` | `{tartimNeti, bugunkuTartimSayisi}`; brüt ve dara boşsa `tartimNeti: null` | `BRUT_SIFIR_VEYA_EKSI`, `DARA_EKSI`, `DARA_BRUTTEN_BUYUK_VEYA_ESIT` | [K35](KARARLAR.md#k35), [S15](BELIRSIZLIK_KAYDI.md#s15) |
 | POST | `/api/kantar-fisleri` | `ureticiId`, `brut`, `dara`, `plakaVeyaPartiNo?` | 201 `{fis: KantarFisiYaniti, ayniGunOncekiTartimSayisi, islem}` | `URETICI_BULUNAMADI`, `BRUT_SIFIR_VEYA_EKSI`, `DARA_EKSI`, `DARA_BRUTTEN_BUYUK_VEYA_ESIT` | [K35](KARARLAR.md#k35), [S16](BELIRSIZLIK_KAYDI.md#s16), [S24](BELIRSIZLIK_KAYDI.md#s24) |
 
@@ -140,7 +146,7 @@ kodları; 400 her uç noktada olabilir).
 |---|---|---|---|---|---|
 | GET | `/api/avanslar` | `?ureticiId?` | `[{id, ureticiId, verilisTarihi, tutar}]` | — | [K38](KARARLAR.md#k38) |
 | POST | `/api/avanslar` | `ureticiId`, `verilisTarihi`, `tutar` | 201 `{avans, islem}` | `URETICI_BULUNAMADI`, `AVANS_TUTARI_GECERSIZ`, `AVANS_TARIHI_GELECEKTE` | [K38](KARARLAR.md#k38), [S18](BELIRSIZLIK_KAYDI.md#s18), [S27](BELIRSIZLIK_KAYDI.md#s27) |
-| GET | `/api/ureticiler/{id}/avans-durumu` | — | `{ureticiId, avansSayisi, acikAvansToplami, mahsupEdilen}` | — | [K38](KARARLAR.md#k38) |
+| GET | `/api/ureticiler/{id}/avans-durumu` | — | `{ureticiId, avansSayisi, acikAvansToplami, mahsupEdilen}` | `URETICI_BULUNAMADI` | [K38](KARARLAR.md#k38) |
 | GET | `/api/parametreler/kesintiler` | — | `KesintiParametresiYaniti[]` | — | [K38](KARARLAR.md#k38), [K14](KARARLAR.md#k14) |
 | POST | `/api/parametreler/kesintiler` | `tur`, `oran`, `baslangic`, `bitis?` (boş = süresiz) | 201 `{parametre, islem}` | `KESINTI_TURU_BOS`, `KESINTI_TARIHLERI_GECERSIZ`, `KESINTI_TARIH_CAKISMASI` | [K38](KARARLAR.md#k38), [S8](BELIRSIZLIK_KAYDI.md#s8) |
 | POST | `/api/parametreler/kesintiler/{id}/bitir` | `bitis` | 200 `{parametre, islem}` (`islem.islem` = `GUNCELLENDI`) | `KESINTI_PARAMETRESI_BULUNAMADI`, `KESINTI_ZATEN_BITMIS`, `KESINTI_TARIHLERI_GECERSIZ` | [K38](KARARLAR.md#k38), [S27](BELIRSIZLIK_KAYDI.md#s27) |
@@ -152,7 +158,7 @@ kodları; 400 her uç noktada olabilir).
 |---|---|---|---|---|---|
 | GET | `/api/odemeler` | `?ureticiId?` | `OdemeYaniti[]` | — | [K39](KARARLAR.md#k39) |
 | GET | `/api/odemeler/onizleme` | `?ureticiId` | `OdemeDokumuYaniti` (kaydetmez) | `URETICI_BULUNAMADI`, `ODENECEK_FIS_YOK`, `KESINTI_TOPLAMI_BRUTU_ASIYOR` | [K39](KARARLAR.md#k39), [K16](KARARLAR.md#k16) |
-| GET | `/api/odemeler/bekleyen-fisler` | `?ureticiId` | `[{fisId, tartimZamani, durum, neden}]`: bu ödemeye girmeyen, fiyat bekleyen fişler | — (bkz. Bölüm 5) | [K39](KARARLAR.md#k39), [K44](KARARLAR.md#k44) |
+| GET | `/api/odemeler/bekleyen-fisler` | `?ureticiId` | `[{fisId, tartimZamani, durum, neden}]`: bu ödemeye girmeyen, fiyat bekleyen fişler | `URETICI_BULUNAMADI` | [K39](KARARLAR.md#k39), [K44](KARARLAR.md#k44) |
 | POST | `/api/odemeler` | `ureticiId` | 201 `{odeme: OdemeYaniti, islem}`; fişler `ODEMEYE_HAZIR` olur | `URETICI_BULUNAMADI`, `ODENECEK_FIS_YOK`, `KESINTI_TOPLAMI_BRUTU_ASIYOR` | [K39](KARARLAR.md#k39), [S10](BELIRSIZLIK_KAYDI.md#s10), [S20](BELIRSIZLIK_KAYDI.md#s20) |
 | GET | `/api/ureticiler/{id}/hesap-ozeti` | — | `{ureticiId, odenecekFisSayisi, bekleyenFisSayisi, acikAvans, netOdeme \| null, aciklama \| null}`; ödenecek fiş yoksa `netOdeme: null` ve nedeni `aciklama`da | `URETICI_BULUNAMADI` | [K39](KARARLAR.md#k39) |
 
@@ -202,8 +208,8 @@ Fiş durumları (`durum`): `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI`,
 
 ## 4. Hata kodları
 
-Hepsi **422** döner. `alan` sütunu yanıttaki `alan` değeridir
-(`HataYakalayici.alan`). Bölüm 1'deki 400 kodu `GECERSIZ_ISTEK` bu tabloda
+Hepsi **422** döner; yalnızca iki kod detay adreslerinde 404 ile de gelir
+(Bölüm 1). `alan` sütunu yanıttaki `alan` değeridir (`HataYakalayici.alan`). Bölüm 1'deki 400 kodu `GECERSIZ_ISTEK` bu tabloda
 değildir; o bir iş kuralı değil, okuma hatasıdır.
 
 | Kod | HTTP | Alan | Anlamı | Atıldığı yer |
@@ -218,9 +224,9 @@ değildir; o bir iş kuralı değil, okuma hatasıdır.
 | `KIMLIK_NO_ZATEN_KAYITLI` | 422 | `kimlikNo` | Bu kimlik no ile üretici var ([S3](BELIRSIZLIK_KAYDI.md#s3)) | `UreticiKaydi` |
 | `IBAN_GECERSIZ` | 422 | `iban` | TR IBAN değil ya da mod-97 tutmuyor | `Iban` |
 | `TELEFON_GECERSIZ` | 422 | `telefon` | 10 haneli cep numarası değil ([S21](BELIRSIZLIK_KAYDI.md#s21)) | `Telefon` |
-| `URETICI_BULUNAMADI` | 422 | `ureticiId` | Bu numarayla üretici yok | `KantarTartimi`, `AvansKaydi`, `UreticiOdemesi`, `RaporHazirlama` |
+| `URETICI_BULUNAMADI` | 422 | `ureticiId` | Bu numarayla üretici yok (detay adresinde 404, `alan: null`) | `KantarTartimi`, `AvansKaydi`, `AvansDurumu`, `UreticiOdemesi`, `RaporHazirlama`; detayda `UreticiController` |
 | `DURUM_GECISI_GECERSIZ` | 422 | — | Fiş bu duruma geçemez; iş akışları önce kendi denetimini yaptığı için API'den beklenmez, son güvenlik ağıdır | `FisDurumGecisi` |
-| `FIS_BULUNAMADI` | 422 | `fisId` | Bu numarayla fiş yok | `KaliteSiniflandirma`, `FisFiyatlandirma` |
+| `FIS_BULUNAMADI` | 422 | `fisId` | Bu numarayla fiş yok (detay adresinde 404, `alan: null`) | `KaliteSiniflandirma`, `FisFiyatlandirma`; detayda `KantarController` |
 | `FIS_KALITE_BEKLEMIYOR` | 422 | `fisId` | Fiş "Kalite Bekliyor" durumunda değil (analizi zaten var) | `KaliteSiniflandirma` |
 | `KALITE_SINIFI_BULUNAMADI` | 422 | `kaliteSinifiKodu` | Sınıf yok ya da pasif | `KaliteSiniflandirma`, `FiyatGirisi` |
 | `FIYAT_ZATEN_GIRILMIS` | 422 | `tarih` | O gün o sınıfın fiyatı zaten var ([S26](BELIRSIZLIK_KAYDI.md#s26)) | `FiyatGirisi` |
@@ -241,27 +247,20 @@ değildir; o bir iş kuralı değil, okuma hatasıdır.
 
 ## 5. Bilinen tutarsızlıklar
 
-Bu belge yazılırken API'ye istek atılarak **ölçüldü** (2026-12-18). Bilinçli
-olarak düzeltilmedi; düzeltme API'nin davranışını değiştirir, ayrı bir karar
-ister.
+**Giderildi — [K46](KARARLAR.md#k46) (2026-12-18).** K45 yazılırken ölçülen
+üç tutarsızlık ve sonradan bulunan dördüncüsü düzeltildi. Düzeltmeden sonra
+hem testte hem çalışan sunucuda yeniden ölçüldü:
 
-1. **Sorgu/yol parametresi hataları ortak hata biçiminde değil.**
-   - Örnekler: `GET /api/odemeler/onizleme` (`ureticiId` yok), `?ureticiId=abc`,
-     `GET /api/ureticiler/abc`.
-   - Durum kodu doğru (400), ama gövde `{kod, mesaj, alan}` değil. Gerçek
-     sunucuda Spring'in kendi gövdesi geliyor:
-     `{"timestamp": "…", "status": 400, "error": "Bad Request", "path": "…"}`.
-     MockMvc testlerinde ise gövde boş.
-   - Sebep: bu hataları Spring, isteğimiz `HataYakalayici`'ya ulaşmadan yakalıyor.
-2. **404 gövdesizdir.** Örnekler: `GET /api/ureticiler/{id}`,
-   `GET /api/kantar-fisleri/{id}`. Başka yerlerde olmayan kayıt
-   `URETICI_BULUNAMADI` / `FIS_BULUNAMADI` ile **422** dönerken, detay uç
-   noktaları **404** döner.
-3. **`GET /api/odemeler/bekleyen-fisler?ureticiId=999`** olmayan üretici için
-   hata vermez, `200 []` döner. Aynı üretici için `onizleme` ise
-   `URETICI_BULUNAMADI` (422) döner.
+| Önce | Şimdi |
+|---|---|
+| Eksik/biçimsiz sorgu ya da yol parametresi: 400, Spring'in kendi gövdesi (`timestamp`, `status`, `error`, `path`) | 400 `{kod: "GECERSIZ_ISTEK", mesaj, alan: "<parametre>"}` |
+| Detayda olmayan kayıt: gövdesiz 404 | 404 `{kod: "URETICI_BULUNAMADI" / "FIS_BULUNAMADI", mesaj, alan: null}` |
+| `odemeler/bekleyen-fisler?ureticiId=999`: `200 []` | 422 `URETICI_BULUNAMADI` |
+| `ureticiler/999/avans-durumu`: `200`, "0 avans, 0,00 TL" | 422 `URETICI_BULUNAMADI` |
 
-Resmî sözleşme gelince bu üç maddenin hangi yönde düzeltileceği oradan
-okunacak. Gelmezse ilk öneri: 1. madde için `HataYakalayici`'ya iki işleyici
-(eksik parametre, tür uyuşmazlığı → 400 `GECERSIZ_ISTEK`, `alan` = parametre
-adı).
+Kalan, bilerek bırakılan:
+
+- **Var olmayan adres** (`GET /api/yok`) Spring'in gövdesiz 404'ünü döner.
+  Bu bir kayıt hatası değil, yanlış adres.
+- **404 mü 422 mi** kararı resmî sözleşmeye bağlı; VARSAYIM (DOĞRULANMALI),
+  [S31](BELIRSIZLIK_KAYDI.md#s31).

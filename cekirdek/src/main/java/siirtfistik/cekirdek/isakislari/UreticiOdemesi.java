@@ -67,8 +67,12 @@ public final class UreticiOdemesi {
                 .toList();
     }
 
-    /** Henüz fiyatlandırılmamış (kalite ya da fiyat bekleyen) fişler: bu ödemeye girmez, bekler. */
+    /**
+     * Henüz fiyatlandırılmamış (kalite ya da fiyat bekleyen) fişler: bu ödemeye girmez, bekler.
+     * Olmayan üretici için boş liste değil {@code URETICI_BULUNAMADI} (K46).
+     */
     public List<KantarFisi> odemeyeGirmeyenFisler(long ureticiId) {
+        ureticiKayitli(ureticiId);
         return fisler.ureticininFisleri(ureticiId).stream()
                 .filter(f -> f.durum().fiyatBekliyor())
                 .toList();
@@ -104,10 +108,14 @@ public final class UreticiOdemesi {
         return new OdemeSonucu(odeme, ilerlemis);
     }
 
-    private List<KantarFisi> odenecek(long ureticiId) {
+    private void ureticiKayitli(long ureticiId) {
         if (ureticiler.bul(ureticiId).isEmpty()) {
             throw new IsKuraliIhlali(IsKuraliKodu.URETICI_BULUNAMADI, "Üretici #" + ureticiId + " kayıtlı değil.");
         }
+    }
+
+    private List<KantarFisi> odenecek(long ureticiId) {
+        ureticiKayitli(ureticiId);
         List<KantarFisi> l = odenecekFisler(ureticiId);
         if (l.isEmpty()) {
             throw new IsKuraliIhlali(IsKuraliKodu.ODENECEK_FIS_YOK,

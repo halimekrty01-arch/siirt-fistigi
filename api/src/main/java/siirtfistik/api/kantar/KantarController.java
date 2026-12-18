@@ -18,12 +18,14 @@ import siirtfistik.api.ortak.GecersizIstek;
 import siirtfistik.api.ortak.IslemGunlugu;
 import siirtfistik.api.ortak.IslemOzeti;
 import siirtfistik.api.ortak.IslemOzeti.AlanDegeri;
+import siirtfistik.api.ortak.KayitBulunamadi;
 import siirtfistik.cekirdek.degerler.Agirlik;
 import siirtfistik.cekirdek.hesaplayicilar.NetAgirlikHesaplayici;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.TartimSonucu;
 import siirtfistik.cekirdek.isakislari.YeniTartim;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
+import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
 import siirtfistik.cekirdek.model.KantarFisi;
 
 /**
@@ -53,8 +55,9 @@ class KantarController {
     }
 
     @GetMapping("/api/kantar-fisleri/{id}")
-    ResponseEntity<KantarFisiYaniti> detay(@PathVariable long id) {
-        return ResponseEntity.of(fisler.bul(id).map(KantarFisiYaniti::kaynak));
+    KantarFisiYaniti detay(@PathVariable long id) {
+        return fisler.bul(id).map(KantarFisiYaniti::kaynak).orElseThrow(
+                () -> new KayitBulunamadi(IsKuraliKodu.FIS_BULUNAMADI, "Fiş #" + id + " yok."));
     }
 
     record OnizlemeYaniti(String tartimNeti, int bugunkuTartimSayisi) {

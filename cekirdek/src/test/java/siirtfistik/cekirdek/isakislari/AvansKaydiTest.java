@@ -69,8 +69,17 @@ class AvansKaydiTest {
         akis.kaydet(new YeniAvans(1, BUGUN, tl("4000.50")));
 
         assertEquals(new Avans(1, 1, LocalDate.of(2026, 3, 10), tl("6000")), mart);
-        assertEquals(tl("10000.50"), new AvansDurumu(avanslar, BOS_ODEMELER).acikAvansToplami(1));
-        assertEquals(Para.SIFIR, new AvansDurumu(avanslar, BOS_ODEMELER).acikAvansToplami(2));
+        assertEquals(tl("10000.50"), new AvansDurumu(new TekUretici(), avanslar, BOS_ODEMELER).acikAvansToplami(1));
+    }
+
+    /** Olmayan üretici için "0 TL" değil, hata: "yok" ≠ 0 (K46; eskiden 0 dönüyordu). */
+    @Test
+    void olmayanUreticininAvansDurumuSorulamaz() {
+        AvansDurumu durum = new AvansDurumu(new TekUretici(), avanslar, BOS_ODEMELER);
+        assertEquals(IsKuraliKodu.URETICI_BULUNAMADI,
+                assertThrows(IsKuraliIhlali.class, () -> durum.acikAvansToplami(2)).kod());
+        assertEquals(IsKuraliKodu.URETICI_BULUNAMADI,
+                assertThrows(IsKuraliIhlali.class, () -> durum.mahsupEdilenToplam(2)).kod());
     }
 
     @Test

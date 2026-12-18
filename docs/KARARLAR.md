@@ -59,6 +59,7 @@ açıklayıp canlı değiştirebilmek).
 | K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
 | K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); durumların iş soruları (`kantardaBekliyor`, `fiyatBekliyor`) `FisDurumu` yapıcısında; yazılış sırasına (`ordinal`/`compareTo`) dayanan karar yok; bekçi test | Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
 | K45 | API'nin bugünkü hâli `docs/API_SOZLESMESI.md`'de (resmî sözleşme değil, K3); bekçi test `ApiSozlesmesiTest` uç noktaları ve hata kodlarını belgeyle karşılaştırır; ölçülen üç tutarsızlık belgede, düzeltilmedi | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
+| K46 | Hata yanıtları tek biçimde `{kod, mesaj, alan}`: parametre hataları 400 `GECERSIZ_ISTEK`, detayda olmayan kayıt 404 + kod (S31); tek üretici için yapılan hesaplar olmayan üreticide `URETICI_BULUNAMADI`, liste süzgeçleri boş liste | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -970,6 +971,33 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Uyum (sözleşmeye hazırlık), Görünmezlik (API görünür, belge ile
   kod ayrışamaz).
 - **Tarih:** 2026-12-18
+- **Not (K46):** Ölçülen üç tutarsızlık ve sonradan bulunan dördüncüsü
+  (`avans-durumu`) K46 ile giderildi.
+
+### K46 — Hata yanıtları tek biçimde
+- **Karar:**
+  - Bütün hata yanıtlarının gövdesi `{kod, mesaj, alan}`.
+  - Eksik ya da biçimsiz sorgu/yol parametresi: 400 `GECERSIZ_ISTEK`, `alan` =
+    parametre adı (`HataYakalayici`'da iki işleyici).
+  - Detay uç noktalarında olmayan kayıt: 404 kalır, gövdeye kod eklenir
+    (`URETICI_BULUNAMADI`, `FIS_BULUNAMADI`; `alan: null`; `KayitBulunamadi`).
+    İstekteki numaranın kaydı yoksa 422 (iş kuralı). VARSAYIM (DOĞRULANMALI),
+    S31 — kullanıcı kararı (A seçeneği).
+  - **Liste süzgeci ile üretici hesabı ayrılır.** `?ureticiId=` süzgeçli
+    listeler ("bu üreticinin fişleri") olmayan üretici için boş liste döner.
+    Tek üretici için hesap yapan uçlar (`avans-durumu`, `hesap-ozeti`,
+    `odemeler/onizleme`, `odemeler/bekleyen-fisler`) `URETICI_BULUNAMADI`
+    döner. Denetim cekirdek'te: `AvansDurumu` ve
+    `UreticiOdemesi.odemeyeGirmeyenFisler` (K9).
+- **Gerekçe:** K45'te ölçülen tutarsızlıklar: aynı hata iki farklı biçimde
+  geliyordu, arayüz ve kabul testleri ikisini de tanımak zorundaydı.
+  `avans-durumu` olmayan üretici için "0,00 TL" diyordu: "yok" ≠ 0 kuralına
+  (K41) aykırı. Bu eski davranışı `AvansKaydiTest` sabitlemişti; test yeni
+  kurala göre değiştirildi.
+- **Kapsam dışı:** Var olmayan adres (`/api/yok`) Spring'in gövdesiz 404'ünü
+  döner; kayıt değil adres hatası.
+- **Brooks:** Uyum (tek hata sözleşmesi), Görünmezlik ("yok" ≠ 0).
+- **Tarih:** 2026-12-18
 
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
@@ -1009,6 +1037,7 @@ açıklayıp canlı değiştirebilmek).
 | Rapor listesi | Üç rapor; ekran + yazdırma; CSV/PDF yok | `RaporHazirlama`, `RaporSayfasi` | S13 |
 | Rapor dönemi tarihi | Fiş teslim günü, avans veriliş günü, ödeme/kesinti ödeme günü; uç günler dahil | `UreticiDokumuHesaplayici`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici` | S30 |
 | Varsayılan dönem | Dönem verilmezse ayın ilk günü – bugün | `RaporController` | S30 |
+| Olmayan kayıt | Adresteki kayıt yoksa 404, istekteki numaranın kaydı yoksa 422; ikisinde de gövdede kod | `KayitBulunamadi`, `HataYakalayici` | S31 |
 | Depo düzeltme | Analiz ve depo girişi değiştirilemez; düzeltme akışı AÇIK | `KaliteSiniflandirma` | S29 |
 | Net 0 kg | Net tam 0 kg olan fiş de geçersiz | `NetAgirlikHesaplayici` (`NET_AGIRLIK_SIFIR_VEYA_EKSI`) | S4 |
 | İhlal bildirimi | Yalnızca ilk çiğnenen kural bildirilir | `NetAgirlikHesaplayici` (denetim sırası) | S1 |
