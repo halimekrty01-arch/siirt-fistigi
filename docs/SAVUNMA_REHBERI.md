@@ -61,7 +61,7 @@ burada seçilir.
 | Kesinti brüt üzerinden, tür başına bir kez, ödeme gününün oranı | [S8](BELIRSIZLIK_KAYDI.md#s8), [S14](BELIRSIZLIK_KAYDI.md#s14), Gİ-14 | `KesintiHesaplayici.hesapla` | `KesintiHesaplayiciTest.kabulOrnegi_gi14_…`, `herKesintiBruttenHesaplanir_zincirlemeDegil` | Ödeme, kesinti özeti raporu |
 | Kesinti türü/oranı koda yazılmaz | [K14](KARARLAR.md#k14) | `KesintiParametresiGirisi` (kayıttan okunur) | `AvansKesintiControllerTest.kabulOrnegi_gi13_…` | Bkz. Prova 4 |
 | Kesinti avanstan **önce** | [S10](BELIRSIZLIK_KAYDI.md#s10) | `OdemeHesaplayici.hesapla` (sıra) | `OdemeHesaplayiciTest.kesintiAvanstanOnce_brutUzerinden` | Bkz. Prova 1 |
-| Avans en eskisinden mahsup; aynı gün küçük numara önce | [S10](BELIRSIZLIK_KAYDI.md#s10) | `OdemeHesaplayici.hesapla` (sıralama) | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, `ayniGunAvanslar_kucukNumaraOnce` | — |
+| Avans en eskisinden mahsup; aynı gün küçük numara önce | [S10](BELIRSIZLIK_KAYDI.md#s10) | `OdemeHesaplayici.hesapla` (sıralama) | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, `ayniGunAvanslar_kucukNumaraOnce`, `avansSirasiTariheGore_tutaraGoreDegil` | Bkz. Prova 6 |
 | Net ödeme eksi olmaz; kalan avans sonraki ödemeye kalır | [S10](BELIRSIZLIK_KAYDI.md#s10), Gİ-16 | `OdemeHesaplayici.hesapla` | `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_…` | — |
 | Bir fiş iki kez ödenmez | Gİ-17 | `UreticiOdemesi` + `odeme_fisi.fis_id UNIQUE` | `UreticiOdemesiTest.kabulOrnegi_gi17_…`, `KayitlarSozlesmeTest` | — |
 | Fiş durumları yalnızca tablodaki geçişler | [K35](KARARLAR.md#k35), [K44](KARARLAR.md#k44), [S24](BELIRSIZLIK_KAYDI.md#s24) | `FisDurumGecisi.GECISLER`, `gecir` | `FisDurumGecisiTest.gecersizGecisReddedilir`, `gecisTablosu`, `herDurumunGecisSatiriVar` | Bkz. Prova 5 |
@@ -152,6 +152,14 @@ Her provada izlenecek sıra:
   - Veritabanında `fis_durum_kaydi.durum` serbest metindir; kısıt yok, sorun çıkmaz.
 - **Yapılması gereken (iptal istenirse, K44'ten sonra):** Önce sorular: Hangi durumlardan iptal edilebilir? Ödenmiş fiş iptal edilirse ödeme ne olur? Depo girişi geri alınır mı? Sonra `FisDurumu`'na `IPTAL(…, …)` (iki soru cevaplanır), `FisDurumGecisi.GECISLER`'e iptalin geçiş satırları, testleri, arayüz tipleri (`tipler.ts`, `FisDurumAkisi.tsx`).
 - **Savunmada söylenecek:** "Testler geçti" değişikliğin doğru olduğunu göstermez; yeni davranışı kimse test etmiyordur. Görünmezlik zorluğunun canlı örneği.
+
+### Prova 6 — "Avans mahsubu en büyük avanstan başlasın"
+
+- **Tek dokunulan yer:** `OdemeHesaplayici.hesapla` içindeki sıralama (`Comparator.comparing(AcikAvans::verilisTarihi)…`); ilk ölçüt `AcikAvans::kalan` (büyükten küçüğe) yapılır. VARSAYIM'ın kaydı: [S10](BELIRSIZLIK_KAYDI.md#s10).
+- **İlk ölçüm (2026-12-18): hiçbir test kırılmadı (320/320 geçti).** Neden: mevcut bütün testlerde en eski avans aynı zamanda en büyüğüydü (Mart 6.000 > Mayıs 4.000; aynı gün ikisi de 80). Testler iki kuralı **ayırt etmiyordu** — "hatalı sürüm yakalama" açısından bir boşluk.
+- **Kapatıldı:** `OdemeHesaplayiciTest.avansSirasiTariheGore_tutaraGoreDegil` (Mart 1.000 küçük, Mayıs 5.000 büyük; alacak 3.000 → Mart 1.000 + Mayıs 2.000) eklendi; `ayniGunAvanslar_kucukNumaraOnce` tutarları farklılaştırıldı (3: 50, 7: 80). **İkinci ölçüm:** aynı değişiklik bu 2 testi kırar.
+- **Değişiklik gerçekten istenirse önce sorulacak:** "En büyük" kalan tutar mı, ilk verilen tutar mı? Eşit tutarlarda hangisi önce? Sonra: sıralama satırı, kırılan 2 test yeni kurala göre güncellenir, S10 ve K39 güncellenir, GEREKSINIMLER Gİ-16 örneği yeniden hesaplanır (8.000 TL örneğinde iki kural aynı sonucu verir).
+- **Savunmada söylenecek:** Bir testin kırılmaması değişikliğin zararsız olduğunu değil, testin o kuralı ayırt etmediğini gösterebilir; ölçmeden "testler korur" denmez.
 
 ---
 

@@ -65,9 +65,24 @@ class OdemeHesaplayiciTest {
     @Test
     void ayniGunAvanslar_kucukNumaraOnce() {
         OdemeDokumu d = OdemeHesaplayici.hesapla(List.of(fis(1, "100")), GUN, List.of(),
-                List.of(new AcikAvans(7, MART, tl("80")), new AcikAvans(3, MART, tl("80"))));
+                List.of(new AcikAvans(7, MART, tl("80")), new AcikAvans(3, MART, tl("50"))));
 
-        assertEquals(List.of(new AvansMahsubu(3, tl("80")), new AvansMahsubu(7, tl("20"))), d.avansMahsuplari());
+        // küçük numara (3) küçük tutarlı: "büyük tutar önce" kuralı burada farklı sonuç verirdi
+        assertEquals(List.of(new AvansMahsubu(3, tl("50")), new AvansMahsubu(7, tl("50"))), d.avansMahsuplari());
+    }
+
+    /**
+     * Sıra tarihe göredir, tutara göre değil: eski avans küçük, yeni avans büyük.
+     * Önceki testlerin hepsinde en eski avans aynı zamanda en büyüğüydü; bu yüzden
+     * "en büyük avans önce" kuralı hiçbir testi kırmıyordu (savunma provası, ölçüldü).
+     */
+    @Test
+    void avansSirasiTariheGore_tutaraGoreDegil() {
+        OdemeDokumu d = OdemeHesaplayici.hesapla(List.of(fis(1, "3000")), GUN, List.of(),
+                List.of(new AcikAvans(2, MAYIS, tl("5000")), new AcikAvans(1, MART, tl("1000"))));
+
+        assertEquals(List.of(new AvansMahsubu(1, tl("1000")), new AvansMahsubu(2, tl("2000"))), d.avansMahsuplari());
+        assertEquals(Para.SIFIR, d.netOdeme());
     }
 
     @Test
