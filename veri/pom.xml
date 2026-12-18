@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   veri: veritabanı erişimi. cekirdek'teki I...Kayitlari arayüzlerini uygular,
-  Para/Agirlik/Oran/BirimFiyat için katı converter'ları içerir (K12, K13).
-  Şimdilik bellek uygulamaları (bellek/, K33); JPA ve SQLite sonra eklenecek.
+  SQLite'a açık SQL ile yazar (sqlite/, K43): Spring JDBC (JdbcClient, işlem
+  yönetimi) + SQLite sürücüsü. Spring Boot'un otomatik yapılandırması burada
+  yok; bağlantıyı api/.../Yapilandirma kurar. Eski bellek uygulamaları:
+  bellek/ (K33; V3'te kaldırılacak).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -23,6 +25,16 @@
       <groupId>siirtfistik</groupId>
       <artifactId>siirtfistik-cekirdek</artifactId>
       <version>${project.version}</version>
+    </dependency>
+    <!-- JdbcClient, DataSourceTransactionManager, şema betiği çalıştırıcı -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-jdbc</artifactId>
+    </dependency>
+    <!-- SQLite JDBC sürücüsü (SQLite'ı kendi içinde taşır; ayrı kurulum yok) -->
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

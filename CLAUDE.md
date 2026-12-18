@@ -36,7 +36,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K2 | Kod isimleri Türkçe, Türkçe karakter yok (`Uretici`, `KantarFisi`, `GunlukFiyat`). |
 | K3 | Arayüz sözleşmesi henüz yok; API katmanı ince, iş kuralları ondan bağımsız. |
 | K4 | Proje kullanıcının bilgisayarında yerel klasörde. |
-| K5 | Hesaplar `BigDecimal`; DB'de para kuruş cinsinden `long`/`INTEGER` (JPA converter). Yuvarlama tek yerde — kural VARSAYIM (DOĞRULANMALI). |
+| K5 | Hesaplar `BigDecimal`; DB'de para kuruş cinsinden `long`/`INTEGER` (dönüşüm `Para.kurus`/`kurustan`; K43). Yuvarlama tek yerde — kural VARSAYIM (DOĞRULANMALI). |
 | K6 | API testleri bellek içi SQLite (`:memory:`), sahte veritabanı değil. |
 | K7 | `LocalDate.now()`/`Instant.now()` argümansız yasak; `java.time.Clock` enjekte edilir. |
 | K8 | ~~global.json~~ → K27. |
@@ -44,7 +44,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K10 | Para tutarları cekirdek'te `Para` tipiyle; kuruş converter yalnızca `Para`'ya. Ağırlık, oran, birim fiyat `Para` değil — hassasiyetleri VARSAYIM (DOĞRULANMALI). |
 | K11 | `git init` + `.gitignore` (`target/`, `*.db`, IDE). Her adım sonunda commit öner; commit'i kullanıcı onaylar, kendiliğinden commit yok. |
 | K12 | İş akışları `cekirdek/.../isakislari`; veri erişimi cekirdek'teki `I...Kayitlari` arayüzleriyle, veri modülü uygular. Saf hesaplar ve kurallar (`...Hesaplayici`, `FiyatBelirlemeKurali`) G/Ç yapmaz. |
-| K13 | `Agirlik` (kg, 3 ondalık → DB gram `long`), `Oran` (yüzde, 2 ondalık → DB ×100 `long`). Her tipin kendi katı converter'ı. |
+| K13 | `Agirlik` (kg, 3 ondalık → DB gram `long`), `Oran` (yüzde, 2 ondalık → DB ×100 `long`). Her tipin kendi katı dönüşümü (`gram`/`gramdan`, `bazPuan`/`bazPuandan`; K43). |
 | K14 | Kesinti türü/oranı koda yazılmaz; geçerlilik tarihli parametre kayıtlarından (oran, başlangıç, bitiş) okunur. |
 | K15 | `BirimFiyat` (TL/kg, 2 ondalık → DB kuruş/kg `long`); `birimFiyat.tutar(agirlik) → Para`, yuvarlama tipin içinde. |
 | K16 | Hesap zinciri: brüt kg → düşümler (`NetAgirlikHesaplayici`) → net kg × `BirimFiyat` → fiş tutarı → kesintiler (`KesintiHesaplayici`) → avans mahsubu → net ödeme. Düşüm ≠ kesinti. |
@@ -74,6 +74,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K40 | Depo girişi kalite analizi kaydedilince (`KaliteSiniflandirma`): kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen); çıkış ve depo firesi AÇIK (S12, S17). |
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar, `RaporHazirlama`, yazma yok); kayıt kendi günüyle döneme girer (S30); "yok" ≠ 0; ekran + yazdırma, CSV/PDF AÇIK. |
 | K42 | Belge ekranı (`KayitSayfasi`): `docs/*.md` Vite ile okunur (kopya yok), `react-markdown` + `remark-gfm`; etiketler rozet, `#s30` gibi kısa adresler. |
+| K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; sütunlar tam sayı (kuruş/gram/baz puan/kuruş-kg) değer tiplerinin dönüşümleriyle; `sema.sql`; `ICalismaBirimi` tek işlem; `kimlik_sayaci`. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -83,7 +84,7 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 |-------|--------|
 | depo | Fıstığın saklandığı ambar (depo stoku). Yazılım anlamında **kullanılmaz**. |
 | kayitlar | Veri erişimi. Arayüzler `I...Kayitlari` (örn. `IKantarFisiKayitlari`), `...Deposu` değil. |
-| calisma birimi | `ICalismaBirimi`: bir iş akışındaki tüm değişiklikleri tek işlemde kaydeder. |
+| calisma birimi | `ICalismaBirimi` (`tekIslemde`): bir iş akışındaki tüm değişiklikleri tek işlemde kaydeder; hata olursa hepsi geri alınır. |
 | fis | Kantar fişi: bir teslimatın tartım kaydı. |
 | avans | Üreticiye teslimattan önce verilen, ödemeden mahsup edilen para. |
 | mahsup | Avansın ödemeden düşülmesi. |
@@ -98,7 +99,7 @@ Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (c
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
 - `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`, `FiyatBelirlemeKurali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`, `KesintiHesaplayici`, `OdemeHesaplayici`, `StokHesaplayici`, rapor: `Donem`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici`, `UreticiDokumuHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `AvansKaydi`, `AvansDurumu`, `KesintiParametresiGirisi`, `UreticiOdemesi`, `RaporHazirlama`), `kayitlar/` (`I...Kayitlari` arayüzleri)
-- `veri` — `bellek/` (bellekteki `I...Kayitlari` uygulamaları, K33); sonra JPA + SQLite ve converter'lar
+- `veri` — `sqlite/` (`SqliteVeritabani` bağlantı + şema, `SqliteCalismaBirimi`, `SqliteZaman`, `KimlikSayaci`; şema `resources/siirtfistik/veri/sema.sql`; K43), `bellek/` (eski bellek uygulamaları, K33; V3'te kalkacak)
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`, `rapor/`: controller, istek/yanıt DTO'ları, TASLAK veri)
 - `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi`, `RaporSayfasi`, `KayitSayfasi` (docs/*.md gösterimi, K42) …)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
@@ -115,5 +116,5 @@ Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - Java 21 (Temurin), Maven 3.9.16 (Maven Wrapper ile sabit)
 - Spring Boot 4.2.0 (Spring MVC)
 - Node.js 26 LTS; Vite 8, React 19, TypeScript 7, Tailwind CSS 4, React Router 8, react-markdown + remark-gfm
-- SQLite + JPA (veri katmanı yazılırken eklenecek)
+- SQLite (sqlite-jdbc) + Spring JDBC `JdbcClient`, açık SQL (K43)
 - JUnit 5 (`@ParameterizedTest`), Spring Boot Test (MockMvc)

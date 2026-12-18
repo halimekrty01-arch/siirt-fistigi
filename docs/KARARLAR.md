@@ -56,6 +56,7 @@ açıklayıp canlı değiştirebilmek).
 | K40 | Depo: giriş kalite analizi kaydedilince (`KaliteSiniflandirma`), kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen tartım neti); çıkış ve depo firesi AÇIK | Karmaşıklık, Uyum, Değişkenlik | 2026-12-18 | Geçerli |
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 | K42 | Gereksinim ve Belirsizlik Kaydı ekranı `docs/*.md`'yi Vite ile derlemede okur (kopya yok, API'siz); Markdown `react-markdown` + `remark-gfm`; etiketler rozet, S/K/Gİ başlıkları kısa adres; sayfa ayrı parça | Görünmezlik, Sorumluluk | 2026-12-18 | Geçerli |
+| K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli (V1; V2–V3 sürüyor) |
 
 ## Ayrıntılar
 
@@ -850,6 +851,41 @@ açıklayıp canlı değiştirebilmek).
   uygulamada aynı metni görür. API seçeneği dosya yolu ve yol aşımı riski
   getirirdi; değeri (derlenmiş sürümde anlık güncellik) bu projede gerekmiyor.
 - **Brooks:** Görünmezlik, Sorumluluk.
+- **Tarih:** 2026-12-18
+
+### K43 — Veri katmanı: SQLite + açık SQL
+- **Karar:** (kullanıcı onayı 2026-12-18)
+  - Kalıcı saklama SQLite; erişim Spring JDBC `JdbcClient` ile **açık SQL**.
+    K5, K13, K15 ve K28'deki "JPA `AttributeConverter`" planının yerine geçer;
+    kararların özü aynı: para kuruş, ağırlık gram, oran baz puan (×100),
+    birim fiyat kuruş/kg olarak `INTEGER`; ondalık sayı yok. Dönüşüm değer
+    tiplerinin kendi katı kapılarında (`kurus()`/`kurustan` vb.), tek yerde.
+  - Tarih/zaman metin: `SqliteZaman` (zaman 9 kesirli haneyle; kayıpsız ve
+    metin sırası = zaman sırası).
+  - Şema `veri/src/main/resources/siirtfistik/veri/sema.sql`: her açılışta
+    çalışır, var olan veriye dokunmaz. UNIQUE / FOREIGN KEY'ler iş kuralının
+    yerine geçmez, bozuk veriye ikinci savunmadır (fiş başına tek analiz,
+    fiyat, depo girişi; fiş tek ödemede; gün + sınıf başına tek fiyat; kimlik
+    no tekil). Yabancı anahtar denetimi her bağlantıda açık.
+  - Liste alanları alt tablolarda (`fis_durum_kaydi`, `odeme_fisi`,
+    `odeme_kesintisi`, `odeme_avans_mahsubu`), `sira` sütunuyla.
+  - Yeni numara `kimlik_sayaci` tablosundan tek komutla (`UPDATE … RETURNING`).
+  - `ICalismaBirimi` (cekirdek/kayitlar): bir iş akışının yazmaları tek
+    işlemde; hata olursa hepsi geri alınır; iç içe çağrı dıştakine katılır.
+    Uygulaması `SqliteCalismaBirimi` (Spring işlem yöneticisi).
+  - SQLite kısıt ihlali (kod 19) `DataIntegrityViolationException`'a çevrilir.
+  - Testler bellek içi SQLite (K6), sahte veritabanı değil.
+  - Alt adımlar: V1 altyapı (bu karar), V2 on `Sqlite...Kayitlari` sınıfı,
+    V3 geçiş (bellek sınıfları kaldırılır, TASLAK yalnızca boş veritabanına).
+- **Gerekçe:** Modeller değiştirilemez `record`; JPA bunlar için ikinci bir
+  sınıf ve eşleme ister (≈20 dosya) ve SQLite'ı yalnızca topluluk lehçesiyle
+  destekler. Açık SQL'de neyin nasıl yazıldığı kodda görünür; sözlü savunmada
+  canlı değiştirip açıklamak kolaydır (Görünmezlik, Sorumluluk).
+- **VARSAYIM (DOĞRULANMALI):** Veritabanı dosyası tek kullanıcılı yerel dosya
+  (proje kökünde `siirtfistik.db`, repoya girmez); çok kullanıcılı/sunucu
+  kurulumu ve yedekleme AÇIK. Şema değişikliği (sürümlü göç) aracı yok; ilk
+  şema değişikliğinde karar verilecek.
+- **Brooks:** Görünmezlik, Sorumluluk, Değişkenlik.
 - **Tarih:** 2026-12-18
 
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
