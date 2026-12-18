@@ -6,12 +6,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ApiHatasi, apiGet, apiPost } from '../api';
-import { kgGoster, yuzdeGoster, zamanGoster } from '../bicim';
+import { kgGoster, tarihGoster, tlGoster, tlKgGoster, yuzdeGoster, zamanGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { DURUM_ADI, DurumRozeti, FisDurumAkisi } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
-import type { FisDurumu, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
+import type { FisDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
 
 const BOS_FORM: KantarIstegi = { ureticiId: null, brut: '', dara: '', plakaVeyaPartiNo: '' };
 
@@ -70,6 +70,37 @@ function KaliteKutusu({ fis }: { fis: KantarFisi }) {
       <dt className="text-slate-500">− Nem düşümü</dt><dd>{kgGoster(analiz.nemDusumu)}</dd>
       <dt className="text-slate-500">− Yabancı madde düşümü</dt><dd>{kgGoster(analiz.yabanciMaddeDusumu)}</dd>
       <dt className="font-medium">Kesin net</dt><dd className="font-semibold">{kgGoster(analiz.net)}</dd>
+    </dl>
+  );
+}
+
+/** Seçili fişin fiyatı ve tutarı (varsa), API'den. */
+function FiyatKutusu({ fis }: { fis: KantarFisi }) {
+  const [fiyat, setFiyat] = useState<FisFiyati | null | undefined>(undefined);
+
+  useEffect(() => {
+    setFiyat(undefined);
+    apiGet<FisFiyati[]>(`/api/fis-fiyatlari?fisId=${fis.id}`)
+      .then((l) => setFiyat(l[0] ?? null))
+      .catch(() => setFiyat(null));
+  }, [fis.id]);
+
+  if (fiyat === undefined) return null;
+  if (fiyat === null) {
+    return (
+      <p className="text-sm">
+        Henüz fiyatlandırılmadı.{' '}
+        {fis.durum === 'KALITE_BELIRLENDI' && (
+          <Link to="/fiyat" className="text-emerald-700 underline">Fiyatlandır</Link>
+        )}
+      </p>
+    );
+  }
+  return (
+    <dl className="grid grid-cols-[11rem_1fr] gap-y-0.5 text-sm tabular-nums">
+      <dt className="text-slate-500">Fiyat günü</dt><dd>{tarihGoster(fiyat.fiyatTarihi)}</dd>
+      <dt className="text-slate-500">Birim fiyat</dt><dd>{tlKgGoster(fiyat.birimFiyat)}</dd>
+      <dt className="font-medium">Fiş tutarı</dt><dd className="font-semibold">{tlGoster(fiyat.tutar)}</dd>
     </dl>
   );
 }
@@ -329,6 +360,7 @@ export function KantarSayfasi() {
               </h3>
               <FisDurumAkisi fis={secili} />
               <KaliteKutusu fis={secili} />
+              <FiyatKutusu fis={secili} />
               <p className="text-xs text-slate-500">
                 <Etiket tur="VARSAYIM" /> Fiş yalnızca bir sonraki duruma ilerler; iptal ve düzeltme yok (S24).
               </p>

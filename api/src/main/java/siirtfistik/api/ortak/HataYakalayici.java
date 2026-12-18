@@ -52,6 +52,8 @@ class HataYakalayici {
             case DURUM_GECISI_GECERSIZ -> null;
             case FIS_BULUNAMADI, FIS_KALITE_BEKLEMIYOR -> "fisId";
             case KALITE_SINIFI_BULUNAMADI -> "kaliteSinifiKodu";
+            case FIYAT_ZATEN_GIRILMIS -> "tarih";
+            case FIS_FIYAT_BEKLEMIYOR, FIYAT_BULUNAMADI -> "fisId";
         };
     }
 }

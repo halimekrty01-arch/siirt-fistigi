@@ -1,7 +1,10 @@
 package siirtfistik.api.ortak;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import siirtfistik.cekirdek.degerler.Agirlik;
+import siirtfistik.cekirdek.degerler.BirimFiyat;
 import siirtfistik.cekirdek.degerler.Oran;
 
 /**
@@ -43,6 +46,34 @@ public final class MetinCevirici {
             return Oran.yuzde(new BigDecimal(s));
         } catch (IllegalArgumentException e) {
             throw new GecersizIstek(alan, ad + " 0 ile 100 arasında, en fazla 2 ondalık olmalıdır.");
+        }
+    }
+
+    /** TL/kg metni ("285,50"); sıfırdan büyük, en fazla 2 ondalık (K21, Gİ-09). */
+    public static BirimFiyat birimFiyat(String metin, String alan, String ad) {
+        if (metin == null || metin.isBlank()) {
+            throw new GecersizIstek(alan, ad + " girilmelidir.");
+        }
+        String s = metin.strip().replace(',', '.');
+        if (!s.matches("-?\\d+(\\.\\d+)?")) {
+            throw new GecersizIstek(alan, ad + " bir sayı olmalıdır (ör. 285,50); binlik ayırıcı kullanmayın.");
+        }
+        try {
+            return BirimFiyat.tlKg(new BigDecimal(s));
+        } catch (IllegalArgumentException e) {
+            throw new GecersizIstek(alan, ad + " sıfırdan büyük, en fazla 2 ondalık (kuruş) olmalıdır.");
+        }
+    }
+
+    /** ISO tarih ("2026-12-18"), tarayıcının tarih alanının gönderdiği biçim. */
+    public static LocalDate tarih(String metin, String alan, String ad) {
+        if (metin == null || metin.isBlank()) {
+            throw new GecersizIstek(alan, ad + " girilmelidir.");
+        }
+        try {
+            return LocalDate.parse(metin.strip());
+        } catch (DateTimeParseException e) {
+            throw new GecersizIstek(alan, ad + " YYYY-AA-GG biçiminde olmalıdır.");
         }
     }
 }

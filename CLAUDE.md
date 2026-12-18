@@ -68,6 +68,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K34 | `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo`), `Iban` (mod-97), `Telefon` (cep); `ayristir` → `IsKuraliIhlali`; api dışarıya maskeli verir. |
 | K35 | Net iki aşamalı: `KantarFisi` (brüt, dara, tartım neti) → kalitede ayrı kayıt (kesin net). Fiş `durumGecmisi` tutar; yalnızca sonraki duruma (`FisDurumGecisi`). Otomatik net = api önizlemesi. |
 | K36 | `KaliteAnalizi` (fiş başına bir, tek sınıf); sınıf listesi parametre (`KaliteSinifi` kod/ad/aktif); fiyat çarpanı ve sınıf firesi modelde yok, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI`. |
+| K37 | `GunlukFiyat` (gün + sınıf, günde tek); `FiyatBelirlemeKurali` (teslim günü, sınıfın fiyatı; yoksa hesap yok); `FisFiyati` ayrı kayıt (tutar bir kez yuvarlanır, sonra sabit); fiyatlandırma fiş başına düğmeyle → `FIYATLANDI`. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -91,10 +92,10 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (cekirdek hiçbir
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
-- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`), `hesaplayicilar/` (`NetAgirlikHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`), `kayitlar/` (`I...Kayitlari` arayüzleri)
+- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`, `FiyatBelirlemeKurali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`), `kayitlar/` (`I...Kayitlari` arayüzleri)
 - `veri` — `bellek/` (bellekteki `I...Kayitlari` uygulamaları, K33); sonra JPA + SQLite ve converter'lar
-- `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`: controller, istek/yanıt DTO'ları, TASLAK veri)
-- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi` …)
+- `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`: controller, istek/yanıt DTO'ları, TASLAK veri)
+- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi` …)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
 

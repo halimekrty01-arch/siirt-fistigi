@@ -4,13 +4,19 @@ import java.time.Clock;
 import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import siirtfistik.cekirdek.isakislari.FisFiyatlandirma;
+import siirtfistik.cekirdek.isakislari.FiyatGirisi;
 import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
+import siirtfistik.cekirdek.kayitlar.IFisFiyatiKayitlari;
+import siirtfistik.cekirdek.kayitlar.IGunlukFiyatKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
+import siirtfistik.veri.bellek.BellekFisFiyatiKayitlari;
+import siirtfistik.veri.bellek.BellekGunlukFiyatKayitlari;
 import siirtfistik.veri.bellek.BellekKaliteAnaliziKayitlari;
 import siirtfistik.veri.bellek.BellekKaliteSinifiKayitlari;
 import siirtfistik.veri.bellek.BellekKantarFisiKayitlari;
@@ -66,5 +72,26 @@ class Yapilandirma {
     KaliteSiniflandirma kaliteSiniflandirma(IKantarFisiKayitlari fisler, IKaliteSinifiKayitlari siniflar,
             IKaliteAnaliziKayitlari analizler, Clock saat) {
         return new KaliteSiniflandirma(fisler, siniflar, analizler, saat);
+    }
+
+    @Bean
+    IGunlukFiyatKayitlari gunlukFiyatKayitlari() {
+        return new BellekGunlukFiyatKayitlari();
+    }
+
+    @Bean
+    IFisFiyatiKayitlari fisFiyatiKayitlari() {
+        return new BellekFisFiyatiKayitlari();
+    }
+
+    @Bean
+    FiyatGirisi fiyatGirisi(IKaliteSinifiKayitlari siniflar, IGunlukFiyatKayitlari fiyatlar) {
+        return new FiyatGirisi(siniflar, fiyatlar);
+    }
+
+    @Bean
+    FisFiyatlandirma fisFiyatlandirma(IKantarFisiKayitlari fisler, IKaliteAnaliziKayitlari analizler,
+            IGunlukFiyatKayitlari gunlukFiyatlar, IFisFiyatiKayitlari fisFiyatlari, Clock saat) {
+        return new FisFiyatlandirma(fisler, analizler, gunlukFiyatlar, fisFiyatlari, saat);
     }
 }

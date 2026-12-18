@@ -148,7 +148,7 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`; 165 cekirdek + 19 api testi) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`; 182 cekirdek + 23 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
@@ -160,7 +160,9 @@ yapı taşlarını kanıtlıyor:
 | Gİ-07 | Fişe aktif bir sınıf atanır; pasif/olmayan sınıf reddedilir; analiz bir kez girilir | `KaliteSiniflandirmaTest`, `KaliteControllerTest` |
 | Gİ-22 | **Tam:** dara > brüt olan fiş kaydedilmez, yanıt kuralı adıyla bildirir (422, `DARA_BRUTTEN_BUYUK_VEYA_ESIT`) | `KantarTartimiTest.gi22_…`, `KantarControllerTest.gi22_…` |
 | Gİ-09 | Fiyat > 0 ve ≤ 2 ondalık | `BirimFiyatTest` |
-| Gİ-11 | 123,456 × 285,50 → 35.246,69 TL | `BirimFiyatTest.tutar_fisTutariniKurusaBirKezYuvarlar` |
+| Gİ-11 | **Tam, uçtan uca:** 123,456 × 285,50 → 35.246,69 TL; fişe yazılır, fiş "Fiyatlandı" | `BirimFiyatTest.tutar_fisTutariniKurusaBirKezYuvarlar`, `FisFiyatlandirmaTest.kabulOrnegi_gi11_…`, `FiyatControllerTest.fiyatlandir_ucundanUca_…` |
+| Gİ-10 | **Tam:** 10 Eylül teslim (280), 20 Eylül fiyatı (300) → 280 TL/kg; teslim günü fiyat yoksa hesap yok, önceki güne bakılmaz | `FiyatBelirlemeKuraliTest`, `FisFiyatlandirmaTest.kabulOrnegi_gi10_…`, `fiyatYoksa_hicbirSeyYazilmaz` |
+| Gİ-09 | 285,50 kabul; 0, −0,01, 285,505 reddedilir (HTTP 400, alanına); gün + sınıf başına tek fiyat | `FiyatControllerTest.gi09_…`, `FiyatGirisiTest` |
 | Gİ-14 | 20,50 × %2 → 0,41 TL | `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar` |
 | GİO-01 | 0,10 + 0,20 = 0,30 (kayan nokta hatası yok) | `ParaTest.toplamaKayanNoktaHatasiYapmaz` |
 | GİO-06 | `tr-TR` yerel ayarında aynı çıktı | `ParaTest`, `AgirlikTest`, `BirimFiyatTest` (`toString_…`) |

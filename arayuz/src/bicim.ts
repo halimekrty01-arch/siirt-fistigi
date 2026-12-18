@@ -19,6 +19,22 @@ export function yuzdeGoster(metin: string): string {
   return `%${sayiGoster(metin)}`;
 }
 
+/** "35246.69" → "35.246,69 TL". */
+export function tlGoster(metin: string): string {
+  return `${sayiGoster(metin)} TL`;
+}
+
+/** "285.50" → "285,50 TL/kg". */
+export function tlKgGoster(metin: string): string {
+  return `${sayiGoster(metin)} TL/kg`;
+}
+
+/** "2026-09-10" → "10.09.2026". */
+export function tarihGoster(metin: string): string {
+  const [y, a, g] = metin.split('-');
+  return `${g}.${a}.${y}`;
+}
+
 /** "2026-09-10T14:30:15" → "10.09.2026 14:30". */
 export function zamanGoster(metin: string): string {
   const [gun = '', saat = ''] = metin.split('T');

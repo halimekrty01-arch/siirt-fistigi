@@ -49,6 +49,7 @@ açıklayıp canlı değiştirebilmek).
 | K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Geçerli |
 | K34 | Üretici kimlik ve iletişim bilgileri değer tipleriyle: `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo` 10 hane), `Iban` (mod-97), `Telefon` (cep); dışarıya maskeli | Karmaşıklık, Uyum | 2026-12-16 | Geçerli |
 | K35 | Net ağırlık iki aşamalı: kantarda `KantarFisi` (brüt, dara, tartım neti), kalitede ayrı kayıt (nem, yabancı madde, sınıf, kesin net). Fişin durum geçmişi var; durum yalnızca bir sonrakine ilerler (`FisDurumGecisi`). "Otomatik net" api önizlemesinden | Değişkenlik, Görünmezlik, Karmaşıklık | 2026-12-18 | Geçerli |
+| K37 | Fiyat: `GunlukFiyat` (gün + sınıf → TL/kg, günde tek); `FiyatBelirlemeKurali` (teslim günü, sınıfın fiyatı; yoksa hesap yok); `FisFiyati` ayrı kayıt (tutar = net × fiyat, bir kez yuvarlanır); fiyatlandırma fiş başına kullanıcı düğmesiyle, fiş "Fiyatlandı" | Uyum, Değişkenlik, Görünmezlik | 2026-12-18 | Geçerli |
 | K36 | Kalite: `KaliteAnalizi` kaydı (fiş başına bir, tek sınıf); sınıf listesi parametre kaydı (`KaliteSinifi` kod/ad/aktif), koda yazılmaz; fiyat çarpanı ve sınıf firesi modele eklenmez, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI` | Değişkenlik, Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
@@ -693,6 +694,34 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Değişkenlik, Karmaşıklık, Görünmezlik.
 - **Tarih:** 2026-12-18
 
+### K37 — Günlük fiyat, fiyat belirleme kuralı ve fiş fiyatlandırma
+- **Karar:**
+  - `GunlukFiyat` (tarih, sınıf kodu, `BirimFiyat`) parametre kaydıdır; bir gün
+    + sınıf için tek fiyat, ikincisi `FIYAT_ZATEN_GIRILMIS` ile reddedilir
+    (`isakislari/FiyatGirisi`).
+  - `kurallar/FiyatBelirlemeKurali` saf kuraldır (G/Ç yok): `fiyatGunu(fis)` =
+    tartım günü (S7); `sec(fis, analiz, fiyatlar)` = o gün fişin sınıfının
+    fiyatı (S6); yoksa `FIYAT_BULUNAMADI`, önceki güne bakılmaz (Gİ-10).
+  - `FisFiyati` (fiş no, zaman, fiyat tarihi, sınıf, net, birim fiyat, tutar)
+    ayrı kayıttır; tutar `BirimFiyat.tutar(net)` ile bir kez yuvarlanır (Gİ-11).
+  - `isakislari/FisFiyatlandirma`: fiş var mı → "Kalite Belirlendi" mi → fiyat
+    var mı; sonra `FisFiyati` eklenir, fiş "Fiyatlandı"ya ilerler. İhlalde hiçbir
+    şey yazılmaz. `onizle` aynı hesabı kaydetmeden yapar.
+  - Fiyatlandırma fiş başına, kullanıcının "Fiyatlandır" düğmesiyle olur; fiyat
+    girilince kendiliğinden olmaz (kullanıcı kararı 2026-12-18).
+  - api: `/api/gunluk-fiyatlar`, `/api/fis-fiyatlari`, `/api/fis-fiyatlari/bekleyenler`
+    (her bekleyen fiş için önizleme ya da fiyatlanamama nedeni; yapıda önerilen
+    `POST …/onizleme` yerine tablo için tek GET).
+- **Gerekçe:** Müşterinin S6 cevabı beklenirken modül bekletilmedi; seçim tek
+  yerde (`FiyatBelirlemeKurali`) tutuldu ki cevap farklı gelirse yalnızca orası
+  değişsin (Değişkenlik). Otomatik fiyatlandırma, yanlış bir fiyatı sessizce
+  birçok fişe yayardı; düğme, işlemi görünür kılar (Görünmezlik). Tutar
+  fiyatlandırma anında sabitlenir; ödeme günü fiyatın değişmesi tutarı
+  değiştirmez (Gİ-10).
+- **VARSAYIM (DOĞRULANMALI):** S6, S7, S9, S16, S26.
+- **Brooks:** Uyum, Değişkenlik, Görünmezlik.
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -735,6 +764,9 @@ açıklayıp canlı değiştirebilmek).
 | Tek sınıf | Bir teslimat tek sınıf alır; sınıflara bölme yok | `KaliteAnalizi` | S6 (Gİ-08) |
 | Boş / çürük | Boş kabuk ve çürük yabancı madde oranına dahil; ayrı düşüm yok | `KaliteAnalizi`, kalite ekranı | S17 |
 | Kalite Belirlendi | Analiz girilince fiş bu duruma geçer; analiz bir kez girilir, düzeltilemez | `FisDurumu`, `KaliteSiniflandirma` | S24 |
+| Günde tek fiyat | Bir gün + sınıf için ikinci fiyat reddedilir; girilen fiyat düzeltilemez; geçmiş/gelecek güne giriş serbest | `FiyatGirisi` | S16, S26 |
+| Fiyat sabitlenir | Fiş tutarı fiyatlandırma anında `FisFiyati`'na yazılır; sonradan değişmez | `FisFiyatlandirma`, `FisFiyati` | S26 |
+| Birim fiyat girişi | Ondalık ayırıcı "," ya da "."; binlik ayırıcı yok; > 0, en fazla 2 ondalık | `MetinCevirici.birimFiyat` | S1, S9 |
 
 ## Açık Sorular
 

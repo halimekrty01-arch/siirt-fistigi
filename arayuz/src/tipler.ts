@@ -148,6 +148,34 @@ export interface GunlukFiyat {
   birimFiyat: BirimFiyatMetni;
 }
 
+/** "Günlük fiyat gir" formu; alanlar metin, API çevirir (K37). */
+export interface FiyatIstegi {
+  tarih: TarihMetni;
+  kaliteSinifiKodu: string;
+  birimFiyat: string;
+}
+
+/** Bir fişe uygulanan fiyat ve fiş tutarı (K37); tutarı API hesaplar. */
+export interface FisFiyati {
+  fisId: number;
+  zaman: ZamanMetni;
+  fiyatTarihi: TarihMetni;
+  kaliteSinifiKodu: string;
+  net: AgirlikMetni;
+  birimFiyat: BirimFiyatMetni;
+  tutar: ParaMetni;
+}
+
+/** Fiyatlandırılmayı bekleyen fiş: ya önizleme ya da neden fiyatlanamadığı. */
+export interface BekleyenFis {
+  fisId: number;
+  ureticiId: number;
+  tartimZamani: ZamanMetni;
+  fiyatTarihi: TarihMetni;
+  onizleme: FisFiyati | null;
+  hata: { kod: string; mesaj: string } | null;
+}
+
 /** AdvanceDeduction'ın avans yarısı. Nakit/ayni AÇIK (S18). */
 export interface Avans {
   id: number;

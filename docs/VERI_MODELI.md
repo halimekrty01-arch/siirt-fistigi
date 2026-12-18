@@ -30,7 +30,7 @@ Bir alan eklenir ya da çıkarılırsa üçü birlikte değişir.
 | Producer | `Uretici` | |
 | WeighingTicket | `KantarFisi` | |
 | QualityGrade | `KaliteSinifi` + `KaliteAnalizi` | Sınıf parametre, analiz fişe bağlı (K36) |
-| DailyPrice | `GunlukFiyat` | |
+| DailyPrice | `GunlukFiyat` + `FisFiyati` | Fiyat parametre, fiş tutarı ayrı kayıt (K37) |
 | AdvanceDeduction | `Avans` + `KesintiParametresi` | İkiye ayrıldı: avans üreticiye verilen para, kesinti yasal oran; zincirde ayrı adımlar (K16, K32). |
 | Payment | `Odeme` | İç tipler: `KesintiSatiri`, `AvansMahsubu` |
 | WarehouseStock | `DepoGirisi` | Yalnızca giriş; stok = girişlerin toplamı. "Hareket" değil, çünkü çıkışlar AÇIK (S12). |
@@ -102,6 +102,21 @@ Her tartım ayrı fiştir — VARSAYIM (S15). "Ödendi mi?" fişte değil,
 | `tarih` | `LocalDate` | Günde tek fiyat (S7); gün içi değişim AÇIK (S16) |
 | `kaliteSinifiKodu` | `String` | Fiyat sınıfa bağlı — VARSAYIM (S6) |
 | `birimFiyat` | `BirimFiyat` | |
+
+Bir gün + sınıf için tek fiyat; girilen fiyat düzeltilemez — VARSAYIM (S16, S26).
+
+### `FisFiyati` — Gİ-10, Gİ-11
+Fişe uygulanan fiyat ve fiş tutarı (K37); fiş başına bir kayıt.
+
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `fisId` | `long` | Fiyatlandırılan kantar fişi |
+| `zaman` | `LocalDateTime` | Fiyatlandırma anı (sunucu saati) |
+| `fiyatTarihi` | `LocalDate` | Uygulanan fiyatın günü = teslim günü — VARSAYIM (S7) |
+| `kaliteSinifiKodu` | `String` | Analizdeki sınıf |
+| `net` | `Agirlik` | Analizdeki kesin net |
+| `birimFiyat` | `BirimFiyat` | O gün o sınıfın fiyatı |
+| `tutar` | `Para` | net × birim fiyat, kuruşa bir kez yuvarlanmış (Gİ-11); sonradan değişmez (S26) |
 
 ### `Avans` — Gİ-12
 | Alan | Tip | Açıklama |

@@ -1,4 +1,4 @@
-// Fişin beş adımlı durum akışı (K35, K36).
+// Fişin beş adımlı durum akışı (K35, K36, K37).
 // "Kalite Belirlendi" kullanıcı isteğindeki akışta yoktu — VARSAYIM (S24). Hangi adımın ne zaman geçildiği
 // fişin durum geçmişinden okunur; henüz yazılmamış adımlar AÇIK rozetli.
 
@@ -18,7 +18,6 @@ const SIRA: FisDurumu[] = ['TARTILDI', 'KALITE_BEKLIYOR', 'KALITE_BELIRLENDI', '
 
 /** Henüz yazılmamış modüllere bağlı adımlar. */
 const ACIK: Partial<Record<FisDurumu, string>> = {
-  FIYATLANDI: 'Fiyat modülü',
   ODEMEYE_HAZIR: 'Ödeme modülü',
 };
 

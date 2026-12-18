@@ -108,4 +108,10 @@ class ModelTest {
         assertEquals(List.of(1L, 2L), odeme.fisIdleri());
         assertThrows(UnsupportedOperationException.class, () -> odeme.fisIdleri().add(4L));
     }
+
+    @Test
+    void fisFiyati_tutarBosOlamaz() {
+        assertThrows(NullPointerException.class, () -> new FisFiyati(1, LocalDateTime.of(2026, 9, 10, 12, 0), GUN, "A",
+                Agirlik.kg(new BigDecimal("100")), BirimFiyat.tlKg(new BigDecimal("285.50")), null));
+    }
 }

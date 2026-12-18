@@ -64,4 +64,15 @@ public enum IsKuraliKodu {
 
     /** Seçilen kalite sınıfı parametrelerde yok ya da kullanımdan kaldırılmış. */
     KALITE_SINIFI_BULUNAMADI,
+
+    // --- Günlük fiyat ve fiyatlandırma (Gİ-09, Gİ-10; K37) ---
+
+    /** Bu gün ve sınıf için fiyat zaten girilmiş: günde tek fiyat (VARSAYIM S16). */
+    FIYAT_ZATEN_GIRILMIS,
+
+    /** Fiş "Kalite Belirlendi" durumunda değil (ör. zaten fiyatlandırılmış). */
+    FIS_FIYAT_BEKLEMIYOR,
+
+    /** Fişin teslim günü için sınıfının fiyatı girilmemiş (Gİ-10, VARSAYIM S7). */
+    FIYAT_BULUNAMADI,
 }

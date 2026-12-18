@@ -180,6 +180,9 @@ kural değiştirilir ve testi güncellenir.
   isteğinden (1. Sınıf Ana Çıtlak, 2. Sınıf, Kavlak, İç Fıstık). Bir teslimat
   tek sınıf alır (yorum 5 AÇIK, Gİ-08). Fiyat çarpanı ve sınıfa özgü fire
   modelde yok; ekranda AÇIK — yorum 1 ile 2 arasındaki seçim Fiyat modülünde.
+  M4 (K37): müşteri cevabı gelmeden yorum 1 ile ilerlendi — her sınıfın o gün
+  için kendi fiyatı (`GunlukFiyat`: tarih + sınıf → TL/kg). Kural kodda yalnızca
+  `FiyatBelirlemeKurali.sec`'te; "baz fiyat × çarpan" seçilirse orası değişir.
 - **Etkilediği yer:** `FiyatBelirlemeKurali`, `Oran.yuzde`, kalite ve fiyat ekranları, Gİ-07–Gİ-09.
 
 ## E. Günlük fiyat ve esas tarihler
@@ -203,7 +206,9 @@ kural değiştirilir ve testi güncellenir.
   girilmemiş olsaydı ne olurdu?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): fişin teslim günündeki fiyat; o
-  gün fiyat yoksa ödeme hata verir.
+  gün fiyat yoksa ödeme hata verir. M4 (K37): `FiyatBelirlemeKurali.fiyatGunu` =
+  tartım günü; o gün fiyat yoksa önceki güne bakılmaz, fiş fiyatlandırılamaz
+  (`FIYAT_BULUNAMADI`). Fiyat fiyatlandırma anında fişe sabitlenir (S26).
 - **Etkilediği yer:** `FiyatBelirlemeKurali`, günlük fiyat ve ödeme ekranları.
 
 ### S14 — Kesinti oranında hangi tarih esas alınır? (→ S7)
@@ -232,7 +237,8 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** Fiyat için geçici seçim yok (S7'nin varsayımı "günde tek
   fiyat" anlamına gelir). VARSAYIM (DOĞRULANMALI), M2: tartım **zamanı**
   kaydedilir — sunucu saatinden, Türkiye saati, elle girilmez (K35); şimdilik
-  yalnızca bilgi amaçlı, fiyatı etkilemez.
+  yalnızca bilgi amaçlı, fiyatı etkilemez. M4 (K37): `GunlukFiyat` saatsiz;
+  bir gün + sınıf için ikinci fiyat reddedilir (`FIYAT_ZATEN_GIRILMIS`).
 - **Etkilediği yer:** `FiyatBelirlemeKurali`, `GunlukFiyat` modeli (tarih mi, tarih-saat mi?).
 
 ## F. Avans ve kesintiler
@@ -519,3 +525,24 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M2: tek serbest metin alanı
   (`plakaVeyaPartiNo`), isteğe bağlı, biçim denetimi yok (K35).
 - **Etkilediği yer:** `KantarFisi`, kantar ekranı, depo stoku (izlenebilirlik).
+
+## N. Günlük fiyat (M4'ten)
+
+### S26 — Fiyat düzeltme, geçmiş/gelecek güne fiyat (→ S7, S16)
+- **İlgili ifade / kural:** "Günlük fiyat"; Gİ-09, Gİ-10.
+- **Tür:** Eksiklik (yanlış girilen fiyatın ve sonradan girilen fiyatın akışı tanımlı değil).
+- **Olası yorumlar:**
+  1. Girilen fiyat değiştirilemez; yanlışsa yönetici düzeltir, iz kalır.
+  2. Fiyat aynı gün içinde serbestçe değiştirilir; fiyatlanmış fişler etkilenmez.
+  3. Fiyat değişirse o güne ait fiyatlanmış fişler de yeniden hesaplanır.
+  4. Geçmiş bir güne fiyat sonradan girilebilir / girilemez; gelecek güne önceden girilebilir / girilemez.
+- **Senaryo sorusu:** "Sabah 1. Sınıf için yanlışlıkla 258,50 yerine 285,50
+  yazıldı ve öğlene kadar 6 fiş bu fiyatla fiyatlandı. Fark edince ne
+  yapıyorsunuz: fiyatı mı düzeltiyorsunuz, 6 fişin tutarı da değişiyor mu?
+  Dün fiyat girmeyi unuttuysanız bugün dünün fiyatını girebilir misiniz?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M4 (K37): girilen fiyat
+  değiştirilemez (ikinci fiyat reddedilir); fiş tutarı fiyatlandırma anında
+  `FisFiyati`'na sabitlenir, fiyat değişse bile değişmez; geçmiş ve gelecek
+  güne fiyat girmek serbest. Düzeltme akışı AÇIK.
+- **Etkilediği yer:** `FiyatGirisi`, `FisFiyati`, fiyat ekranı, ödeme.

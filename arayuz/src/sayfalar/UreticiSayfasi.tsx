@@ -6,12 +6,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiHatasi, apiGet, apiPost } from '../api';
-import { kgGoster, zamanGoster } from '../bicim';
+import { kgGoster, tlGoster, zamanGoster } from '../bicim';
 import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { Etiket } from '../bilesenler/Etiket';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
-import type { IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
+import type { FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
   { deger: 'URETICI', ad: 'Üretici' },
@@ -132,10 +132,11 @@ function UreticiFormu({ eklendi }: { eklendi: (u: Uretici, o: IslemOzeti) => voi
 
 // ---------------------------------------------------------------- detay
 
-/** Üreticinin kantar fişleri ve varsa kesin netleri, API'den (en yeni başta). Toplam alınmaz (K32). */
+/** Üreticinin kantar fişleri, varsa kesin netleri ve tutarları, API'den (en yeni başta). Toplam alınmaz (K32). */
 function GecmisTeslimatlar({ ureticiId }: { ureticiId: number }) {
   const [fisler, setFisler] = useState<KantarFisi[] | null>(null);
   const [netler, setNetler] = useState<Map<number, string>>(new Map());
+  const [tutarlar, setTutarlar] = useState<Map<number, string>>(new Map());
   const [hata, setHata] = useState<string | null>(null);
 
   useEffect(() => {
@@ -143,10 +144,12 @@ function GecmisTeslimatlar({ ureticiId }: { ureticiId: number }) {
     Promise.all([
       apiGet<KantarFisi[]>(`/api/kantar-fisleri?ureticiId=${ureticiId}`),
       apiGet<KaliteAnalizi[]>('/api/kalite-analizleri'),
+      apiGet<FisFiyati[]>('/api/fis-fiyatlari'),
     ])
-      .then(([f, a]) => {
+      .then(([f, a, p]) => {
         setFisler(f);
         setNetler(new Map(a.map((x) => [x.fisId, x.net])));
+        setTutarlar(new Map(p.map((x) => [x.fisId, x.tutar])));
       })
       .catch((e: unknown) => setHata(e instanceof Error ? e.message : String(e)));
   }, [ureticiId]);
@@ -162,6 +165,7 @@ function GecmisTeslimatlar({ ureticiId }: { ureticiId: number }) {
           <span className="text-slate-500">{zamanGoster(f.tartimZamani)}</span>
           <span>tartım neti {kgGoster(f.tartimNeti)}</span>
           {netler.has(f.id) && <span className="font-medium">· kesin net {kgGoster(netler.get(f.id) ?? '')}</span>}
+          {tutarlar.has(f.id) && <span className="font-medium">· tutar {tlGoster(tutarlar.get(f.id) ?? '')}</span>}
           <DurumRozeti durum={f.durum} />
         </li>
       ))}

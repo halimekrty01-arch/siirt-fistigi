@@ -7,6 +7,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { Yerlesim } from './bilesenler/Yerlesim';
 import { Pano } from './sayfalar/Pano';
 import { ModulSayfasi } from './sayfalar/ModulSayfasi';
+import { FiyatSayfasi } from './sayfalar/FiyatSayfasi';
 import { KaliteSayfasi } from './sayfalar/KaliteSayfasi';
 import { KantarSayfasi } from './sayfalar/KantarSayfasi';
 import { UreticiSayfasi } from './sayfalar/UreticiSayfasi';
@@ -18,6 +19,7 @@ const OZEL_SAYFALAR: Record<string, React.ReactNode> = {
   '/uretici': <UreticiSayfasi />,
   '/kantar': <KantarSayfasi />,
   '/kalite': <KaliteSayfasi />,
+  '/fiyat': <FiyatSayfasi />,
 };
 
 const kok = document.getElementById('kok');
