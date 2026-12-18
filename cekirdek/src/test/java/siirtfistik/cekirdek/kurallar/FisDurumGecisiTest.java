@@ -42,6 +42,7 @@ class FisDurumGecisiTest {
     @ParameterizedTest
     @CsvSource({
         "TARTILDI,        FIYATLANDI",      // adım atlama
+        "KALITE_BEKLIYOR, FIYATLANDI",      // "Kalite Belirlendi" atlanamaz (K36)
         "KALITE_BEKLIYOR, TARTILDI",        // geri dönüş
         "KALITE_BEKLIYOR, KALITE_BEKLIYOR", // aynı durum
         "ODEMEYE_HAZIR,   TARTILDI",

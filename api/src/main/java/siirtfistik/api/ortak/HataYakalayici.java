@@ -50,6 +50,8 @@ class HataYakalayici {
             case TELEFON_GECERSIZ -> "telefon";
             case URETICI_BULUNAMADI -> "ureticiId";
             case DURUM_GECISI_GECERSIZ -> null;
+            case FIS_BULUNAMADI, FIS_KALITE_BEKLEMIYOR -> "fisId";
+            case KALITE_SINIFI_BULUNAMADI -> "kaliteSinifiKodu";
         };
     }
 }

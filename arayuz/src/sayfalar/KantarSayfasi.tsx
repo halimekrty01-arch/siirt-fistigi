@@ -4,14 +4,14 @@
 // netini döner. Kurallar (brüt > 0, dara < brüt …) yalnızca cekirdek'te.
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ApiHatasi, apiGet, apiPost } from '../api';
-import { kgGoster, zamanGoster } from '../bicim';
+import { kgGoster, yuzdeGoster, zamanGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { DURUM_ADI, DurumRozeti, FisDurumAkisi } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
-import type { FisDurumu, IslemOzeti, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
+import type { FisDurumu, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
 
 const BOS_FORM: KantarIstegi = { ureticiId: null, brut: '', dara: '', plakaVeyaPartiNo: '' };
 
@@ -36,6 +36,41 @@ function AyniGunNotu({ sayi }: { sayi: number }) {
         ayrı kalite analizi istenebilir.
       </p>
     </div>
+  );
+}
+
+/** Seçili fişin kalite analizi (varsa), API'den. */
+function KaliteKutusu({ fis }: { fis: KantarFisi }) {
+  const [analiz, setAnaliz] = useState<KaliteAnalizi | null | undefined>(undefined);
+
+  useEffect(() => {
+    setAnaliz(undefined);
+    apiGet<KaliteAnalizi[]>(`/api/kalite-analizleri?fisId=${fis.id}`)
+      .then((l) => setAnaliz(l[0] ?? null))
+      .catch(() => setAnaliz(null));
+  }, [fis.id]);
+
+  if (analiz === undefined) return <p className="text-sm text-slate-500">Kalite analizi yükleniyor…</p>;
+  if (analiz === null) {
+    return (
+      <p className="text-sm">
+        Kalite analizi henüz girilmedi.{' '}
+        {fis.durum === 'KALITE_BEKLIYOR' && (
+          <Link to={`/kalite?fis=${fis.id}`} className="text-emerald-700 underline">Analiz gir</Link>
+        )}
+      </p>
+    );
+  }
+  return (
+    <dl className="grid grid-cols-[11rem_1fr] gap-y-0.5 text-sm tabular-nums">
+      <dt className="text-slate-500">Kalite sınıfı</dt><dd className="font-mono text-xs">{analiz.kaliteSinifiKodu}</dd>
+      <dt className="text-slate-500">Nem / yabancı madde</dt>
+      <dd>{yuzdeGoster(analiz.nemOrani)} / {yuzdeGoster(analiz.yabanciMaddeOrani)}</dd>
+      <dt className="text-slate-500">Tartım neti</dt><dd>{kgGoster(fis.tartimNeti)}</dd>
+      <dt className="text-slate-500">− Nem düşümü</dt><dd>{kgGoster(analiz.nemDusumu)}</dd>
+      <dt className="text-slate-500">− Yabancı madde düşümü</dt><dd>{kgGoster(analiz.yabanciMaddeDusumu)}</dd>
+      <dt className="font-medium">Kesin net</dt><dd className="font-semibold">{kgGoster(analiz.net)}</dd>
+    </dl>
   );
 }
 
@@ -228,7 +263,7 @@ export function KantarSayfasi() {
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="space-y-4">
           <section aria-label="Fiş listesi" className="rounded-lg border border-slate-200 bg-white p-4">
             <div className="mb-3 flex flex-wrap gap-2">
@@ -293,6 +328,7 @@ export function KantarSayfasi() {
                 Fiş #{secili.id} — {ureticiAdi.get(secili.ureticiId) ?? `Üretici #${secili.ureticiId}`}
               </h3>
               <FisDurumAkisi fis={secili} />
+              <KaliteKutusu fis={secili} />
               <p className="text-xs text-slate-500">
                 <Etiket tur="VARSAYIM" /> Fiş yalnızca bir sonraki duruma ilerler; iptal ve düzeltme yok (S24).
               </p>

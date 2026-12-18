@@ -176,6 +176,10 @@ kural değiştirilir ve testi güncellenir.
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): her kalite sınıfının o gün için
   ayrı birim fiyatı vardır. Çarpan %100'ü aşarsa `Oran`'ın 0–100 sınırı gevşetilir (K21).
+  M3 (K36): sınıf listesi bir parametre kaydıdır; TASLAK sınıflar kullanıcı
+  isteğinden (1. Sınıf Ana Çıtlak, 2. Sınıf, Kavlak, İç Fıstık). Bir teslimat
+  tek sınıf alır (yorum 5 AÇIK, Gİ-08). Fiyat çarpanı ve sınıfa özgü fire
+  modelde yok; ekranda AÇIK — yorum 1 ile 2 arasındaki seçim Fiyat modülünde.
 - **Etkilediği yer:** `FiyatBelirlemeKurali`, `Oran.yuzde`, kalite ve fiyat ekranları, Gİ-07–Gİ-09.
 
 ## E. Günlük fiyat ve esas tarihler
@@ -298,6 +302,11 @@ kural değiştirilir ve testi güncellenir.
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): "fire" üreticiden düşülen yabancı
   madde anlamında kullanılıyor; depo firesi ayrı kavramdır (S12).
+  M3 (K36): kullanıcı isteğindeki "boş/çürük oranı" ayrı bir alan değil; boş
+  kabuk ve **çürük** yabancı madde oranına dahil sayılır.
+- **Ek senaryo sorusu (M3):** "Bir partide %2 taş-dal, %3 çürük çıktı. Çürük
+  fıstık da taş gibi ağırlıktan mı düşülür (toplam %5), yoksa ağırlıkta kalıp
+  sınıfı mı düşürür (ör. 2. Sınıf)? Çürük için ayrı bir oran mı ölçüyorsunuz?"
 - **Etkilediği yer:** `NetAgirlikHesaplayici`, CLAUDE.md sözlüğü, stok modülü.
 
 ### S18 — "Avans" nakit mi, ayni mi?
@@ -490,6 +499,10 @@ kural değiştirilir ve testi güncellenir.
   ve aynı anda "Kalite Bekliyor"; fiş yalnızca bir sonraki duruma ilerler
   (`FisDurumGecisi`); iptal, düzeltme ve "ödendi" durumu yok (K35). İptal ve
   düzeltme AÇIK (S20 ile birlikte).
+  M3 (K36, kullanıcı kararı 2026-12-18): kullanıcının akışına **"Kalite
+  Belirlendi"** durumu eklendi (Kalite Bekliyor → Kalite Belirlendi →
+  Fiyatlandı); kalite analizi girilince fiş bu duruma geçer. Analiz bir kez
+  girilir; yanlış girilen analizin düzeltilmesi AÇIK.
 - **Etkilediği yer:** `FisDurumu`, `FisDurumGecisi`, `KantarTartimi`, kantar ve kalite ekranları, GİO-08.
 
 ### S25 — Araç plakası / parti numarası

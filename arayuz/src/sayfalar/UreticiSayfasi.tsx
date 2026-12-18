@@ -11,7 +11,7 @@ import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { Etiket } from '../bilesenler/Etiket';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
-import type { IslemOzeti, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
+import type { IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
   { deger: 'URETICI', ad: 'Üretici' },
@@ -132,15 +132,22 @@ function UreticiFormu({ eklendi }: { eklendi: (u: Uretici, o: IslemOzeti) => voi
 
 // ---------------------------------------------------------------- detay
 
-/** Üreticinin kantar fişleri, API'den (en yeni başta). Toplam alınmaz (K32). */
+/** Üreticinin kantar fişleri ve varsa kesin netleri, API'den (en yeni başta). Toplam alınmaz (K32). */
 function GecmisTeslimatlar({ ureticiId }: { ureticiId: number }) {
   const [fisler, setFisler] = useState<KantarFisi[] | null>(null);
+  const [netler, setNetler] = useState<Map<number, string>>(new Map());
   const [hata, setHata] = useState<string | null>(null);
 
   useEffect(() => {
     setFisler(null);
-    apiGet<KantarFisi[]>(`/api/kantar-fisleri?ureticiId=${ureticiId}`)
-      .then(setFisler)
+    Promise.all([
+      apiGet<KantarFisi[]>(`/api/kantar-fisleri?ureticiId=${ureticiId}`),
+      apiGet<KaliteAnalizi[]>('/api/kalite-analizleri'),
+    ])
+      .then(([f, a]) => {
+        setFisler(f);
+        setNetler(new Map(a.map((x) => [x.fisId, x.net])));
+      })
       .catch((e: unknown) => setHata(e instanceof Error ? e.message : String(e)));
   }, [ureticiId]);
 
@@ -154,6 +161,7 @@ function GecmisTeslimatlar({ ureticiId }: { ureticiId: number }) {
           <Link to={`/kantar?fis=${f.id}`} className="text-emerald-700 hover:underline">Fiş #{f.id}</Link>
           <span className="text-slate-500">{zamanGoster(f.tartimZamani)}</span>
           <span>tartım neti {kgGoster(f.tartimNeti)}</span>
+          {netler.has(f.id) && <span className="font-medium">· kesin net {kgGoster(netler.get(f.id) ?? '')}</span>}
           <DurumRozeti durum={f.durum} />
         </li>
       ))}
@@ -250,7 +258,7 @@ export function UreticiSayfasi() {
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
           <section aria-label="Üretici listesi" className="rounded-lg border border-slate-200 bg-white p-4">
             <div className="mb-3 flex flex-wrap gap-2">

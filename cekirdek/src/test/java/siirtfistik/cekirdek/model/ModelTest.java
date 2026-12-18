@@ -40,8 +40,8 @@ class ModelTest {
 
     @Test
     void kaliteSinifi_kodVeAdBosOlamaz() {
-        assertThrows(NullPointerException.class, () -> new KaliteSinifi(null, "A sınıfı"));
-        assertThrows(NullPointerException.class, () -> new KaliteSinifi("A", null));
+        assertThrows(NullPointerException.class, () -> new KaliteSinifi(null, "A sınıfı", true));
+        assertThrows(NullPointerException.class, () -> new KaliteSinifi("A", null, true));
     }
 
     @Test
@@ -60,6 +60,12 @@ class ModelTest {
         KantarFisi fis = new KantarFisi(1, 1, an, Optional.empty(), KG, KG, KG, List.of(
                 new DurumKaydi(FisDurumu.TARTILDI, an), new DurumKaydi(FisDurumu.KALITE_BEKLIYOR, an)));
         assertEquals(FisDurumu.KALITE_BEKLIYOR, fis.durum());
+    }
+
+    @Test
+    void kaliteAnalizi_netBosOlamaz() {
+        assertThrows(NullPointerException.class, () -> new KaliteAnalizi(1, GUN.atTime(10, 0), "A",
+                YUZDE, YUZDE, KG, KG, null));
     }
 
     @Test

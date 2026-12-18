@@ -64,14 +64,49 @@ export interface IslemOzeti {
   kurallar: string[];
 }
 
-/** QualityGrade. Sınıf listesi AÇIK (S6). */
+/**
+ * QualityGrade — parametre kaydı (K36), GET /api/parametreler/kalite-siniflari.
+ * fiyatCarpani ve sinifaOzguFire her zaman "ACIK": kural bilinmiyor (S6), hiçbir
+ * hesapta kullanılmıyor.
+ */
 export interface KaliteSinifi {
   kod: string;
   ad: string;
+  aktif: boolean;
+  fiyatCarpani: 'ACIK';
+  sinifaOzguFire: 'ACIK';
 }
 
-/** Fişin iş akışındaki yeri (K35). Son ikisi henüz AÇIK (Fiyat, Ödeme modülleri). */
-export type FisDurumu = 'TARTILDI' | 'KALITE_BEKLIYOR' | 'FIYATLANDI' | 'ODEMEYE_HAZIR';
+/** Fişin kalite analizi (K36): oranlar, sınıf, düşümler ve kesin net. */
+export interface KaliteAnalizi {
+  fisId: number;
+  zaman: ZamanMetni;
+  kaliteSinifiKodu: string;
+  nemOrani: OranMetni;
+  yabanciMaddeOrani: OranMetni;
+  nemDusumu: AgirlikMetni;
+  yabanciMaddeDusumu: AgirlikMetni;
+  net: AgirlikMetni;
+}
+
+/** POST /api/kalite-analizleri ve /onizleme gövdesi (oranlar metin). */
+export interface KaliteIstegi {
+  fisId: number | null;
+  kaliteSinifiKodu: string;
+  nemOrani: string;
+  yabanciMaddeOrani: string;
+}
+
+/** Kaydetmeden hesaplanan kesin net. */
+export interface KaliteOnizlemesi {
+  tartimNeti: AgirlikMetni;
+  nemDusumu: AgirlikMetni;
+  yabanciMaddeDusumu: AgirlikMetni;
+  net: AgirlikMetni;
+}
+
+/** Fişin iş akışındaki yeri (K35, K36). Son ikisi henüz AÇIK (Fiyat, Ödeme modülleri). */
+export type FisDurumu = 'TARTILDI' | 'KALITE_BEKLIYOR' | 'KALITE_BELIRLENDI' | 'FIYATLANDI' | 'ODEMEYE_HAZIR';
 
 /** ISO tarih-saat, Türkiye saati, saat dilimi eki yok: "2026-09-10T14:30:15". */
 export type ZamanMetni = string;

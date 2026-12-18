@@ -14,6 +14,11 @@ export function kgGoster(metin: string): string {
   return `${sayiGoster(metin)} kg`;
 }
 
+/** "12.50" → "%12,50". */
+export function yuzdeGoster(metin: string): string {
+  return `%${sayiGoster(metin)}`;
+}
+
 /** "2026-09-10T14:30:15" → "10.09.2026 14:30". */
 export function zamanGoster(metin: string): string {
   const [gun = '', saat = ''] = metin.split('T');

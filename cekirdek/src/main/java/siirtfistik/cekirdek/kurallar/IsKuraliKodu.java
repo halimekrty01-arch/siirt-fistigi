@@ -53,4 +53,15 @@ public enum IsKuraliKodu {
 
     /** Fiş bu duruma geçemez: yalnızca bir sonraki duruma ilerlenir (VARSAYIM S24). */
     DURUM_GECISI_GECERSIZ,
+
+    // --- Kalite sınıflandırması (Gİ-05, Gİ-07; K36) ---
+
+    /** Analiz girilmek istenen kantar fişi yok. */
+    FIS_BULUNAMADI,
+
+    /** Fiş "Kalite Bekliyor" durumunda değil (ör. analizi zaten girilmiş). */
+    FIS_KALITE_BEKLEMIYOR,
+
+    /** Seçilen kalite sınıfı parametrelerde yok ya da kullanımdan kaldırılmış. */
+    KALITE_SINIFI_BULUNAMADI,
 }

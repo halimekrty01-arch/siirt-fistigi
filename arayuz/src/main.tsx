@@ -7,6 +7,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { Yerlesim } from './bilesenler/Yerlesim';
 import { Pano } from './sayfalar/Pano';
 import { ModulSayfasi } from './sayfalar/ModulSayfasi';
+import { KaliteSayfasi } from './sayfalar/KaliteSayfasi';
 import { KantarSayfasi } from './sayfalar/KantarSayfasi';
 import { UreticiSayfasi } from './sayfalar/UreticiSayfasi';
 import { MODULLER } from './moduller';
@@ -16,6 +17,7 @@ import './index.css';
 const OZEL_SAYFALAR: Record<string, React.ReactNode> = {
   '/uretici': <UreticiSayfasi />,
   '/kantar': <KantarSayfasi />,
+  '/kalite': <KaliteSayfasi />,
 };
 
 const kok = document.getElementById('kok');

@@ -1,4 +1,5 @@
-// Fişin dört adımlı durum akışı (K35). Hangi adımın ne zaman geçildiği
+// Fişin beş adımlı durum akışı (K35, K36).
+// "Kalite Belirlendi" kullanıcı isteğindeki akışta yoktu — VARSAYIM (S24). Hangi adımın ne zaman geçildiği
 // fişin durum geçmişinden okunur; henüz yazılmamış adımlar AÇIK rozetli.
 
 import { Etiket } from './Etiket';
@@ -8,11 +9,12 @@ import type { FisDurumu, KantarFisi } from '../tipler';
 export const DURUM_ADI: Record<FisDurumu, string> = {
   TARTILDI: 'Tartıldı',
   KALITE_BEKLIYOR: 'Kalite Bekliyor',
+  KALITE_BELIRLENDI: 'Kalite Belirlendi',
   FIYATLANDI: 'Fiyatlandı',
   ODEMEYE_HAZIR: 'Ödemeye Hazır',
 };
 
-const SIRA: FisDurumu[] = ['TARTILDI', 'KALITE_BEKLIYOR', 'FIYATLANDI', 'ODEMEYE_HAZIR'];
+const SIRA: FisDurumu[] = ['TARTILDI', 'KALITE_BEKLIYOR', 'KALITE_BELIRLENDI', 'FIYATLANDI', 'ODEMEYE_HAZIR'];
 
 /** Henüz yazılmamış modüllere bağlı adımlar. */
 const ACIK: Partial<Record<FisDurumu, string>> = {

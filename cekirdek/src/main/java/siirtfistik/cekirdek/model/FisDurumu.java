@@ -10,8 +10,14 @@ package siirtfistik.cekirdek.model;
 public enum FisDurumu {
     /** Kantarda brüt ve dara alındı. */
     TARTILDI,
-    /** Nem, yabancı madde ve sınıf girilmesini bekliyor (M3). */
+    /** Nem, yabancı madde ve sınıf girilmesini bekliyor. */
     KALITE_BEKLIYOR,
+    /**
+     * Kalite analizi girildi, kesin net hesaplandı (K36). Kullanıcı isteğindeki
+     * akışta yoktu: fiyat kuralı AÇIK iken fişi "Fiyatlandı" göstermemek için
+     * eklendi — VARSAYIM (DOĞRULANMALI), S24.
+     */
+    KALITE_BELIRLENDI,
     /** Birim fiyat uygulandı — Fiyat modülü yazılınca; şimdilik AÇIK. */
     FIYATLANDI,
     /** Ödeme listesine girebilir — Ödeme modülü yazılınca; şimdilik AÇIK. */

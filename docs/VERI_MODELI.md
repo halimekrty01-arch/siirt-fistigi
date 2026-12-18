@@ -29,7 +29,7 @@ Bir alan eklenir ya da çıkarılırsa üçü birlikte değişir.
 |--------------|-------|-----|
 | Producer | `Uretici` | |
 | WeighingTicket | `KantarFisi` | |
-| QualityGrade | `KaliteSinifi` | |
+| QualityGrade | `KaliteSinifi` + `KaliteAnalizi` | Sınıf parametre, analiz fişe bağlı (K36) |
 | DailyPrice | `GunlukFiyat` | |
 | AdvanceDeduction | `Avans` + `KesintiParametresi` | İkiye ayrıldı: avans üreticiye verilen para, kesinti yasal oran; zincirde ayrı adımlar (K16, K32). |
 | Payment | `Odeme` | İç tipler: `KesintiSatiri`, `AvansMahsubu` |
@@ -58,10 +58,24 @@ api dışarıya kimlik no ve IBAN'ı yalnız maskeli verir (`kimlikNoMaskeli`,
 ### `KaliteSinifi` — Gİ-07
 | Alan | Tip | Açıklama |
 |------|-----|----------|
-| `kod` | `String` | ör. "A" |
-| `ad` | `String` | |
+| `kod` | `String` | Sabit, Türkçe karaktersiz, ör. `ANA_CITLAK_1` |
+| `ad` | `String` | Ekranda görünen, ör. "1. Sınıf Ana Çıtlak" |
+| `aktif` | `boolean` | false: yeni analizde seçilemez, eskilerde görünür |
 
-**AÇIK (S6):** sınıf sayısı, adları, ölçütleri. Örnek verideki sınıflar TASLAK VERİ.
+Parametre kaydıdır, koda yazılmaz (K36). **AÇIK (S6):** gerçek sınıf listesi,
+ölçütleri, fiyat çarpanı, sınıfa özgü fire — çarpan ve fire bilerek alan
+olarak eklenmedi. Örnek sınıflar TASLAK VERİ.
+
+### `KaliteAnalizi` — Gİ-05, Gİ-07
+Fiş başına en fazla bir analiz, tek sınıf (K36; bölme AÇIK, Gİ-08).
+
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `fisId` | `long` | Analiz edilen kantar fişi |
+| `zaman` | `LocalDateTime` | Analizin girildiği an (sunucu saati) |
+| `kaliteSinifiKodu` | `String` | Aktif bir `KaliteSinifi` |
+| `nemOrani`, `yabanciMaddeOrani` | `Oran` | Yabancı maddeye boş kabuk ve çürük dahil — VARSAYIM (S17) |
+| `nemDusumu`, `yabanciMaddeDusumu`, `net` | `Agirlik` | `NetAgirlikHesaplayici`; girilirken hesaplanıp saklanır — VARSAYIM (S4) |
 
 ### `KantarFisi` — Gİ-04, Gİ-06
 Yalnızca kantarda bilinenler (K35). Nem, yabancı madde, kalite sınıfı ve kesin
@@ -77,7 +91,7 @@ net Kalite adımında ayrı kayıtta (M3).
 | `tartimNeti` | `Agirlik` | brüt − dara; kayıtta hesaplanıp saklanır |
 | `durumGecmisi` | `List<DurumKaydi>` | (durum, zaman); boş olamaz; `durum()` = son kayıt — VARSAYIM (S24) |
 
-`FisDurumu`: `TARTILDI`, `KALITE_BEKLIYOR`, `FIYATLANDI`, `ODEMEYE_HAZIR`.
+`FisDurumu`: `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI` (K36), `FIYATLANDI`, `ODEMEYE_HAZIR`.
 Her tartım ayrı fiştir — VARSAYIM (S15). "Ödendi mi?" fişte değil,
 `Odeme.fisIdleri` içindedir (Gİ-17).
 **Bilerek eksik (AÇIK):** iptal ve düzeltme (S24, S20).

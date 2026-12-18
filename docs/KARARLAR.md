@@ -49,6 +49,7 @@ açıklayıp canlı değiştirebilmek).
 | K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Geçerli |
 | K34 | Üretici kimlik ve iletişim bilgileri değer tipleriyle: `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo` 10 hane), `Iban` (mod-97), `Telefon` (cep); dışarıya maskeli | Karmaşıklık, Uyum | 2026-12-16 | Geçerli |
 | K35 | Net ağırlık iki aşamalı: kantarda `KantarFisi` (brüt, dara, tartım neti), kalitede ayrı kayıt (nem, yabancı madde, sınıf, kesin net). Fişin durum geçmişi var; durum yalnızca bir sonrakine ilerler (`FisDurumGecisi`). "Otomatik net" api önizlemesinden | Değişkenlik, Görünmezlik, Karmaşıklık | 2026-12-18 | Geçerli |
+| K36 | Kalite: `KaliteAnalizi` kaydı (fiş başına bir, tek sınıf); sınıf listesi parametre kaydı (`KaliteSinifi` kod/ad/aktif), koda yazılmaz; fiyat çarpanı ve sınıf firesi modele eklenmez, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI` | Değişkenlik, Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -664,6 +665,34 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Değişkenlik, Görünmezlik, Karmaşıklık.
 - **Tarih:** 2026-12-18
 
+### K36 — Kalite analizi, sınıf parametresi ve "Kalite Belirlendi" durumu
+- **Karar:**
+  - `KaliteAnalizi` (fiş no, zaman, sınıf kodu, nem ve yabancı madde oranı,
+    iki düşüm, kesin net) ayrı kayıttır; fiş başına en fazla bir analiz, tek sınıf.
+  - Sınıf listesi `KaliteSinifi` parametre kaydıdır (kod, ad, aktif); koda
+    yazılmaz, "Kurallar / Parametreler" panelinde ve
+    `GET /api/parametreler/kalite-siniflari`'nda görünür. Pasif sınıf yeni
+    analizde seçilemez, silinmez. Şimdilik yalnızca okunur.
+  - Fiyat çarpanı ve sınıfa özgü fire modele **eklenmez**; api ve ekran onları
+    `AÇIK` olarak gösterir, hiçbir hesap kullanmaz.
+  - İş akışı `isakislari/KaliteSiniflandirma`: fiş var mı → "Kalite Bekliyor"
+    mu → sınıf aktif mi → `NetAgirlikHesaplayici.hesapla` → analiz eklenir ve
+    fiş **"Kalite Belirlendi"**ye ilerler. Her şey yazmadan önce denetlenir;
+    ihlalde hiçbir şey yazılmaz. `onizle` aynı hesabı kaydetmeden yapar.
+  - `FisDurumu`'na `KALITE_BELIRLENDI` eklendi (Kalite Bekliyor ile Fiyatlandı
+    arasına); akış beş adım.
+- **Gerekçe:** Kullanıcı isteği çarpan/fire'ın "sabit kodlanmadan
+  parametrelerden okunabilir" olmasını istedi; ama değerleri ve hesaba nasıl
+  girecekleri bilinmiyor (S6). Bilinmeyen kurala alan açmak, sessizce bir
+  varsayım gömmek olurdu (K26); AÇIK göstermek soruyu görünür kılar.
+  "Kalite Belirlendi": fiyat kuralı yokken fişi "Fiyatlandı" göstermek uydurma
+  olurdu (K32), "Kalite Bekliyor"da bırakmak yanıltıcı olurdu; kullanıcı yeni
+  durumu seçti (2026-12-18).
+- **VARSAYIM (DOĞRULANMALI):** S6 (sınıf listesi TASLAK, tek sınıf), S17
+  (çürük yabancı maddeye dahil), S24 (yeni durum, analiz düzeltilemez).
+- **Brooks:** Değişkenlik, Karmaşıklık, Görünmezlik.
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -701,6 +730,11 @@ açıklayıp canlı değiştirebilmek).
 | Fiş durumları | Dört durum; kayıtta otomatik "Kalite Bekliyor"; yalnızca ileri, tek adım; iptal/düzeltme yok | `FisDurumu`, `FisDurumGecisi`, `KantarTartimi` | S24 |
 | Plaka / parti no | Tek serbest metin alanı, isteğe bağlı, biçim denetimi yok | `KantarFisi.plakaVeyaPartiNo` | S25 |
 | Ağırlık girişi | Ondalık ayırıcı "," ya da "."; binlik ayırıcı yok; en fazla 3 ondalık | `api/.../ortak/MetinCevirici` | S1, S5 |
+| Oran girişi | Ondalık ayırıcı "," ya da "."; 0–100, en fazla 2 ondalık; boş bırakılamaz (yoksa 0) | `MetinCevirici.oran` | S1, S4 |
+| Kalite sınıfları | Liste TASLAK parametre (1. Sınıf Ana Çıtlak, 2. Sınıf, Kavlak, İç Fıstık); yalnızca okunur | `TaslakKalite`, `KaliteSinifi` | S6 |
+| Tek sınıf | Bir teslimat tek sınıf alır; sınıflara bölme yok | `KaliteAnalizi` | S6 (Gİ-08) |
+| Boş / çürük | Boş kabuk ve çürük yabancı madde oranına dahil; ayrı düşüm yok | `KaliteAnalizi`, kalite ekranı | S17 |
+| Kalite Belirlendi | Analiz girilince fiş bu duruma geçer; analiz bir kez girilir, düzeltilemez | `FisDurumu`, `KaliteSiniflandirma` | S24 |
 
 ## Açık Sorular
 

@@ -35,7 +35,7 @@ export function Yerlesim() {
             ))}
           </ul>
         </nav>
-        <main className="flex-1 p-6">
+        <main className="min-w-0 flex-1 p-6">
           <Outlet />
         </main>
       </div>

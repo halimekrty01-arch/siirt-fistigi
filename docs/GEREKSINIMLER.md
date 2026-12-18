@@ -59,7 +59,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 
 | ID | Gereksinim | Kabul ölçütü | Durum | Bağlantı |
 |----|-----------|--------------|-------|----------|
-| Gİ-07 | Sistem her fişe bir kalite sınıfı atayabilmelidir. | Sınıf sayısı, adları ve sınıfı belirleyen ölçütler (randıman, iri/ufak, çürük oranı …) bilinmiyor. | AÇIK | S6 |
+| Gİ-07 | Sistem her fişe bir kalite sınıfı atayabilmelidir. | Sınıf sayısı, adları ve sınıfı belirleyen ölçütler (randıman, iri/ufak, çürük oranı …) bilinmiyor. | VARSAYIM (DOĞRULANMALI): sınıf listesi parametre (TASLAK), fiş başına tek sınıf; ölçütler AÇIK (K36) | S6 |
 | Gİ-08 | Bir teslimatın birden fazla kalite sınıfına bölünüp bölünemeyeceği. | 700 kg A + 300 kg B gibi bir teslimatın nasıl kaydedileceği bilinmiyor. | AÇIK | S6 |
 
 ### 1.4 Günlük fiyat
@@ -148,7 +148,7 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`; 157 cekirdek + 15 api testi) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`; 165 cekirdek + 19 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
@@ -156,7 +156,8 @@ yapı taşlarını kanıtlıyor:
 | Gİ-01 | Geçerli üretici eklenir; TC kontrol hanesi, IBAN mod-97, cep telefonu denetlenir; aynı kimlik ikinci kez kaydedilemez; hatada hiçbir şey eklenmez | `UreticiKaydiTest`, `KimlikNoTest`, `IbanTest`, `TelefonTest`, `UreticiControllerTest` |
 | Gİ-04 | **Tam:** fiş üretici, tartım zamanı, brüt, dara ile kaydedilir; brüt > 0, dara ≥ 0, dara < brüt; kayıtsız üreticiye fiş kesilmez | `KantarTartimiTest`, `KantarControllerTest`, `NetAgirlikHesaplayiciTest.kuralIhlalleri`, `tartimNeti_*` |
 | Gİ-06 | Aynı gün ikinci tartım ayrı fiş olur ve sayılır (VARSAYIM S15) | `KantarTartimiTest.ayniGunIkinciTartimAyriFisOlurVeSayilir`, `KantarControllerTest.ayniGunUcuncuTartimSayilir` |
-| Gİ-05 | **Tam:** 1.250,500 / 15,933 / %12,50 / %2 → net 1.055,555 kg; aynı taban, zincirleme değil | `NetAgirlikHesaplayiciTest.kabulOrnegi_gi05`, `dusumlerAyniTabandan_zincirlemeDegil` |
+| Gİ-05 | **Tam, uçtan uca:** 1.250,500 / 15,933 / %12,50 / %2 → net 1.055,555 kg; aynı taban, zincirleme değil; analizde saklanır, fiş "Kalite Belirlendi" | `NetAgirlikHesaplayiciTest.kabulOrnegi_gi05`, `dusumlerAyniTabandan_zincirlemeDegil`, `KaliteSiniflandirmaTest.kabulOrnegi_gi05_…`, `KaliteControllerTest.kabulOrnegi_gi05_ucundanUca` |
+| Gİ-07 | Fişe aktif bir sınıf atanır; pasif/olmayan sınıf reddedilir; analiz bir kez girilir | `KaliteSiniflandirmaTest`, `KaliteControllerTest` |
 | Gİ-22 | **Tam:** dara > brüt olan fiş kaydedilmez, yanıt kuralı adıyla bildirir (422, `DARA_BRUTTEN_BUYUK_VEYA_ESIT`) | `KantarTartimiTest.gi22_…`, `KantarControllerTest.gi22_…` |
 | Gİ-09 | Fiyat > 0 ve ≤ 2 ondalık | `BirimFiyatTest` |
 | Gİ-11 | 123,456 × 285,50 → 35.246,69 TL | `BirimFiyatTest.tutar_fisTutariniKurusaBirKezYuvarlar` |

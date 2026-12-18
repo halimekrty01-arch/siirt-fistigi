@@ -4,10 +4,15 @@ import java.time.Clock;
 import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
+import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
+import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
+import siirtfistik.veri.bellek.BellekKaliteAnaliziKayitlari;
+import siirtfistik.veri.bellek.BellekKaliteSinifiKayitlari;
 import siirtfistik.veri.bellek.BellekKantarFisiKayitlari;
 import siirtfistik.veri.bellek.BellekUreticiKayitlari;
 
@@ -45,5 +50,21 @@ class Yapilandirma {
     @Bean
     KantarTartimi kantarTartimi(IKantarFisiKayitlari fisler, IUreticiKayitlari ureticiler, Clock saat) {
         return new KantarTartimi(fisler, ureticiler, saat);
+    }
+
+    @Bean
+    IKaliteSinifiKayitlari kaliteSinifiKayitlari() {
+        return new BellekKaliteSinifiKayitlari();
+    }
+
+    @Bean
+    IKaliteAnaliziKayitlari kaliteAnaliziKayitlari() {
+        return new BellekKaliteAnaliziKayitlari();
+    }
+
+    @Bean
+    KaliteSiniflandirma kaliteSiniflandirma(IKantarFisiKayitlari fisler, IKaliteSinifiKayitlari siniflar,
+            IKaliteAnaliziKayitlari analizler, Clock saat) {
+        return new KaliteSiniflandirma(fisler, siniflar, analizler, saat);
     }
 }
