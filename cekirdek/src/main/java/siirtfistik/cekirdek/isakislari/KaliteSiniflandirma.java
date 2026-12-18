@@ -8,6 +8,7 @@ import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.hesaplayicilar.NetAgirlikHesaplayici;
 import siirtfistik.cekirdek.hesaplayicilar.NetAgirlikSonucu;
 import siirtfistik.cekirdek.hesaplayicilar.TartimOlcumu;
+import siirtfistik.cekirdek.kayitlar.ICalismaBirimi;
 import siirtfistik.cekirdek.kayitlar.IDepoGirisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
@@ -41,14 +42,17 @@ public final class KaliteSiniflandirma {
     private final IKaliteAnaliziKayitlari analizler;
     private final IDepoGirisiKayitlari depoGirisleri;
     private final Clock saat;
+    private final ICalismaBirimi birim;
 
+    /** @param birim analiz, fiş durumu ve depo girişi tek işlemde yazılır (K43) */
     public KaliteSiniflandirma(IKantarFisiKayitlari fisler, IKaliteSinifiKayitlari siniflar,
-            IKaliteAnaliziKayitlari analizler, IDepoGirisiKayitlari depoGirisleri, Clock saat) {
+            IKaliteAnaliziKayitlari analizler, IDepoGirisiKayitlari depoGirisleri, Clock saat, ICalismaBirimi birim) {
         this.fisler = Objects.requireNonNull(fisler, "fisler");
         this.siniflar = Objects.requireNonNull(siniflar, "siniflar");
         this.analizler = Objects.requireNonNull(analizler, "analizler");
         this.depoGirisleri = Objects.requireNonNull(depoGirisleri, "depoGirisleri");
         this.saat = Objects.requireNonNull(saat, "saat");
+        this.birim = Objects.requireNonNull(birim, "birim");
     }
 
     /**
@@ -65,6 +69,10 @@ public final class KaliteSiniflandirma {
      */
     public KaliteSonucu kaydet(YeniKaliteAnalizi girdi) {
         Objects.requireNonNull(girdi, "girdi");
+        return birim.tekIslemde(() -> kaydetIslemde(girdi));
+    }
+
+    private KaliteSonucu kaydetIslemde(YeniKaliteAnalizi girdi) {
         KantarFisi fis = fis(girdi.fisId());
         if (fis.durum() != FisDurumu.KALITE_BEKLIYOR) {
             throw new IsKuraliIhlali(IsKuraliKodu.FIS_KALITE_BEKLEMIYOR,

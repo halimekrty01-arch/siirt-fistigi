@@ -1,7 +1,10 @@
 package siirtfistik.api.ortak;
 
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.ZoneId;
+import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import siirtfistik.cekirdek.isakislari.AvansDurumu;
@@ -24,20 +27,23 @@ import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
-import siirtfistik.veri.bellek.BellekAvansKayitlari;
-import siirtfistik.veri.bellek.BellekDepoGirisiKayitlari;
-import siirtfistik.veri.bellek.BellekOdemeKayitlari;
-import siirtfistik.veri.bellek.BellekFisFiyatiKayitlari;
-import siirtfistik.veri.bellek.BellekKesintiParametresiKayitlari;
-import siirtfistik.veri.bellek.BellekGunlukFiyatKayitlari;
-import siirtfistik.veri.bellek.BellekKaliteAnaliziKayitlari;
-import siirtfistik.veri.bellek.BellekKaliteSinifiKayitlari;
-import siirtfistik.veri.bellek.BellekKantarFisiKayitlari;
-import siirtfistik.veri.bellek.BellekUreticiKayitlari;
-
+import siirtfistik.cekirdek.kayitlar.ICalismaBirimi;
+import siirtfistik.veri.sqlite.SqliteAvansKayitlari;
+import siirtfistik.veri.sqlite.SqliteCalismaBirimi;
+import siirtfistik.veri.sqlite.SqliteDepoGirisiKayitlari;
+import siirtfistik.veri.sqlite.SqliteFisFiyatiKayitlari;
+import siirtfistik.veri.sqlite.SqliteGunlukFiyatKayitlari;
+import siirtfistik.veri.sqlite.SqliteKaliteAnaliziKayitlari;
+import siirtfistik.veri.sqlite.SqliteKaliteSinifiKayitlari;
+import siirtfistik.veri.sqlite.SqliteKantarFisiKayitlari;
+import siirtfistik.veri.sqlite.SqliteKesintiParametresiKayitlari;
+import siirtfistik.veri.sqlite.SqliteOdemeKayitlari;
+import siirtfistik.veri.sqlite.SqliteUreticiKayitlari;
+import siirtfistik.veri.sqlite.SqliteVeritabani;
 /**
  * Parçaları birbirine bağlar: hangi arayüzün hangi uygulamayla çalışacağı burada
- * seçilir (K12, K33). SQLite'a geçişte yalnızca bu dosya değişir.
+ * seçilir (K12, K33). Kayıtlar SQLite'ta (K43); veritabanının yeri
+ * {@code siirtfistik.veritabani} ayarıyla verilir.
  */
 @Configuration
 class Yapilandirma {
@@ -46,14 +52,35 @@ class Yapilandirma {
      * K7: saat tek yerden; testler sabit saat verebilir. Saat dilimi sunucunun
      * ayarından bağımsız olarak Türkiye — VARSAYIM (DOĞRULANMALI), S16.
      */
+    /** Ayar ":bellek:" ise bellek içi SQLite (API testleri, K6); değilse dosya yolu. */
+    static final String BELLEK = ":bellek:";
+
+    /**
+     * Veritabanı ve şeması. Varsayılan: çalışma klasöründe {@code siirtfistik.db};
+     * {@code npm run gelistir} proje kökündeki dosyayı verir (araclar/api-baslat.mjs).
+     * Tek kullanıcılı yerel dosya — VARSAYIM (DOĞRULANMALI), K43.
+     */
+    @Bean
+    DataSource veritabani(@Value("${siirtfistik.veritabani:siirtfistik.db}") String yer) {
+        DataSource ds = BELLEK.equals(yer) ? SqliteVeritabani.bellek() : SqliteVeritabani.dosya(Path.of(yer));
+        SqliteVeritabani.semayiKur(ds);
+        return ds;
+    }
+
+    /** Çok kayda yazan iş akışları bunu kullanır: ya hepsi ya hiçbiri (K43). */
+    @Bean
+    ICalismaBirimi calismaBirimi(DataSource ds) {
+        return new SqliteCalismaBirimi(ds);
+    }
+
     @Bean
     Clock saat() {
         return Clock.system(ZoneId.of("Europe/Istanbul"));
     }
 
     @Bean
-    IUreticiKayitlari ureticiKayitlari() {
-        return new BellekUreticiKayitlari();
+    IUreticiKayitlari ureticiKayitlari(DataSource ds) {
+        return new SqliteUreticiKayitlari(ds);
     }
 
     @Bean
@@ -62,8 +89,8 @@ class Yapilandirma {
     }
 
     @Bean
-    IKantarFisiKayitlari kantarFisiKayitlari() {
-        return new BellekKantarFisiKayitlari();
+    IKantarFisiKayitlari kantarFisiKayitlari(DataSource ds) {
+        return new SqliteKantarFisiKayitlari(ds);
     }
 
     @Bean
@@ -72,34 +99,34 @@ class Yapilandirma {
     }
 
     @Bean
-    IKaliteSinifiKayitlari kaliteSinifiKayitlari() {
-        return new BellekKaliteSinifiKayitlari();
+    IKaliteSinifiKayitlari kaliteSinifiKayitlari(DataSource ds) {
+        return new SqliteKaliteSinifiKayitlari(ds);
     }
 
     @Bean
-    IKaliteAnaliziKayitlari kaliteAnaliziKayitlari() {
-        return new BellekKaliteAnaliziKayitlari();
+    IKaliteAnaliziKayitlari kaliteAnaliziKayitlari(DataSource ds) {
+        return new SqliteKaliteAnaliziKayitlari(ds);
     }
 
     @Bean
-    IDepoGirisiKayitlari depoGirisiKayitlari() {
-        return new BellekDepoGirisiKayitlari();
+    IDepoGirisiKayitlari depoGirisiKayitlari(DataSource ds) {
+        return new SqliteDepoGirisiKayitlari(ds);
     }
 
     @Bean
     KaliteSiniflandirma kaliteSiniflandirma(IKantarFisiKayitlari fisler, IKaliteSinifiKayitlari siniflar,
-            IKaliteAnaliziKayitlari analizler, IDepoGirisiKayitlari depoGirisleri, Clock saat) {
-        return new KaliteSiniflandirma(fisler, siniflar, analizler, depoGirisleri, saat);
+            IKaliteAnaliziKayitlari analizler, IDepoGirisiKayitlari depoGirisleri, Clock saat, ICalismaBirimi birim) {
+        return new KaliteSiniflandirma(fisler, siniflar, analizler, depoGirisleri, saat, birim);
     }
 
     @Bean
-    IGunlukFiyatKayitlari gunlukFiyatKayitlari() {
-        return new BellekGunlukFiyatKayitlari();
+    IGunlukFiyatKayitlari gunlukFiyatKayitlari(DataSource ds) {
+        return new SqliteGunlukFiyatKayitlari(ds);
     }
 
     @Bean
-    IFisFiyatiKayitlari fisFiyatiKayitlari() {
-        return new BellekFisFiyatiKayitlari();
+    IFisFiyatiKayitlari fisFiyatiKayitlari(DataSource ds) {
+        return new SqliteFisFiyatiKayitlari(ds);
     }
 
     @Bean
@@ -109,13 +136,13 @@ class Yapilandirma {
 
     @Bean
     FisFiyatlandirma fisFiyatlandirma(IKantarFisiKayitlari fisler, IKaliteAnaliziKayitlari analizler,
-            IGunlukFiyatKayitlari gunlukFiyatlar, IFisFiyatiKayitlari fisFiyatlari, Clock saat) {
-        return new FisFiyatlandirma(fisler, analizler, gunlukFiyatlar, fisFiyatlari, saat);
+            IGunlukFiyatKayitlari gunlukFiyatlar, IFisFiyatiKayitlari fisFiyatlari, Clock saat, ICalismaBirimi birim) {
+        return new FisFiyatlandirma(fisler, analizler, gunlukFiyatlar, fisFiyatlari, saat, birim);
     }
 
     @Bean
-    IAvansKayitlari avansKayitlari() {
-        return new BellekAvansKayitlari();
+    IAvansKayitlari avansKayitlari(DataSource ds) {
+        return new SqliteAvansKayitlari(ds);
     }
 
     @Bean
@@ -136,20 +163,20 @@ class Yapilandirma {
     }
 
     @Bean
-    IOdemeKayitlari odemeKayitlari() {
-        return new BellekOdemeKayitlari();
+    IOdemeKayitlari odemeKayitlari(DataSource ds) {
+        return new SqliteOdemeKayitlari(ds);
     }
 
     @Bean
     UreticiOdemesi ureticiOdemesi(IUreticiKayitlari ureticiler, IKantarFisiKayitlari fisler,
             IFisFiyatiKayitlari fisFiyatlari, IKesintiParametresiKayitlari kesintiler, AvansDurumu avansDurumu,
-            IOdemeKayitlari odemeler, Clock saat) {
-        return new UreticiOdemesi(ureticiler, fisler, fisFiyatlari, kesintiler, avansDurumu, odemeler, saat);
+            IOdemeKayitlari odemeler, Clock saat, ICalismaBirimi birim) {
+        return new UreticiOdemesi(ureticiler, fisler, fisFiyatlari, kesintiler, avansDurumu, odemeler, saat, birim);
     }
 
     @Bean
-    IKesintiParametresiKayitlari kesintiParametresiKayitlari() {
-        return new BellekKesintiParametresiKayitlari();
+    IKesintiParametresiKayitlari kesintiParametresiKayitlari(DataSource ds) {
+        return new SqliteKesintiParametresiKayitlari(ds);
     }
 
     @Bean

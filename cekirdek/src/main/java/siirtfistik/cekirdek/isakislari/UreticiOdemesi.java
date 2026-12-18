@@ -9,6 +9,7 @@ import java.util.Objects;
 import siirtfistik.cekirdek.hesaplayicilar.FisTutari;
 import siirtfistik.cekirdek.hesaplayicilar.OdemeDokumu;
 import siirtfistik.cekirdek.hesaplayicilar.OdemeHesaplayici;
+import siirtfistik.cekirdek.kayitlar.ICalismaBirimi;
 import siirtfistik.cekirdek.kayitlar.IFisFiyatiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
@@ -43,9 +44,12 @@ public final class UreticiOdemesi {
     private final AvansDurumu avansDurumu;
     private final IOdemeKayitlari odemeler;
     private final Clock saat;
+    private final ICalismaBirimi birim;
 
+    /** @param birim ödeme ve fişlerin "Ödemeye Hazır" olması tek işlemde yazılır (K43) */
     public UreticiOdemesi(IUreticiKayitlari ureticiler, IKantarFisiKayitlari fisler, IFisFiyatiKayitlari fisFiyatlari,
-            IKesintiParametresiKayitlari kesintiler, AvansDurumu avansDurumu, IOdemeKayitlari odemeler, Clock saat) {
+            IKesintiParametresiKayitlari kesintiler, AvansDurumu avansDurumu, IOdemeKayitlari odemeler, Clock saat,
+            ICalismaBirimi birim) {
         this.ureticiler = Objects.requireNonNull(ureticiler, "ureticiler");
         this.fisler = Objects.requireNonNull(fisler, "fisler");
         this.fisFiyatlari = Objects.requireNonNull(fisFiyatlari, "fisFiyatlari");
@@ -53,6 +57,7 @@ public final class UreticiOdemesi {
         this.avansDurumu = Objects.requireNonNull(avansDurumu, "avansDurumu");
         this.odemeler = Objects.requireNonNull(odemeler, "odemeler");
         this.saat = Objects.requireNonNull(saat, "saat");
+        this.birim = Objects.requireNonNull(birim, "birim");
     }
 
     /** Üreticinin henüz ödenmemiş, fiyatlandırılmış fişleri (tartım sırasıyla). */
@@ -80,6 +85,10 @@ public final class UreticiOdemesi {
 
     /** @throws IsKuraliIhlali bir kural çiğnenirse; bu durumda hiçbir şey kaydedilmez */
     public OdemeSonucu kaydet(long ureticiId) {
+        return birim.tekIslemde(() -> kaydetIslemde(ureticiId));
+    }
+
+    private OdemeSonucu kaydetIslemde(long ureticiId) {
         List<KantarFisi> odenecek = odenecek(ureticiId);
         OdemeDokumu d = hesapla(ureticiId, odenecek);
         LocalDateTime simdi = LocalDateTime.now(saat).truncatedTo(ChronoUnit.SECONDS);

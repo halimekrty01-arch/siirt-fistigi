@@ -9,6 +9,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.degerler.Agirlik;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.YeniTartim;
@@ -30,8 +31,10 @@ class TaslakFisler {
     private final IKantarFisiKayitlari fisler;
     private final IUreticiKayitlari ureticiler;
     private final Clock saat;
+    private final TaslakVeriKarari karar;
 
-    TaslakFisler(IKantarFisiKayitlari fisler, IUreticiKayitlari ureticiler, Clock saat) {
+    TaslakFisler(TaslakVeriKarari karar, IKantarFisiKayitlari fisler, IUreticiKayitlari ureticiler, Clock saat) {
+        this.karar = karar;
         this.fisler = fisler;
         this.ureticiler = ureticiler;
         this.saat = saat;
@@ -40,6 +43,9 @@ class TaslakFisler {
     @EventListener(ApplicationReadyEvent.class)
     @Order(2)
     void yukle() {
+        if (!karar.yuklenecek()) {
+            return;   // veritabanında kayıt var (K43)
+        }
         LocalDate bugun = LocalDate.now(saat);
         LocalDateTime simdi = LocalDateTime.now(saat);
         tart(bugun.minusDays(3).atTime(LocalTime.of(9, 15)), 1, "1250.500", "15.933", "56 AB 101");

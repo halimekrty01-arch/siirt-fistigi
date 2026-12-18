@@ -76,8 +76,9 @@ class KaliteSiniflandirmaTest {
     private final FisListesi fisler = new FisListesi();
     private final AnalizListesi analizler = new AnalizListesi();
     private final GirisListesi girisler = new GirisListesi();
+    private final IslemSayaci islem = new IslemSayaci();
     private final KaliteSiniflandirma akis = new KaliteSiniflandirma(fisler, new SinifListesi(), analizler, girisler,
-            Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE));
+            Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE), islem);
 
     private static Agirlik kg(String s) {
         return Agirlik.kg(new BigDecimal(s));
@@ -114,6 +115,7 @@ class KaliteSiniflandirmaTest {
         assertEquals(FisDurumu.KALITE_BELIRLENDI, sonuc.fis().durum());
         assertEquals(FisDurumu.KALITE_BELIRLENDI, fisler.bul(1).orElseThrow().durum());   // kayıtta da ilerledi
         assertEquals(List.of(a), analizler.hepsi());
+        assertEquals(1, islem.sayi());   // analiz + fiş + depo girişi tek işlemde (K43)
     }
 
     @Test
@@ -158,6 +160,7 @@ class KaliteSiniflandirmaTest {
 
         NetAgirlikSonucu s = akis.onizle(1, yuzde("12.50"), yuzde("2"));
 
+        assertEquals(0, islem.sayi());
         assertEquals(kg("1055.555"), s.net());
         assertTrue(analizler.hepsi().isEmpty());
         assertTrue(girisler.hepsi().isEmpty());

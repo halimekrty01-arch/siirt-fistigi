@@ -86,8 +86,9 @@ class UreticiOdemesiTest {
     private final Avanslar avanslar = new Avanslar();
     private final Odemeler odemeler = new Odemeler();
     private final Kesintiler kesintiler = new Kesintiler();
+    private final IslemSayaci islem = new IslemSayaci();
     private final UreticiOdemesi akis = new UreticiOdemesi(new TekUretici(), fisler, fisFiyatlari, kesintiler,
-            new AvansDurumu(avanslar, odemeler), odemeler, Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE));
+            new AvansDurumu(avanslar, odemeler), odemeler, Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE), islem);
 
     private static Para tl(String s) {
         return Para.tl(new BigDecimal(s));
@@ -170,6 +171,7 @@ class UreticiOdemesiTest {
         Odeme o = akis.kaydet(1).odeme();
         assertEquals(Para.SIFIR, o.netOdeme());
         assertEquals(1, odemeler.liste.size());
+        assertEquals(1, islem.sayi());   // ödeme + fişler tek işlemde (K43)
 
         assertEquals(IsKuraliKodu.ODENECEK_FIS_YOK, hata(() -> akis.kaydet(1)));
         assertEquals(IsKuraliKodu.ODENECEK_FIS_YOK, hata(() -> akis.onizle(1)));
@@ -182,6 +184,7 @@ class UreticiOdemesiTest {
         kesintiler.ekle(new KesintiParametresi(1, "Stopaj", Oran.yuzde(new BigDecimal("2")), BUGUN, Optional.empty()));
 
         assertEquals(tl("980.00"), akis.onizle(1).netOdeme());
+        assertEquals(0, islem.sayi());
         assertTrue(odemeler.liste.isEmpty());
         assertEquals(FisDurumu.FIYATLANDI, fisler.bul(1).orElseThrow().durum());
     }

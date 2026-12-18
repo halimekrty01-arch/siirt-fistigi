@@ -8,6 +8,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.degerler.BirimFiyat;
 import siirtfistik.cekirdek.isakislari.FisFiyatlandirma;
 import siirtfistik.cekirdek.isakislari.FiyatGirisi;
@@ -33,8 +34,10 @@ class TaslakFiyatlar {
     private final FiyatGirisi fiyatGirisi;
     private final FisFiyatlandirma fiyatlandirma;
     private final Clock saat;
+    private final TaslakVeriKarari karar;
 
-    TaslakFiyatlar(FiyatGirisi fiyatGirisi, FisFiyatlandirma fiyatlandirma, Clock saat) {
+    TaslakFiyatlar(TaslakVeriKarari karar, FiyatGirisi fiyatGirisi, FisFiyatlandirma fiyatlandirma, Clock saat) {
+        this.karar = karar;
         this.fiyatGirisi = fiyatGirisi;
         this.fiyatlandirma = fiyatlandirma;
         this.saat = saat;
@@ -43,6 +46,9 @@ class TaslakFiyatlar {
     @EventListener(ApplicationReadyEvent.class)
     @Order(4)
     void yukle() {
+        if (!karar.yuklenecek()) {
+            return;   // veritabanında kayıt var (K43)
+        }
         LocalDate bugun = LocalDate.now(saat);
         for (int gunOnce = 3; gunOnce >= 1; gunOnce--) {
             LocalDate gun = bugun.minusDays(gunOnce);

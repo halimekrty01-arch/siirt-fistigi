@@ -64,7 +64,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K30 | ~~Thymeleaf~~ → K31. |
 | K31 | Arayüz `arayuz/`: React + TypeScript + Tailwind (Vite), veriyi Spring Boot api'den (`/api`) alır. `npm run gelistir` ikisini birden başlatır. |
 | K32 | Arayüzde iş hesabı yok; hesaplanmış her sayı api → cekirdek'ten. Model adları Türkçe (İngilizce eşleme belgede); `AdvanceDeduction` → `Avans` + `KesintiParametresi`. |
-| K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`, seçim `api/.../ortak/Yapilandirma`). Kayıt yapan uç nokta `IslemOzeti` döner, İşlem Günlüğü'ne yazar. Hata `{kod, mesaj, alan}`: iş kuralı 422, okunamayan istek 400. |
+| K33 | ~~Kayıtlar bellekte~~ → K43 (seçim `api/.../ortak/Yapilandirma`). Kayıt yapan uç nokta `IslemOzeti` döner, İşlem Günlüğü'ne yazar. Hata `{kod, mesaj, alan}`: iş kuralı 422, okunamayan istek 400. |
 | K34 | `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo`), `Iban` (mod-97), `Telefon` (cep); `ayristir` → `IsKuraliIhlali`; api dışarıya maskeli verir. |
 | K35 | Net iki aşamalı: `KantarFisi` (brüt, dara, tartım neti) → kalitede ayrı kayıt (kesin net). Fiş `durumGecmisi` tutar; yalnızca sonraki duruma (`FisDurumGecisi`). Otomatik net = api önizlemesi. |
 | K36 | `KaliteAnalizi` (fiş başına bir, tek sınıf); sınıf listesi parametre (`KaliteSinifi` kod/ad/aktif); fiyat çarpanı ve sınıf firesi modelde yok, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI`. |
@@ -99,16 +99,16 @@ Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (c
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
 - `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`, `FiyatBelirlemeKurali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`, `KesintiHesaplayici`, `OdemeHesaplayici`, `StokHesaplayici`, rapor: `Donem`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici`, `UreticiDokumuHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `AvansKaydi`, `AvansDurumu`, `KesintiParametresiGirisi`, `UreticiOdemesi`, `RaporHazirlama`), `kayitlar/` (`I...Kayitlari` arayüzleri)
-- `veri` — `sqlite/` (`Sqlite...Kayitlari` ×10, `SqliteVeritabani` bağlantı + şema, `SqliteCalismaBirimi`, `SqliteZaman`, `KimlikSayaci`; şema `resources/siirtfistik/veri/sema.sql`; K43), `bellek/` (eski bellek uygulamaları, K33; V3'te kalkacak)
-- `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`, `rapor/`: controller, istek/yanıt DTO'ları, TASLAK veri)
+- `veri` — `sqlite/` (`Sqlite...Kayitlari` ×10, `SqliteVeritabani` bağlantı + şema, `SqliteCalismaBirimi`, `SqliteZaman`, `KimlikSayaci`; şema `resources/siirtfistik/veri/sema.sql`; K43)
+- `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma ve veritabanı yeri, hata yanıtı, işlem özeti/günlüğü, `TaslakVeriKarari`: örnekler yalnızca boş veritabanına), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`, `rapor/`: controller, istek/yanıt DTO'ları, TASLAK veri)
 - `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi`, `RaporSayfasi`, `KayitSayfasi` (docs/*.md gösterimi, K42) …)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
-- Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …); `KayitlarSozlesmeTest` aynı testleri bellek ve SQLite kayıtlarında koşar
+- Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …); `KayitlarSozlesmeTest` kayıt sınıflarının sözleşmesi (SQLite); `KaliciVeritabaniTest` kapat-aç kalıcılığı
 
 Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - `.\mvnw.cmd verify` — tüm modülleri derler, tüm testleri çalıştırır
 - `.\mvnw.cmd -pl cekirdek test` — yalnızca cekirdek testleri
-- `npm install` (ilk kez), sonra `npm run gelistir` — api (8080) + arayüz (http://localhost:5173)
+- `npm install` (ilk kez), sonra `npm run gelistir` — api (8080) + arayüz (http://localhost:5173); veriler proje kökündeki `siirtfistik.db`'de (silinirse TASLAK VERİ ile yeniden başlar)
 - `npm run derle` — arayüzü tip kontrolüyle derler
 
 ## Teknoloji

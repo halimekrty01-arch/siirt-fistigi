@@ -37,15 +37,17 @@ import siirtfistik.cekirdek.model.Uretici;
 import siirtfistik.veri.sqlite.SqliteVeritabani;
 
 /**
- * Kayıt sınıflarının sözleşmesi (K43): aynı testler bellek ve SQLite
- * uygulamalarında koşar. İkisi de geçiyorsa SQLite'a geçiş davranışı
- * değiştirmez. Değerler yazılıp okununca birebir aynı dönmeli (kuruş, gram,
- * baz puan, nanosaniye dahil).
+ * Kayıt sınıflarının sözleşmesi (K43): {@code I...Kayitlari} arayüzlerinin
+ * söz verdiği davranış (sıralama, tekillik, güncelleme). V2'de aynı testler
+ * eski bellek sınıflarında da geçti; SQLite'a geçiş davranışı değiştirmedi.
+ * Bellek sınıfları V3'te kaldırıldı; parametre yapısı yeni bir uygulama
+ * eklenirse aynı testlerden geçsin diye duruyor. Değerler yazılıp okununca
+ * birebir aynı dönmeli (kuruş, gram, baz puan, nanosaniye dahil).
  */
 class KayitlarSozlesmeTest {
 
     static Stream<KayitOrtami> ortamlar() {
-        return Stream.of(KayitOrtami.bellek(), KayitOrtami.sqlite());
+        return Stream.of(KayitOrtami.sqlite());
     }
 
     private static final LocalDateTime ZAMAN = LocalDateTime.of(2026, 12, 18, 10, 15, 30, 123_456_789);

@@ -46,7 +46,7 @@ açıklayıp canlı değiştirebilmek).
 | K30 | Prototip arayüz `arayuz` modülünde, Spring MVC + Thymeleaf | Uyum, Sorumluluk | 2026-12-16 | Değiştirildi → K31 |
 | K31 | Arayüz React + TypeScript + Tailwind (Vite) `arayuz/` klasöründe; veriyi Spring Boot api'den alır; `npm run gelistir` ikisini birden başlatır | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K32 | Arayüz hiçbir iş hesabı yapmaz; gösterdiği her hesaplanmış sayı api üzerinden cekirdek'ten gelir. Model adları Türkçe (K2), İngilizce eşlemesi belgede | Görünmezlik, Değişkenlik | 2026-12-16 | Geçerli |
-| K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Geçerli |
+| K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Saklama kısmı değiştirildi → K43; işlem özeti ve hata biçimi geçerli |
 | K34 | Üretici kimlik ve iletişim bilgileri değer tipleriyle: `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo` 10 hane), `Iban` (mod-97), `Telefon` (cep); dışarıya maskeli | Karmaşıklık, Uyum | 2026-12-16 | Geçerli |
 | K35 | Net ağırlık iki aşamalı: kantarda `KantarFisi` (brüt, dara, tartım neti), kalitede ayrı kayıt (nem, yabancı madde, sınıf, kesin net). Fişin durum geçmişi var; durum yalnızca bir sonrakine ilerler (`FisDurumGecisi`). "Otomatik net" api önizlemesinden | Değişkenlik, Görünmezlik, Karmaşıklık | 2026-12-18 | Geçerli |
 | K36 | Kalite: `KaliteAnalizi` kaydı (fiş başına bir, tek sınıf); sınıf listesi parametre kaydı (`KaliteSinifi` kod/ad/aktif), koda yazılmaz; fiyat çarpanı ve sınıf firesi modele eklenmez, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI` | Değişkenlik, Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
@@ -56,7 +56,7 @@ açıklayıp canlı değiştirebilmek).
 | K40 | Depo: giriş kalite analizi kaydedilince (`KaliteSiniflandirma`), kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen tartım neti); çıkış ve depo firesi AÇIK | Karmaşıklık, Uyum, Değişkenlik | 2026-12-18 | Geçerli |
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 | K42 | Gereksinim ve Belirsizlik Kaydı ekranı `docs/*.md`'yi Vite ile derlemede okur (kopya yok, API'siz); Markdown `react-markdown` + `remark-gfm`; etiketler rozet, S/K/Gİ başlıkları kısa adres; sayfa ayrı parça | Görünmezlik, Sorumluluk | 2026-12-18 | Geçerli |
-| K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli (V1, V2; V3 sürüyor) |
+| K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -601,6 +601,10 @@ açıklayıp canlı değiştirebilmek).
 - **Tarih:** 2026-12-16
 
 ### K33 — Bellek kayıtları, işlem özeti, hata yanıtı
+> **Saklama kısmı K43 ile değiştirildi (2026-12-18):** kayıtlar artık SQLite'ta,
+> bellek sınıfları kaldırıldı. İşlem özeti, İşlem Günlüğü (hâlâ bellekte) ve
+> hata biçimi aynen geçerli.
+
 - **Karar:**
   - `I...Kayitlari` arayüzlerinin ilk uygulamaları bellekte
     (`veri/src/main/java/siirtfistik/veri/bellek/`). Uygulama kapanınca veri
@@ -885,7 +889,18 @@ açıklayıp canlı değiştirebilmek).
     sınıflarında koşar; değerler kuruş/gram/baz puan/nanosaniyeye kadar aynı
     dönmeli.
   - Alt adımlar: V1 altyapı (bu karar), V2 on `Sqlite...Kayitlari` sınıfı,
-    V3 geçiş (bellek sınıfları kaldırılır, TASLAK yalnızca boş veritabanına).
+    V3 geçiş.
+  - V3: `Yapilandirma` SQLite kayıtlarını bağlar; veritabanının yeri
+    `siirtfistik.veritabani` ayarı (varsayılan `siirtfistik.db`; `npm run
+    gelistir` proje kökündeki dosyayı verir; API testlerinde `:bellek:`).
+    Çok kayda yazan üç iş akışı (`KaliteSiniflandirma.kaydet`,
+    `FisFiyatlandirma.fiyatlandir`, `UreticiOdemesi.kaydet`) denetimler dahil
+    tek işlemde çalışır. TASLAK VERİ yalnızca veritabanı boşken (hiç üretici
+    yokken) yüklenir (`TaslakVeriKarari`); örnekleri baştan istemek için
+    dosya silinir. Bellek sınıfları kaldırıldı. İşlem Günlüğü bellekte kalır
+    (K33: denetim izi değildir); uygulama kapanınca boşalır.
+  - Bağlantı havuzu yok: işlem dışındaki her sorgu yeni bağlantı açar; tek
+    kullanıcılı prototip için yeterli, çok kullanıcıda havuz gerekir.
 - **Gerekçe:** Modeller değiştirilemez `record`; JPA bunlar için ikinci bir
   sınıf ve eşleme ister (≈20 dosya) ve SQLite'ı yalnızca topluluk lehçesiyle
   destekler. Açık SQL'de neyin nasıl yazıldığı kodda görünür; sözlü savunmada
@@ -944,7 +959,7 @@ açıklayıp canlı değiştirebilmek).
 | Telefon | Yalnız cep (5 ile başlayan 10 hane) | `Telefon.ayristir` | S21 |
 | IBAN | Yalnız TR IBAN'ı | `Iban.ayristir` | S21 |
 | Maskeleme | Kimlik no ve IBAN api'den her zaman maskeli çıkar | `UreticiYaniti` | S21 |
-| Saklama | Kayıtlar bellekte; uygulama kapanınca silinir | `veri/.../bellek/`, `Yapilandirma` | — (K33) |
+| Saklama | Kayıtlar yerel SQLite dosyasında (tek kullanıcı); İşlem Günlüğü bellekte | `Yapilandirma.veritabani`, `IslemGunlugu` | — (K33, K43) |
 | Aynı gün birden fazla tartım | Serbest; her tartım ayrı fiş, birleştirilmez; ekranda "müşteri onayına tabi" notu | `KantarTartimi` | S15 |
 | Tartım zamanı | Sunucu saatinden otomatik, Türkiye saati, saniyeye kırpılır; elle ya da geçmiş tarihli girilemez | `Yapilandirma.saat`, `KantarTartimi` | S16 |
 | Fiş durumları | Dört durum; kayıtta otomatik "Kalite Bekliyor"; yalnızca ileri, tek adım; iptal/düzeltme yok | `FisDurumu`, `FisDurumGecisi`, `KantarTartimi` | S24 |

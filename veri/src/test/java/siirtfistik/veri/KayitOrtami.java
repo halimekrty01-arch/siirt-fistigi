@@ -11,16 +11,6 @@ import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IOdemeKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
-import siirtfistik.veri.bellek.BellekAvansKayitlari;
-import siirtfistik.veri.bellek.BellekDepoGirisiKayitlari;
-import siirtfistik.veri.bellek.BellekFisFiyatiKayitlari;
-import siirtfistik.veri.bellek.BellekGunlukFiyatKayitlari;
-import siirtfistik.veri.bellek.BellekKaliteAnaliziKayitlari;
-import siirtfistik.veri.bellek.BellekKaliteSinifiKayitlari;
-import siirtfistik.veri.bellek.BellekKantarFisiKayitlari;
-import siirtfistik.veri.bellek.BellekKesintiParametresiKayitlari;
-import siirtfistik.veri.bellek.BellekOdemeKayitlari;
-import siirtfistik.veri.bellek.BellekUreticiKayitlari;
 import siirtfistik.veri.sqlite.SqliteAvansKayitlari;
 import siirtfistik.veri.sqlite.SqliteDepoGirisiKayitlari;
 import siirtfistik.veri.sqlite.SqliteFisFiyatiKayitlari;
@@ -33,7 +23,7 @@ import siirtfistik.veri.sqlite.SqliteOdemeKayitlari;
 import siirtfistik.veri.sqlite.SqliteUreticiKayitlari;
 import siirtfistik.veri.sqlite.SqliteVeritabani;
 
-/** Bir uygulama ailesinin on kayıt sınıfı: ya hepsi bellek ya hepsi SQLite. */
+/** Aynı veritabanını paylaşan on SQLite kayıt sınıfı. */
 record KayitOrtami(String ad, IUreticiKayitlari ureticiler, IKantarFisiKayitlari fisler,
         IKaliteSinifiKayitlari siniflar, IKaliteAnaliziKayitlari analizler, IGunlukFiyatKayitlari gunlukFiyatlar,
         IFisFiyatiKayitlari fisFiyatlari, IAvansKayitlari avanslar, IKesintiParametresiKayitlari kesintiler,
@@ -42,13 +32,6 @@ record KayitOrtami(String ad, IUreticiKayitlari ureticiler, IKantarFisiKayitlari
     @Override
     public String toString() {
         return ad;
-    }
-
-    static KayitOrtami bellek() {
-        return new KayitOrtami("bellek", new BellekUreticiKayitlari(), new BellekKantarFisiKayitlari(),
-                new BellekKaliteSinifiKayitlari(), new BellekKaliteAnaliziKayitlari(), new BellekGunlukFiyatKayitlari(),
-                new BellekFisFiyatiKayitlari(), new BellekAvansKayitlari(), new BellekKesintiParametresiKayitlari(),
-                new BellekOdemeKayitlari(), new BellekDepoGirisiKayitlari());
     }
 
     static KayitOrtami sqlite() {

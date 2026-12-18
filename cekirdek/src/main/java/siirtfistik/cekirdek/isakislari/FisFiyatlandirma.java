@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
+import siirtfistik.cekirdek.kayitlar.ICalismaBirimi;
 import siirtfistik.cekirdek.kayitlar.IFisFiyatiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IGunlukFiyatKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
@@ -38,14 +39,17 @@ public final class FisFiyatlandirma {
     private final IGunlukFiyatKayitlari gunlukFiyatlar;
     private final IFisFiyatiKayitlari fisFiyatlari;
     private final Clock saat;
+    private final ICalismaBirimi birim;
 
+    /** @param birim fiş fiyatı ve fiş durumu tek işlemde yazılır (K43) */
     public FisFiyatlandirma(IKantarFisiKayitlari fisler, IKaliteAnaliziKayitlari analizler,
-            IGunlukFiyatKayitlari gunlukFiyatlar, IFisFiyatiKayitlari fisFiyatlari, Clock saat) {
+            IGunlukFiyatKayitlari gunlukFiyatlar, IFisFiyatiKayitlari fisFiyatlari, Clock saat, ICalismaBirimi birim) {
         this.fisler = Objects.requireNonNull(fisler, "fisler");
         this.analizler = Objects.requireNonNull(analizler, "analizler");
         this.gunlukFiyatlar = Objects.requireNonNull(gunlukFiyatlar, "gunlukFiyatlar");
         this.fisFiyatlari = Objects.requireNonNull(fisFiyatlari, "fisFiyatlari");
         this.saat = Objects.requireNonNull(saat, "saat");
+        this.birim = Objects.requireNonNull(birim, "birim");
     }
 
     /**
@@ -59,6 +63,10 @@ public final class FisFiyatlandirma {
 
     /** @throws IsKuraliIhlali bir kural çiğnenirse; bu durumda hiçbir şey kaydedilmez */
     public FiyatlandirmaSonucu fiyatlandir(long fisId) {
+        return birim.tekIslemde(() -> fiyatlandirIslemde(fisId));
+    }
+
+    private FiyatlandirmaSonucu fiyatlandirIslemde(long fisId) {
         KantarFisi fis = fis(fisId);
         LocalDateTime simdi = simdi();
         FisFiyati fiyat = hesapla(fis, simdi);

@@ -3,8 +3,7 @@
   veri: veritabanı erişimi. cekirdek'teki I...Kayitlari arayüzlerini uygular,
   SQLite'a açık SQL ile yazar (sqlite/, K43): Spring JDBC (JdbcClient, işlem
   yönetimi) + SQLite sürücüsü. Spring Boot'un otomatik yapılandırması burada
-  yok; bağlantıyı api/.../Yapilandirma kurar. Eski bellek uygulamaları:
-  bellek/ (K33; V3'te kaldırılacak).
+  yok; bağlantıyı api/.../Yapilandirma kurar.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

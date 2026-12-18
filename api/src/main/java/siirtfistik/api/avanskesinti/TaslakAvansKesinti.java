@@ -8,6 +8,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.degerler.Para;
 import siirtfistik.cekirdek.isakislari.AvansKaydi;
@@ -30,8 +31,10 @@ class TaslakAvansKesinti {
     private final KesintiParametresiGirisi kesintiler;
     private final AvansKaydi avanslar;
     private final Clock saat;
+    private final TaslakVeriKarari karar;
 
-    TaslakAvansKesinti(KesintiParametresiGirisi kesintiler, AvansKaydi avanslar, Clock saat) {
+    TaslakAvansKesinti(TaslakVeriKarari karar, KesintiParametresiGirisi kesintiler, AvansKaydi avanslar, Clock saat) {
+        this.karar = karar;
         this.kesintiler = kesintiler;
         this.avanslar = avanslar;
         this.saat = saat;
@@ -40,6 +43,9 @@ class TaslakAvansKesinti {
     @EventListener(ApplicationReadyEvent.class)
     @Order(5)
     void yukle() {
+        if (!karar.yuklenecek()) {
+            return;   // veritabanında kayıt var (K43)
+        }
         LocalDate bugun = LocalDate.now(saat);
         LocalDate yilBasi = bugun.withDayOfYear(1).minusYears(1);
         LocalDate degisim = bugun.minusDays(30);

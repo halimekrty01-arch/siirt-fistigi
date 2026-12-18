@@ -37,8 +37,9 @@ class FisFiyatlandirmaTest {
     private final FiyatTestKayitlari.Analizler analizler = new FiyatTestKayitlari.Analizler();
     private final FiyatTestKayitlari.GunlukFiyatlar gunluk = new FiyatTestKayitlari.GunlukFiyatlar();
     private final FiyatTestKayitlari.FisFiyatlari fisFiyatlari = new FiyatTestKayitlari.FisFiyatlari();
+    private final IslemSayaci islem = new IslemSayaci();
     private final FisFiyatlandirma akis = new FisFiyatlandirma(fisler, analizler, gunluk, fisFiyatlari,
-            Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE));
+            Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE), islem);
 
     private static Agirlik kg(String s) {
         return Agirlik.kg(new BigDecimal(s));
@@ -74,6 +75,7 @@ class FisFiyatlandirmaTest {
         assertEquals(FisDurumu.FIYATLANDI, s.fis().durum());
         assertEquals(FisDurumu.FIYATLANDI, fisler.bul(1).orElseThrow().durum());
         assertEquals(SIMDI, s.fis().durumGecmisi().get(3).zaman());
+        assertEquals(1, islem.sayi());   // fiyat + fiş durumu tek işlemde (K43)
     }
 
     @Test
@@ -94,6 +96,7 @@ class FisFiyatlandirmaTest {
         gunluk.ekle(new GunlukFiyat(TESLIM, "ANA_CITLAK_1", tlKg("285.50")));
 
         assertEquals(Para.tl(new BigDecimal("301360.95")), akis.onizle(1).tutar());
+        assertEquals(0, islem.sayi());
         assertTrue(fisFiyatlari.liste.isEmpty());
         assertEquals(FisDurumu.KALITE_BELIRLENDI, fisler.bul(1).orElseThrow().durum());
     }
