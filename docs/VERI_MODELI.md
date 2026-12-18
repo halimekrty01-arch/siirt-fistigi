@@ -151,7 +151,10 @@ Aynı tür (büyük/küçük harf farkı yok sayılarak) için aralıklar çakı
 | `avansMahsuplari` | `List<AvansMahsubu>` | `avansId`, `tutar` |
 | `netOdeme` | `Para` | |
 
-**Bilerek eksik (AÇIK):** ödeme durumu ve onay (S20).
+Ödeme değişmez (güncelleme, silme yok). Fişler ödenince "Ödemeye Hazır" olur.
+Ödemenin tek durumu "hesaplandı" — VARSAYIM (S20, K39); API `durum` alanında
+sabit "HESAPLANDI" verir, modelde alan yok.
+**Bilerek eksik (AÇIK):** onay, "ödendi", iptal/düzeltme (S20, S28).
 
 ### `DepoGirisi` — Gİ-19
 | Alan | Tip | Açıklama |

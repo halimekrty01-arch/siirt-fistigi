@@ -12,7 +12,9 @@ import siirtfistik.cekirdek.isakislari.FiyatGirisi;
 import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
+import siirtfistik.cekirdek.isakislari.UreticiOdemesi;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
+import siirtfistik.cekirdek.kayitlar.IOdemeKayitlari;
 import siirtfistik.cekirdek.kayitlar.IFisFiyatiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IGunlukFiyatKayitlari;
@@ -21,6 +23,7 @@ import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
 import siirtfistik.veri.bellek.BellekAvansKayitlari;
+import siirtfistik.veri.bellek.BellekOdemeKayitlari;
 import siirtfistik.veri.bellek.BellekFisFiyatiKayitlari;
 import siirtfistik.veri.bellek.BellekKesintiParametresiKayitlari;
 import siirtfistik.veri.bellek.BellekGunlukFiyatKayitlari;
@@ -113,8 +116,20 @@ class Yapilandirma {
     }
 
     @Bean
-    AvansDurumu avansDurumu(IAvansKayitlari avanslar) {
-        return new AvansDurumu(avanslar);
+    AvansDurumu avansDurumu(IAvansKayitlari avanslar, IOdemeKayitlari odemeler) {
+        return new AvansDurumu(avanslar, odemeler);
+    }
+
+    @Bean
+    IOdemeKayitlari odemeKayitlari() {
+        return new BellekOdemeKayitlari();
+    }
+
+    @Bean
+    UreticiOdemesi ureticiOdemesi(IUreticiKayitlari ureticiler, IKantarFisiKayitlari fisler,
+            IFisFiyatiKayitlari fisFiyatlari, IKesintiParametresiKayitlari kesintiler, AvansDurumu avansDurumu,
+            IOdemeKayitlari odemeler, Clock saat) {
+        return new UreticiOdemesi(ureticiler, fisler, fisFiyatlari, kesintiler, avansDurumu, odemeler, saat);
     }
 
     @Bean

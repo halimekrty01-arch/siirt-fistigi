@@ -62,7 +62,7 @@ kural değiştirilir ve testi güncellenir.
 | S17 | "Fire" sözcüğünün anlamı | Sözcüksel | AÇIK | VARSAYIM (DOĞRULANMALI): fire = yabancı madde | `NetAgirlikHesaplayici` |
 | S18 | "Avans" nakit mi, ayni mi? | Sözcüksel, Eksiklik | AÇIK | — | Avans ve kesintiler |
 | S19 | Muğlak nitelik ifadeleri | Muğlaklık | AÇIK | Ölçülebilir öneriler | İşlevsel olmayan gereksinimler |
-| S20 | Ödeme durumları ve onay | Eksiklik | AÇIK | — | Ödeme |
+| S20 | Ödeme durumları ve onay | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): tek durum "hesaplandı"; fişler "Ödemeye Hazır" | Ödeme |
 | S21 | Üreticinin kişisel ve ödeme bilgileri (KVKK) | Eksiklik | AÇIK | — | Üretici kaydı, kısıtlar |
 | S22 | Kullanıcı rolleri ve sorumlulukları | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): PAYDASLAR.md'deki 5 rol | Paydaşlar, yetki, ekranlar |
 | S23 | Müstahsil makbuzu düzenlenecek mi? | Eksiklik | AÇIK | — | Ödeme, raporlama |
@@ -298,7 +298,9 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K16: kesintiler önce, ödeme brütü
   üzerinden; net ödeme en az 0; kalan avans açık kalır; mahsup en eski avanstan
   başlar; faiz yok; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır.
-- **Etkilediği yer:** `OdemeHesaplayici`, `OdemeServisi`.
+  M6 (K39): `OdemeHesaplayici` (aynı gün verilen avanslarda küçük avans no önce);
+  avansın kalanı = tutar − önceki ödemelerdeki mahsuplar (`AvansDurumu`).
+- **Etkilediği yer:** `OdemeHesaplayici`, `AvansDurumu`, `UreticiOdemesi`.
 
 ### S17 — "Fire" sözcüğünün anlamı
 - **İlgili ifade / kural:** Tasarımda kullanılan "yabancı madde / fire düşümü" (K16).
@@ -351,8 +353,10 @@ kural değiştirilir ve testi güncellenir.
   ilk iki teslimat ödenebilir mi?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): üreticinin ödenmemiş fişlerinin
-  hepsi tek seferde ödenir.
-- **Etkilediği yer:** `OdemeServisi`, ödeme ekranı.
+  hepsi tek seferde ödenir. M6 (K39): "ödenmemiş" = "Fiyatlandı" durumunda;
+  kalitesi ya da fiyatı belirlenmemiş fiş bu ödemeye girmez, bekler, ekranda
+  nedeniyle gösterilir. Ödeme tarihi bugündür; geçmiş tarihli ödeme yok.
+- **Etkilediği yer:** `UreticiOdemesi`, ödeme ekranı.
 
 ### S20 — Ödeme durumları ve onay
 - **İlgili ifade / kural:** "Ödeme ... durum takibi."
@@ -365,8 +369,11 @@ kural değiştirilir ve testi güncellenir.
   üretici fişteki nem oranına itiraz etti. Ödeme hangi durumda bekler, kim
   düzeltir, düzeltmenin izi nasıl kalır?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** —
-- **Etkilediği yer:** Ödeme modeli ve ekranı.
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M6 (K39, kullanıcı kararı
+  2026-12-18): ödeme kaydedilince fişler "Ödemeye Hazır" olur; ödeme kaydının
+  tek durumu "hesaplandı". Onay, "ödendi", banka havalesi ve iptal AÇIK (→ S28).
+  Gelirse durum fişe değil ödeme kaydına eklenir; fiş akışı değişmez.
+- **Etkilediği yer:** Ödeme modeli ve ekranı, `UreticiOdemesi`.
 
 ## H. Depo stoku
 
@@ -575,3 +582,22 @@ kural değiştirilir ve testi güncellenir.
   bitiş tarihi verilebilir ("Bitir"). Avans tarihi geçmişe serbest, geleceğe
   yasak. Düzeltme/iptal akışı AÇIK.
 - **Etkilediği yer:** `AvansKaydi`, `KesintiParametresiGirisi`, ödeme.
+
+## P. Ödeme (M6'dan)
+
+### S28 — Kaydedilmiş ödemenin iptali ve düzeltilmesi (→ S20, S27)
+- **İlgili ifade / kural:** "Ödeme ... durum takibi"; Gİ-17, Gİ-18.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Ödeme iptal edilir (iz kalır); fişler "Fiyatlandı"ya, mahsup edilen avanslar açığa döner; yeni ödeme hesaplanır.
+  2. Ödeme silinmez; fark için ayrı bir düzeltme ödemesi (eksi/artı) girilir.
+  3. Yalnızca "ödendi" olmamış (havalesi yapılmamış) ödeme iptal edilebilir.
+  4. Yanlış fiyat/nem nedeniyle değişen fiş tutarı ödemeye nasıl yansır?
+- **Senaryo sorusu:** "Ahmet Bey'in ödemesi kaydedildi, avansları mahsup
+  edildi. Ertesi gün fişlerden birinin fiyatının yanlış girildiği anlaşıldı.
+  Ödemeyi geri mi alırsınız, yoksa farkı sonraki ödemede mi düşersiniz? Havale
+  yapılmışsa ne değişir?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M6 (K39): kaydedilmiş ödeme
+  değiştirilemez, silinemez, iptal edilemez; iptal/düzeltme akışı AÇIK.
+- **Etkilediği yer:** `UreticiOdemesi`, `IOdemeKayitlari`, ödeme ekranı.

@@ -61,6 +61,7 @@ class HataYakalayici {
             case KESINTI_TOPLAMI_BRUTU_ASIYOR -> "brut";
             case AVANS_TUTARI_GECERSIZ -> "tutar";
             case AVANS_TARIHI_GELECEKTE -> "verilisTarihi";
+            case ODENECEK_FIS_YOK -> "ureticiId";
         };
     }
 }

@@ -1,26 +1,55 @@
 package siirtfistik.cekirdek.isakislari;
 
+import java.util.List;
 import java.util.Objects;
 import siirtfistik.cekirdek.degerler.Para;
+import siirtfistik.cekirdek.hesaplayicilar.AcikAvans;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
+import siirtfistik.cekirdek.kayitlar.IOdemeKayitlari;
 import siirtfistik.cekirdek.model.Avans;
+import siirtfistik.cekirdek.model.Odeme;
 
 /**
- * Üreticinin açık (henüz mahsup edilmemiş) avans toplamı (Gİ-12; K38).
- *
- * <p>Ödeme modülü (M6) henüz yok, hiçbir avans mahsup edilmedi: açık avans =
- * verilen avansların toplamı. Mahsup gelince yalnızca bu sınıf değişir
- * (ödemelerin {@code avansMahsuplari} toplamı düşülür).
+ * Üreticinin avans durumu (Gİ-12, Gİ-16; K38, K39): her avansın kalanı =
+ * avans tutarı − önceki ödemelerde ondan mahsup edilenler. Mahsup edilen
+ * tutar avansta saklanmaz, ödemelerin {@code avansMahsuplari}'ndan çıkar.
  */
 public final class AvansDurumu {
 
     private final IAvansKayitlari avanslar;
+    private final IOdemeKayitlari odemeler;
 
-    public AvansDurumu(IAvansKayitlari avanslar) {
+    public AvansDurumu(IAvansKayitlari avanslar, IOdemeKayitlari odemeler) {
         this.avanslar = Objects.requireNonNull(avanslar, "avanslar");
+        this.odemeler = Objects.requireNonNull(odemeler, "odemeler");
+    }
+
+    /** Kalanı sıfırdan büyük avanslar, veriliş tarihine göre (en eski başta). */
+    public List<AcikAvans> acikAvanslar(long ureticiId) {
+        List<Odeme> gecmis = odemeler.ureticininOdemeleri(ureticiId);
+        return avanslar.ureticininAvanslari(ureticiId).stream()
+                .map(a -> new AcikAvans(a.id(), a.verilisTarihi(), a.tutar().cikar(mahsupEdilen(a, gecmis))))
+                .filter(a -> a.kalan().buyuktur(Para.SIFIR))
+                .toList();
     }
 
     public Para acikAvansToplami(long ureticiId) {
-        return Para.hepsiniTopla(avanslar.ureticininAvanslari(ureticiId).stream().map(Avans::tutar).toList());
+        return Para.hepsiniTopla(acikAvanslar(ureticiId).stream().map(AcikAvans::kalan).toList());
+    }
+
+    /** Bu üreticinin avanslarından bugüne kadar mahsup edilen toplam. */
+    public Para mahsupEdilenToplam(long ureticiId) {
+        return Para.hepsiniTopla(odemeler.ureticininOdemeleri(ureticiId).stream()
+                .flatMap(o -> o.avansMahsuplari().stream())
+                .map(Odeme.AvansMahsubu::tutar)
+                .toList());
+    }
+
+    private static Para mahsupEdilen(Avans a, List<Odeme> gecmis) {
+        return Para.hepsiniTopla(gecmis.stream()
+                .flatMap(o -> o.avansMahsuplari().stream())
+                .filter(m -> m.avansId() == a.id())
+                .map(Odeme.AvansMahsubu::tutar)
+                .toList());
     }
 }

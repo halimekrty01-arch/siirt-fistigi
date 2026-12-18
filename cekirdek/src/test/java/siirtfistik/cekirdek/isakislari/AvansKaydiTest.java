@@ -49,6 +49,8 @@ class AvansKaydiTest {
         @Override public List<Avans> hepsi() { return List.copyOf(liste); }
     }
 
+    private static final UreticiOdemesiTest.Odemeler BOS_ODEMELER = new UreticiOdemesiTest.Odemeler();
+
     private final AvansListesi avanslar = new AvansListesi();
     private final AvansKaydi akis = new AvansKaydi(new TekUretici(), avanslar,
             Clock.fixed(BUGUN.atTime(23, 59).atZone(BOLGE).toInstant(), BOLGE));
@@ -67,8 +69,8 @@ class AvansKaydiTest {
         akis.kaydet(new YeniAvans(1, BUGUN, tl("4000.50")));
 
         assertEquals(new Avans(1, 1, LocalDate.of(2026, 3, 10), tl("6000")), mart);
-        assertEquals(tl("10000.50"), new AvansDurumu(avanslar).acikAvansToplami(1));
-        assertEquals(Para.SIFIR, new AvansDurumu(avanslar).acikAvansToplami(2));
+        assertEquals(tl("10000.50"), new AvansDurumu(avanslar, BOS_ODEMELER).acikAvansToplami(1));
+        assertEquals(Para.SIFIR, new AvansDurumu(avanslar, BOS_ODEMELER).acikAvansToplami(2));
     }
 
     @Test

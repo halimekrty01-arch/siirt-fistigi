@@ -32,8 +32,9 @@ export function IslemOzetiPaneli({ ozet, kapat }: { ozet: IslemOzeti; kapat?: ()
           <h4 className="font-medium">Yazılan alanlar</h4>
           <table className="mt-1 w-full">
             <tbody>
-              {ozet.alanlar.map((a) => (
-                <tr key={a.alan} className="border-t border-emerald-200">
+              {/* Aynı alan birden çok satırda olabilir (ör. Odeme.kesintiler); anahtar sıra numarasıyla. */}
+              {ozet.alanlar.map((a, i) => (
+                <tr key={`${i}-${a.alan}`} className="border-t border-emerald-200">
                   <td className="py-0.5 pr-2 font-mono text-xs">{a.alan}</td>
                   <td className="py-0.5">{a.deger}</td>
                 </tr>

@@ -17,9 +17,7 @@ export const DURUM_ADI: Record<FisDurumu, string> = {
 const SIRA: FisDurumu[] = ['TARTILDI', 'KALITE_BEKLIYOR', 'KALITE_BELIRLENDI', 'FIYATLANDI', 'ODEMEYE_HAZIR'];
 
 /** Henüz yazılmamış modüllere bağlı adımlar. */
-const ACIK: Partial<Record<FisDurumu, string>> = {
-  ODEMEYE_HAZIR: 'Ödeme modülü',
-};
+const ACIK: Partial<Record<FisDurumu, string>> = {};
 
 export function DurumRozeti({ durum }: { durum: FisDurumu }) {
   const renk =

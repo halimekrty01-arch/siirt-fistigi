@@ -101,4 +101,9 @@ public enum IsKuraliKodu {
 
     /** Avans veriliş tarihi bugünden sonra (VARSAYIM). */
     AVANS_TARIHI_GELECEKTE,
+
+    // --- Ödeme (Gİ-15, Gİ-16, Gİ-17; K39) ---
+
+    /** Üreticinin ödenecek ("Fiyatlandı" durumunda) fişi yok. */
+    ODENECEK_FIS_YOK,
 }

@@ -199,7 +199,7 @@ export interface KesintiSatiri {
   tutar: ParaMetni;
 }
 
-/** Üreticinin açık avansı (K38); mahsup Ödeme modülünde, şimdilik hep "0.00". */
+/** Üreticinin açık avansı (K38, K39); mahsupEdilen = önceki ödemelerde düşülen toplam. */
 export interface AvansDurumu {
   ureticiId: number;
   avansSayisi: number;
@@ -236,16 +236,58 @@ export interface AvansMahsubu {
   tutar: ParaMetni;
 }
 
-/** Payment. Ödeme durumu AÇIK (S20). */
+/** Ödemeye giren fiş ve tutarı (fiyatlandırmada bir kez yuvarlandı). */
+export interface FisTutari {
+  fisId: number;
+  tutar: ParaMetni;
+}
+
+/**
+ * Payment (K39). `durum` her zaman "HESAPLANDI": onay, "ödendi" ve iptal AÇIK
+ * (S20, S28). Toplamlar burada hesaplanmaz (K32).
+ */
 export interface Odeme {
   id: number;
   ureticiId: number;
   odemeTarihi: TarihMetni;
-  fisIdleri: number[];
+  durum: 'HESAPLANDI';
+  fisler: FisTutari[];
   odemeBrutu: ParaMetni;
   kesintiler: KesintiSatiri[];
   avansMahsuplari: AvansMahsubu[];
   netOdeme: ParaMetni;
+}
+
+/** Kaydetmeden döküm: K16 zincirinin her halkası, API'den (Gİ-15). */
+export interface OdemeDokumu {
+  ureticiId: number;
+  odemeTarihi: TarihMetni;
+  fisler: FisTutari[];
+  odemeBrutu: ParaMetni;
+  kesintiler: KesintiSatiri[];
+  kesintiToplami: ParaMetni;
+  netAlacak: ParaMetni;
+  avansMahsuplari: AvansMahsubu[];
+  mahsupToplami: ParaMetni;
+  netOdeme: ParaMetni;
+}
+
+/** Ödemeye girmeyen (kalite ya da fiyat bekleyen) fiş. */
+export interface BekleyenFis {
+  fisId: number;
+  tartimZamani: ZamanMetni;
+  durum: FisDurumu;
+  neden: string;
+}
+
+/** Üretici kartı ve Ödeme ekranı için özet; netOdeme hesaplanamıyorsa null, nedeni aciklama'da. */
+export interface HesapOzeti {
+  ureticiId: number;
+  odenecekFisSayisi: number;
+  bekleyenFisSayisi: number;
+  acikAvans: ParaMetni;
+  netOdeme: ParaMetni | null;
+  aciklama: string | null;
 }
 
 /** WarehouseStock'un giriş hareketi. Çıkışlar AÇIK (S12). */

@@ -11,7 +11,7 @@ import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { Etiket } from '../bilesenler/Etiket';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
-import type { AvansDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
+import type { AvansDurumu, FisFiyati, HesapOzeti, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
   { deger: 'URETICI', ad: 'Üretici' },
@@ -190,6 +190,28 @@ function AcikAvans({ ureticiId }: { ureticiId: number }) {
   );
 }
 
+/**
+ * Şimdi ödeme yapılsa üreticinin eline geçecek tutar: fiş tutarları − kesintiler −
+ * avans mahsubu. Hesap cekirdek'te (OdemeHesaplayici), burada yalnızca gösterim (K32).
+ */
+function NetAlacak({ ureticiId }: { ureticiId: number }) {
+  const [o, setO] = useState<HesapOzeti | null>(null);
+  useEffect(() => {
+    setO(null);
+    apiGet<HesapOzeti>(`/api/ureticiler/${ureticiId}/hesap-ozeti`).then(setO).catch(() => setO(null));
+  }, [ureticiId]);
+  if (!o) return <span className="text-slate-500">—</span>;
+  return (
+    <span>
+      {o.netOdeme !== null
+        ? <span className="font-medium">{tlGoster(o.netOdeme)}</span>
+        : <span className="text-slate-500">{o.aciklama}</span>}
+      <span className="text-slate-500"> ({o.odenecekFisSayisi} fiş ödenecek, {o.bekleyenFisSayisi} fiş bekliyor) · </span>
+      <Link to="/odeme" className="text-emerald-700 hover:underline">Ödeme</Link>
+    </span>
+  );
+}
+
 function DetayKarti({ u }: { u: Uretici }) {
   const satirlar: [string, React.ReactNode][] = [
     ['Kimlik', `${u.kimlikTuru} ${u.kimlikNoMaskeli}`],
@@ -223,7 +245,7 @@ function DetayKarti({ u }: { u: Uretici }) {
         <dt className="text-slate-500">Açık avans</dt>
         <dd><AcikAvans ureticiId={u.id} /></dd>
         <dt className="text-slate-500">Net alacak</dt>
-        <dd><Etiket tur="ACIK" /> Ödeme modülünde: fiş tutarları − kesintiler − avans mahsubu (S10).</dd>
+        <dd><NetAlacak ureticiId={u.id} /></dd>
       </dl>
     </section>
   );

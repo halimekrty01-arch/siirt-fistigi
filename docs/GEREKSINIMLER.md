@@ -85,7 +85,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 | Gİ-15 | Sistem bir üreticinin ödemesini hesaplayıp ayrıntılı dökümüyle göstermelidir: fiş tutarları → ödeme brütü → kesintiler → avans mahsubu → net ödeme. | Döküm her fişi, her kesinti türünü ve her mahsup edilen avansı ayrı satırda gösterir; satırların toplamı net ödemeye kuruşu kuruşuna eşittir. Üreticinin ödenmemiş fişlerinin hepsi tek seferde ödenir. | VARSAYIM (DOĞRULANMALI) | S11, K16 |
 | Gİ-16 | Sistem avansları en eskisinden başlayarak mahsup etmeli; net ödeme sıfırın altına düşmemelidir. | Kesintiler sonrası alacak 8.000 TL; Mart avansı 6.000 TL, Mayıs avansı 4.000 TL → net ödeme **0 TL**; Mart avansı kapanır, Mayıs avansından **2.000 TL** açık kalır ve sonraki ödemede mahsup edilir. Faiz yok. | VARSAYIM (DOĞRULANMALI) | S10 |
 | Gİ-17 | Sistem ödenmiş bir fişi ikinci kez ödememelidir. | Ödeme yapıldıktan sonra aynı üretici için yeni ödeme hesaplanırsa önceki fişler dökümde yer almaz. Net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır. | VARSAYIM (DOĞRULANMALI) | S10, S11, S20 |
-| Gİ-18 | Sistem ödemenin durumunu (ör. hesaplandı → onaylandı → ödendi; iptal) izlemelidir. | Durumlar, onayı kimin verdiği ve ödeme sonrası düzeltmenin nasıl yapılacağı bilinmiyor. | AÇIK | S20 |
+| Gİ-18 | Sistem ödemenin durumunu (ör. hesaplandı → onaylandı → ödendi; iptal) izlemelidir. | Durumlar, onayı kimin verdiği ve ödeme sonrası düzeltmenin nasıl yapılacağı bilinmiyor. | AÇIK — kısmen VARSAYIM: tek durum "hesaplandı", fişler "Ödemeye Hazır"; onay, "ödendi", iptal AÇIK (K39) | S20, S28 |
 
 ### 1.7 Depo stoku
 
@@ -148,7 +148,7 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`; 198 cekirdek + 26 api testi) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`, `OdemeHesaplayici`, `UreticiOdemesi`; 211 cekirdek + 29 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
@@ -165,7 +165,10 @@ yapı taşlarını kanıtlıyor:
 | Gİ-09 | 285,50 kabul; 0, −0,01, 285,505 reddedilir (HTTP 400, alanına); gün + sınıf başına tek fiyat | `FiyatControllerTest.gi09_…`, `FiyatGirisiTest` |
 | Gİ-14 | **Tam (hesaplayıcı):** 20,50 × %2 → 0,41 TL, brüt üzerinden, tür başına bir kez; 28 Aralık %0,20 / 5 Ocak %0,30 → 200 / 300 TL | `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar`, `KesintiHesaplayiciTest`, `AvansKesintiControllerTest.kabulOrnegi_gi14_…` |
 | Gİ-13 | **Tam:** aynı tür çakışan aralık reddedilir (uç günler dahil, süresiz = sonsuz); "Bitir" sonra yeni oran | `KesintiParametresiGirisiTest`, `AvansKesintiControllerTest.kabulOrnegi_gi13_…` |
-| Gİ-12 | Avans kaydedilir, açık avans toplamında görünür; tutar > 0, gelecek tarih yok. Mahsup M6'da | `AvansKaydiTest`, `AvansKesintiControllerTest.avans_…` |
+| Gİ-12 | Avans kaydedilir, açık avans toplamında görünür; tutar > 0, gelecek tarih yok. Mahsuptan sonra kalanı azalır | `AvansKaydiTest`, `UreticiOdemesiTest`, `AvansKesintiControllerTest.avans_…` |
+| Gİ-15 | **Tam:** döküm her fişi, kesinti türünü, mahsup edilen avansı ayrı satırda verir; brüt − kesintiler − mahsuplar = net ödeme | `OdemeHesaplayiciTest.kabulOrnegi_gi15_…`, `OdemeControllerTest` |
+| Gİ-16 | **Tam, uçtan uca:** 8.000 TL alacak; 6.000 (Mart) + 4.000 (Mayıs) avans → net 0, Mayıs'tan 2.000 açık; sonraki ödemede 2.000 düşülür | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, `UreticiOdemesiTest.kabulOrnegi_gi16_…` |
+| Gİ-17 | **Tam:** ödenen fiş ikinci ödemeye girmez (`ODENECEK_FIS_YOK`, 422); net 0'da da kayıt oluşur | `UreticiOdemesiTest.kabulOrnegi_gi17_…`, `OdemeControllerTest` |
 | GİO-01 | 0,10 + 0,20 = 0,30 (kayan nokta hatası yok) | `ParaTest.toplamaKayanNoktaHatasiYapmaz` |
 | GİO-06 | `tr-TR` yerel ayarında aynı çıktı | `ParaTest`, `AgirlikTest`, `BirimFiyatTest` (`toString_…`) |
 | GİO-07 | Yuvarlama kuralı tek sabitte; değiştirilince testler kırılıyor | J2/J3 kural bozma denemeleri (K20, K21) |

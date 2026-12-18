@@ -52,6 +52,7 @@ açıklayıp canlı değiştirebilmek).
 | K36 | Kalite: `KaliteAnalizi` kaydı (fiş başına bir, tek sınıf); sınıf listesi parametre kaydı (`KaliteSinifi` kod/ad/aktif), koda yazılmaz; fiyat çarpanı ve sınıf firesi modele eklenmez, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI` | Değişkenlik, Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 | K37 | Fiyat: `GunlukFiyat` (gün + sınıf → TL/kg, günde tek); `FiyatBelirlemeKurali` (teslim günü, sınıfın fiyatı; yoksa hesap yok); `FisFiyati` ayrı kayıt (tutar = net × fiyat, bir kez yuvarlanır); fiyatlandırma fiş başına kullanıcı düğmesiyle, fiş "Fiyatlandı" | Uyum, Değişkenlik, Görünmezlik | 2026-12-18 | Geçerli |
 | K38 | Avans ve kesinti: avans yalnızca nakit TL (`AvansKaydi`; tutar > 0, gelecek tarih yok); açık avans `AvansDurumu`'nda; kesinti oranları `KesintiParametresiGirisi` (aynı tür çakışamaz, "Bitir" ile kapatılır, kendiliğinden kapanma yok); `KesintiHesaplayici` (brüt üzerinden, tür başına bir kez, ödeme günü oranı) | Değişkenlik, Uyum, Görünmezlik | 2026-12-18 | Geçerli |
+| K39 | Ödeme: `OdemeHesaplayici` (K16 zinciri; avans en eskisinden, net ≥ 0); `UreticiOdemesi` ("Fiyatlandı" fişlerin hepsi, ödeme tarihi bugün; önizle / kaydet); fişler "Ödemeye Hazır" olur, ödemenin tek durumu "hesaplandı" (onay/iptal AÇIK); avans kalanı ödemelerdeki mahsuplardan | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -749,6 +750,34 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Değişkenlik, Uyum, Görünmezlik.
 - **Tarih:** 2026-12-18
 
+### K39 — Ödeme hesaplayıcısı ve ödeme iş akışı
+- **Karar:**
+  - `hesaplayicilar/OdemeHesaplayici` (saf, K23): fiş tutarları → ödeme brütü →
+    `KesintiHesaplayici` → net alacak → avans mahsubu → net ödeme. Kesinti
+    kuralı içermez. Mahsup: en eski avans önce (aynı gün: küçük no önce),
+    kısmi mahsup olur, net ödeme 0'ın altına inmez. Sonuç `OdemeDokumu`; yeni
+    yuvarlama yok (toplama/çıkarma kuruşu bozmaz).
+  - `isakislari/AvansDurumu`: avansın kalanı = tutar − önceki ödemelerin
+    `avansMahsuplari`'ndaki payı. Mahsup avansta saklanmaz (tek kaynak ödeme).
+  - `isakislari/UreticiOdemesi`: `onizle` (kaydetmeden döküm) ve `kaydet`.
+    Kapsam: üreticinin "Fiyatlandı" durumundaki bütün fişleri (S11); ödeme
+    tarihi bugün (sunucu saati), kesinti oranı bu güne göre (S14). Önce hepsi
+    hesaplanır, sonra `Odeme` eklenir ve fişler "Ödemeye Hazır"a ilerler; kural
+    ihlalinde hiçbir şey yazılmaz. Yeni kod `ODENECEK_FIS_YOK`.
+  - Ödeme durumu (S20, kullanıcı kararı 2026-12-18): fiş akışı "Ödemeye
+    Hazır"la biter; ödeme kaydının tek durumu "hesaplandı"; onay, "ödendi",
+    havale ve iptal AÇIK (S28).
+  - api `odeme/`: `/api/odemeler` (GET, POST), `/api/odemeler/onizleme`,
+    `/api/odemeler/bekleyen-fisler`, `/api/ureticiler/{id}/hesap-ozeti`.
+- **Gerekçe:** Zincirin her halkası ayrı bir testle doğrulanabilir (K16); Ödeme
+  yalnızca daha önce testlenmiş parçaları birleştirir. Önizleme ile kayıt aynı
+  hesabı çağırır: ekranda görülen sayı kaydedilen sayıdır (Görünmezlik). Onay
+  mekanizması uydurulmadı (K26); durum ileride ödeme kaydına eklenir, fiş akışı
+  değişmez (Değişkenlik).
+- **VARSAYIM (DOĞRULANMALI):** S9, S10, S11, S14, S20, S28.
+- **Brooks:** Karmaşıklık, Görünmezlik, Değişkenlik.
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -775,7 +804,10 @@ açıklayıp canlı değiştirebilmek).
 | Kesintiler herkese aynı | Kesinti oranı üreticinin durumuna (ÇKS, borsa kaydı) göre değişmez | `KesintiHesaplayici` | S8 |
 | Kesinti > brüt | Kesintiler toplamı brütü aşarsa hesap yapılmaz | `KesintiHesaplayici` | S8 |
 | Para girişi | Ondalık ayırıcı "," ya da "."; binlik ayırıcı yok; en fazla 2 ondalık | `MetinCevirici.para` | S1 |
-| Ödeme kapsamı | Üreticinin ödenmemiş fişlerinin hepsi tek seferde ödenir; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır | `OdemeServisi` | S10, S11 |
+| Ödeme kapsamı | Üreticinin "Fiyatlandı" durumundaki fişlerinin hepsi tek seferde ödenir; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır | `UreticiOdemesi` | S10, S11 |
+| Ödeme tarihi | Ödeme tarihi bugün (sunucu saati); geçmiş tarihli ödeme yok | `UreticiOdemesi` | S14 |
+| Ödeme durumu | Fişler "Ödemeye Hazır" olur; ödemenin tek durumu "hesaplandı"; ödeme değiştirilemez/iptal edilemez | `UreticiOdemesi`, `OdemeController` | S20, S28 |
+| Aynı gün avanslar | Aynı gün verilen avanslarda küçük avans no önce mahsup edilir | `OdemeHesaplayici` | S10 |
 | HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `api/.../ApiUygulamasi.java` (K29) | S2 |
 | Dara girişi | Dara toplam kg olarak girilir (çuval sayısı × birim dara hesabı yok) | `NetAgirlikHesaplayici` (girdi) | S4 |
 | "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |

@@ -26,7 +26,7 @@ import siirtfistik.cekirdek.isakislari.YeniAvans;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
 import siirtfistik.cekirdek.model.Avans;
 
-/** Avans uç noktaları (Gİ-12; K38). İnce (K9, K29). Mahsup Ödeme modülünde (M6). */
+/** Avans uç noktaları (Gİ-12; K38). İnce (K9, K29). Mahsup Ödeme modülünde (K39). */
 @RestController
 class AvansController {
 
@@ -51,14 +51,14 @@ class AvansController {
         return l.stream().map(AvansYaniti::kaynak).toList();
     }
 
-    /** @param mahsupEdilen Ödeme modülü yokken her zaman "0.00" */
+    /** @param mahsupEdilen önceki ödemelerde bu üreticinin avanslarından düşülen toplam (K39) */
     record AvansDurumuYaniti(long ureticiId, int avansSayisi, String acikAvansToplami, String mahsupEdilen) {
     }
 
     @GetMapping("/api/ureticiler/{id}/avans-durumu")
     AvansDurumuYaniti avansDurumu(@PathVariable long id) {
         return new AvansDurumuYaniti(id, avanslar.ureticininAvanslari(id).size(),
-                metin(durum.acikAvansToplami(id)), "0.00");
+                metin(durum.acikAvansToplami(id)), metin(durum.mahsupEdilenToplam(id)));
     }
 
     record EklemeYaniti(AvansYaniti avans, IslemOzeti islem) {
@@ -84,7 +84,7 @@ class AvansController {
                         "Tutar > 0, en fazla 2 ondalık (kuruş)",
                         "Veriliş tarihi bugünden sonra olamaz (VARSAYIM)",
                         "Yalnızca nakit TL avans; ayni avans (gübre, ilaç) yok (VARSAYIM, S18)",
-                        "Avans ödemede mahsup edilir — Ödeme modülü (M6)"));
+                        "Avans sonraki ödemede, en eskisinden başlanarak mahsup edilir (VARSAYIM, S10)"));
         gunluk.ekle(ozet);
         return ResponseEntity.status(HttpStatus.CREATED).body(new EklemeYaniti(AvansYaniti.kaynak(a), ozet));
     }

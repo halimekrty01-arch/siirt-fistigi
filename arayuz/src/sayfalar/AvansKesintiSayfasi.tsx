@@ -4,7 +4,7 @@
 //
 // Hiçbir tutar burada hesaplanmaz (K32): açık avans toplamı ve kesinti dökümü
 // API'den (cekirdek: AvansDurumu, KesintiHesaplayici) gelir. Mahsup ve net
-// ödeme Ödeme modülünde (M6).
+// ödeme Ödeme ekranında (K39).
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiHatasi, apiGet, apiPost } from '../api';
@@ -263,7 +263,7 @@ function ParametrePaneli() {
         <li>Başlangıç ve bitiş günleri dahil; bitiş boşsa süresiz <Etiket tur="VARSAYIM" /> (K14).</li>
         <li>Kesintiler toplamı brütü aşarsa hesap yapılmaz.</li>
         <li>Oran en fazla 2 ondalık; %0,125 gibi oranlar girilemez <Etiket tur="ACIK" /> (S8).</li>
-        <li>Avans en eskisinden başlanarak ödemede mahsup edilir; net ödeme 0'ın altına düşmez — Ödeme modülü <Etiket tur="VARSAYIM" /> (S10).</li>
+        <li>Avans en eskisinden başlanarak ödemede mahsup edilir; net ödeme 0'ın altına düşmez — Ödeme ekranı <Etiket tur="VARSAYIM" /> (S10).</li>
       </ul>
     </section>
   );
@@ -374,7 +374,7 @@ export function AvansKesintiSayfasi() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-1 text-xs text-slate-500">Henüz ödeme yapılmadığı için mahsup edilen her yerde 0 (Ödeme modülü, M6).</p>
+            <p className="mt-1 text-xs text-slate-500">Mahsup edilen: önceki ödemelerde bu üreticinin avanslarından düşülen toplam (Ödeme ekranı).</p>
           </section>
 
           <section aria-label="Kesinti parametreleri" className="rounded-lg border border-slate-200 bg-white p-4">
