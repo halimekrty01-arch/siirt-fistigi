@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -138,5 +139,35 @@ class FisFiyatlandirmaTest {
     void olmayanFis() {
         IsKuraliIhlali h = assertThrows(IsKuraliIhlali.class, () -> akis.fiyatlandir(99));
         assertEquals(IsKuraliKodu.FIS_BULUNAMADI, h.kod());
+    }
+
+    // --- Durum makinesinin "—" hücreleri: fiyatlandırma yalnızca "Kalite Belirlendi"deki fişe ---
+
+    @Test
+    void tartildiKaliteBekliyorVeOdemeyeHazirFisFiyatlandirilamaz_hicbirSeyYazilmaz() {
+        LocalDateTime t = TESLIM.atTime(9, 15);
+        FisDurumu[][] durumlar = {
+            {FisDurumu.TARTILDI},
+            {FisDurumu.TARTILDI, FisDurumu.KALITE_BEKLIYOR},
+            {FisDurumu.TARTILDI, FisDurumu.KALITE_BEKLIYOR, FisDurumu.KALITE_BELIRLENDI, FisDurumu.FIYATLANDI,
+                FisDurumu.ODEMEYE_HAZIR},
+        };
+        gunluk.ekle(new GunlukFiyat(TESLIM, "ANA_CITLAK_1", tlKg("280.00")));
+        long id = 0;
+        for (FisDurumu[] gecmis : durumlar) {
+            id++;
+            List<DurumKaydi> kayitlar = new ArrayList<>();
+            for (FisDurumu d : gecmis) {
+                kayitlar.add(new DurumKaydi(d, t));
+            }
+            fisler.ekle(new KantarFisi(id, 1, t, Optional.empty(), kg("2000"), kg("10"), kg("1990"), kayitlar));
+            long fisId = id;
+
+            IsKuraliIhlali h = assertThrows(IsKuraliIhlali.class, () -> akis.fiyatlandir(fisId));
+
+            assertEquals(IsKuraliKodu.FIS_FIYAT_BEKLEMIYOR, h.kod(), gecmis[gecmis.length - 1].name());
+            assertTrue(fisFiyatlari.liste.isEmpty());
+            assertEquals(gecmis[gecmis.length - 1], fisler.bul(fisId).orElseThrow().durum());
+        }
     }
 }

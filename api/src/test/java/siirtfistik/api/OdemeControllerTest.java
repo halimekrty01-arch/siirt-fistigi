@@ -93,4 +93,22 @@ class OdemeControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.alan").value("ureticiId"));
     }
+
+    /** Sözleşmenin "Dokunulmayanlar" satırı: üretici 2'ye ödeme, üretici 3'ün hiçbir kaydına dokunmaz. */
+    @Test
+    void odeme_baskaUreticininKayitlarinaDokunmaz() throws Exception {
+        String[] baskasi = {"/api/kantar-fisleri?ureticiId=3", "/api/ureticiler/3/avans-durumu",
+            "/api/ureticiler/3/hesap-ozeti", "/api/odemeler/bekleyen-fisler?ureticiId=3", "/api/ureticiler/3"};
+        List<String> once = new java.util.ArrayList<>();
+        for (String url : baskasi) {
+            once.add(getir(url));
+        }
+
+        mockMvc.perform(post("/api/odemeler").contentType(MediaType.APPLICATION_JSON).content("{\"ureticiId\":2}"))
+                .andExpect(status().isCreated());
+
+        for (int i = 0; i < baskasi.length; i++) {
+            assertEquals(once.get(i), getir(baskasi[i]), baskasi[i]);
+        }
+    }
 }

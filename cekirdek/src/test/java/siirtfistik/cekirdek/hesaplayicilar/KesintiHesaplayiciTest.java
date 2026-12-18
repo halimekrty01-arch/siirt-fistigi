@@ -98,4 +98,13 @@ class KesintiHesaplayiciTest {
     void eksiBrut_reddedilir() {
         assertThrows(IllegalArgumentException.class, () -> KesintiHesaplayici.hesapla(tl("-0.01"), GUN, List.of()));
     }
+
+    @Test
+    void sinir_toplamTamBruteEsitse_hesaplanir_kalanSifir() {
+        KesintiSonucu s = KesintiHesaplayici.hesapla(tl("100"), GUN,
+                List.of(p(1, "A", "60", GUN, null), p(2, "B", "40", GUN, null)));
+
+        assertEquals(tl("100"), s.toplam());
+        assertEquals(Para.SIFIR, s.kalan());
+    }
 }

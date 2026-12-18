@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -49,6 +50,19 @@ class HataYakalayici {
         String ad = hata.getName();
         return ResponseEntity.badRequest()
                 .body(new HataYaniti("GECERSIZ_ISTEK", "'" + ad + "' bir sayı olmalıdır: " + hata.getValue(), ad));
+    }
+
+    /**
+     * Veritabanı kısıtı (UNIQUE / FOREIGN KEY) ihlali. İş kuralları bunu önce
+     * cekirdek'te yakalar; buraya düşmesi iki isteğin aynı anda aynı kaydı
+     * yazması gibi beklenmedik bir durumdur (S32). Yine de gövde tek biçimde
+     * döner ve hiçbir şey yazılmamıştır (işlem geri alınır, K43).
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<HataYaniti> kisitIhlali(DataIntegrityViolationException hata) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new HataYaniti("KAYIT_CAKISMASI",
+                "Kayıt veritabanındaki bir kısıta uymadı (aynı kayıt aynı anda iki kez yazılmak istenmiş olabilir); "
+                        + "hiçbir şey kaydedilmedi. Sayfayı yenileyip tekrar deneyin.", null));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

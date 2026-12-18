@@ -211,4 +211,35 @@ class KaliteSiniflandirmaTest {
                 () -> akis.kaydet(girdi("ANA_CITLAK_1", "1", "1")));
         assertEquals(IsKuraliKodu.FIS_BULUNAMADI, ihlal.kod());
     }
+
+    // --- Durum makinesinin "—" hücreleri: analiz yalnızca "Kalite Bekliyor"daki fişe (DURUM_VE_SOZLESMELER) ---
+
+    private void durumdakiFis(FisDurumu... gecmis) {
+        List<DurumKaydi> kayitlar = new ArrayList<>();
+        for (FisDurumu d : gecmis) {
+            kayitlar.add(new DurumKaydi(d, TARTIM));
+        }
+        fisler.ekle(new KantarFisi(1, 1, TARTIM, Optional.empty(), kg("1250.500"), kg("15.933"), kg("1234.567"), kayitlar));
+    }
+
+    @Test
+    void tartildiFiyatlandiVeOdemeyeHazirFiseAnalizGirilemez_hicbirSeyYazilmaz() {
+        FisDurumu[][] durumlar = {
+            {FisDurumu.TARTILDI},
+            {FisDurumu.TARTILDI, FisDurumu.KALITE_BEKLIYOR, FisDurumu.KALITE_BELIRLENDI, FisDurumu.FIYATLANDI},
+            {FisDurumu.TARTILDI, FisDurumu.KALITE_BEKLIYOR, FisDurumu.KALITE_BELIRLENDI, FisDurumu.FIYATLANDI,
+                FisDurumu.ODEMEYE_HAZIR},
+        };
+        for (FisDurumu[] gecmis : durumlar) {
+            fisler.liste.clear();
+            durumdakiFis(gecmis);
+
+            IsKuraliIhlali ihlal = assertThrows(IsKuraliIhlali.class, () -> akis.kaydet(girdi("ANA_CITLAK_1", "12.50", "2")));
+
+            assertEquals(IsKuraliKodu.FIS_KALITE_BEKLEMIYOR, ihlal.kod(), gecmis[gecmis.length - 1].name());
+            assertTrue(analizler.hepsi().isEmpty());
+            assertTrue(girisler.hepsi().isEmpty());
+            assertEquals(gecmis[gecmis.length - 1], fisler.bul(1).orElseThrow().durum());
+        }
+    }
 }

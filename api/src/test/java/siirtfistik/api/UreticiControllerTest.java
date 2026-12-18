@@ -142,4 +142,23 @@ class UreticiControllerTest {
         mockMvc.perform(get("/api/ureticiler/1"))   // hiçbir şey değişmedi
                 .andExpect(jsonPath("$.adSoyad").value("Ahmet Yılmaz"));
     }
+
+    /** Sözleşmenin "Dokunulmayanlar" satırı: üretici 1'in güncellenmesi diğer üreticileri değiştirmez. */
+    @Test
+    void gi02_guncellemeBaskaUreticilereDokunmaz() throws Exception {
+        String[] digerleri = {"/api/ureticiler/2", "/api/ureticiler/3", "/api/ureticiler/4", "/api/ureticiler/5"};
+        java.util.List<String> once = new java.util.ArrayList<>();
+        for (String url : digerleri) {
+            once.add(mockMvc.perform(get(url)).andReturn().getResponse().getContentAsString());
+        }
+
+        mockMvc.perform(put("/api/ureticiler/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(guncelleme("Ahmet Yılmaz Kaya", "")))
+                .andExpect(status().isOk());
+
+        for (int i = 0; i < digerleri.length; i++) {
+            org.junit.jupiter.api.Assertions.assertEquals(once.get(i),
+                    mockMvc.perform(get(digerleri[i])).andReturn().getResponse().getContentAsString(), digerleri[i]);
+        }
+    }
 }

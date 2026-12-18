@@ -16,6 +16,13 @@ yerde **VARSAYIM (DOĞRULANMALI)** olarak işaretlenir ve buraya bağlanır.
 · `Senaryo sorusu` (müşteriye sorulacak, somut sayılarla) · `Durum`
 (AÇIK / ÇÖZÜLDÜ) · `Karar / Kaynak` · `Etkilediği yer` (kod, ekran, karar).
 
+Ders şablonundaki sütunlarla eşleşme (Hafta 4): **No** = `ID` · **Cümle** =
+`İlgili ifade / kural` · **Tür** = `Belirsizlik türü` · **Olası yorumlar** =
+`Olası yorumlar` · **Soru** = `Senaryo sorusu` · **Karar** ve **Kaynak** =
+`Karar / Kaynak` (M1…M8 = kullanıcıyla yapılan karar oturumları; müşteri
+cevabı gelince "Müşteri saati N" yazılır). Cevapsız kalan her kayıt **AÇIK**
+kalır; asla gizli bir varsayıma dönüşmez.
+
 **Etiketler (K26):**
 - **AÇIK** — cevap yok ve geçici bir karar da verilmedi; bu konuya dayanan kod
   yazılmaz.
@@ -45,7 +52,7 @@ kural değiştirilir ve testi güncellenir.
 |----|------|-----|-------|--------------|----------------|
 | S1 | Arayüz sözleşmesinin biçimi | Eksiklik | AÇIK | — | Api, DTO'lar (K3) |
 | S2 | Gizli testlerin sistemi çağırma biçimi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): HTTPS yönlendirmesi yok | `api/.../ApiUygulamasi.java` (K29) |
-| S3 | Üreticiyi ne tanımlar? | Eksiklik, Sözcüksel | AÇIK | — | Üretici kaydı |
+| S3 | Üreticiyi ne tanımlar? | Eksiklik, Sözcüksel | AÇIK | VARSAYIM (DOĞRULANMALI): TC/VKN benzersiz anahtar; güncellemede kimlik no sabit (K47); silme AÇIK | `UreticiKaydi` (K34, K47) |
 | S4 | Net ağırlık ve düşüm kuralları | Sözcüksel, Yapısal | AÇIK | VARSAYIM (DOĞRULANMALI) | `NetAgirlikHesaplayici` (K16) |
 | S5 | Ağırlık hassasiyeti | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): 3 ondalık | `Agirlik` (K13, K21) |
 | S6 | Kalite sınıfının fiyata etkisi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): sınıf başına fiyat | `FiyatBelirlemeKurali` |
@@ -53,19 +60,29 @@ kural değiştirilir ve testi güncellenir.
 | S8 | Kesinti türleri ve oranları | Eksiklik, Sözcüksel | AÇIK | Oranlar parametre (K14) | `KesintiHesaplayici` |
 | S9 | Yuvarlama kuralı ve seviyesi | Kapsam, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI) | `Para`, `OdemeHesaplayici`, `KesintiHesaplayici` |
 | S10 | Avans alacaktan büyükse | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI) | `OdemeHesaplayici` |
-| S11 | Ödeme ne zaman, hangi fişleri kapsar? | Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tüm açık fişler | `OdemeServisi` |
+| S11 | Ödeme ne zaman, hangi fişleri kapsar? | Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tüm açık fişler | `UreticiOdemesi` (K39) |
 | S12 | Depo stoku nasıl izlenir? | Sözcüksel, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek depo, sınıfa göre; çıkış ve depo firesi AÇIK | Depo stoku |
 | S13 | Hangi raporlar? | Muğlaklık | AÇIK | VARSAYIM (DOĞRULANMALI): 3 rapor, ekran + yazdırma; CSV/PDF AÇIK | Raporlama |
 | S14 | Kesinti oranında hangi tarih? (S7 ile birlikte) | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): ödeme günü | `KesintiHesaplayici` (K14) |
-| S15 | Aynı gün birden fazla teslimat | Kapsam, Eksiklik | AÇIK | — | Kantar, fiyat |
-| S16 | Gün içinde fiyat değişimi ve tartım anı | Gönderim | AÇIK | — | `FiyatBelirlemeKurali` |
+| S15 | Aynı gün birden fazla teslimat | Kapsam, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): her tartım ayrı fiş | `KantarTartimi` |
+| S16 | Gün içinde fiyat değişimi ve tartım anı | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): tartım zamanı saklanır, fiyat günde tek | `FiyatBelirlemeKurali` |
 | S17 | "Fire" sözcüğünün anlamı | Sözcüksel | AÇIK | VARSAYIM (DOĞRULANMALI): fire = yabancı madde | `NetAgirlikHesaplayici` |
-| S18 | "Avans" nakit mi, ayni mi? | Sözcüksel, Eksiklik | AÇIK | — | Avans ve kesintiler |
+| S18 | "Avans" nakit mi, ayni mi? | Sözcüksel, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): yalnız nakit TL (K38) | `AvansKaydi` |
 | S19 | Muğlak nitelik ifadeleri | Muğlaklık | AÇIK | Ölçülebilir öneriler | İşlevsel olmayan gereksinimler |
 | S20 | Ödeme durumları ve onay | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): tek durum "hesaplandı"; fişler "Ödemeye Hazır" | Ödeme |
-| S21 | Üreticinin kişisel ve ödeme bilgileri (KVKK) | Eksiklik | AÇIK | — | Üretici kaydı, kısıtlar |
+| S21 | Üreticinin kişisel ve ödeme bilgileri (KVKK) | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): kimlik ve IBAN dışarıya maskeli; saklama süresi AÇIK | `UreticiYaniti` (K34) |
 | S22 | Kullanıcı rolleri ve sorumlulukları | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): PAYDASLAR.md'deki 5 rol | Paydaşlar, yetki, ekranlar |
 | S23 | Müstahsil makbuzu düzenlenecek mi? | Eksiklik | AÇIK | — | Ödeme, raporlama |
+| S24 | Fişin durumları, iptal ve düzeltme | Yapısal, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): ileri yönlü durumlar (K44); iptal/düzeltme AÇIK | `FisDurumu`, `FisDurumGecisi` |
+| S25 | Araç plakası / parti numarası | Sözcüksel, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): tek serbest metin alanı | `KantarFisi` |
+| S26 | Fiyat düzeltme, geçmiş/gelecek güne fiyat | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): girilen fiyat değişmez (K37) | `FiyatGirisi` |
+| S27 | Avans ve kesinti oranının düzeltilmesi / iptali | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): yalnız "Bitir" ile kapatma (K38) | `AvansKaydi`, `KesintiParametresiGirisi` |
+| S28 | Kaydedilmiş ödemenin iptali ve düzeltilmesi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): kaydedilmiş ödeme değişmez (K39) | `UreticiOdemesi` |
+| S29 | Kalite analizi düzeltilirse depo girişi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): analiz bir kez girilir (K40) | `KaliteSiniflandirma` |
+| S30 | Rapor dönemine hangi tarih esas alınır? | Muğlaklık | AÇIK | VARSAYIM (DOĞRULANMALI): kayıt kendi günüyle (K41) | Rapor hesaplayıcıları |
+| S31 | Olmayan kayıt için 404 mü, 422 mi? | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): adresteki kayıt 404, istekteki 422 (K46) | `KayitBulunamadi`, `HataYakalayici` |
+| S32 | Aynı anda iki kullanıcı yazarsa? | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek kullanıcı (K43); akışlar tek işlemde, kısıt ihlali 409 | `SqliteCalismaBirimi`, `HataYakalayici` |
+| S33 | Ödeme hangi IBAN'a yapıldı? | Eksiklik | AÇIK | — (ödeme IBAN saklamıyor) | `Odeme`, `UreticiOdemesi` |
 
 ---
 
@@ -673,3 +690,46 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), kullanıcı kararı 2026-12-18
   (K46): yorum 1 (A seçeneği). Resmî sözleşme gelince doğrulanacak.
 - **Etkilediği yer:** `api/.../ortak/KayitBulunamadi`, `HataYakalayici`, `UreticiController.detay`, `KantarController.detay`.
+
+## T. Eşzamanlılık ve ödemenin hedefi (DURUM_VE_SOZLESMELER'den)
+
+### S32 — Aynı anda iki kullanıcı yazarsa? (→ K43, S22)
+- **İlgili ifade / kural:** Gereksinimlerde kullanıcı sayısı geçmiyor; K43
+  "tek kullanıcılı yerel dosya" VARSAYIM'ı.
+- **Tür:** Eksiklik; Kapsam ("kullanıcı" tek kişi mi, birkaç masa mı?).
+- **Olası yorumlar:**
+  1. Sistem tek bilgisayarda, tek kişi tarafından kullanılır; eşzamanlılık
+     sorunu yoktur.
+  2. Kantar ve muhasebe ayrı bilgisayarlardan aynı anda çalışır; aynı
+     üreticiye iki ödeme ya da aynı türe iki kesinti oranı aynı anda
+     girilebilir ("oku → denetle → yaz" arasına başka yazma girer).
+- **Senaryo sorusu:** "Sezonun en yoğun günü, kantarda iki görevli ve
+  muhasebede bir kişi aynı anda çalışıyor. Muhasebe Ahmet Bey'in ödemesini
+  kaydederken kantar ona yeni bir fiş kesiyor. Bu fiş o ödemeye girmeli mi?
+  Aynı anda kaç bilgisayar kullanılacak?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), K43: tek kullanıcı. Bugün çok
+  adımlı her iş akışı (kalite analizi, fiyatlandırma, ödeme, kesinti oranı)
+  tek işlemde çalışır; SQLite WAL kipinde aynı anda yalnızca bir yazma işlemi
+  ilerler. Veritabanının tekil kısıtları (fiş tek ödemede, gün + sınıf tek
+  fiyat …) ikinci savunmadır; ihlal 409 `KAYIT_CAKISMASI` döner ve hiçbir şey
+  yazılmaz. Eşzamanlılık testi yok; çok kullanıcı istenirse ölçülmeli.
+- **Etkilediği yer:** `SqliteCalismaBirimi`, `SqliteVeritabani`, `HataYakalayici`, GİO-05.
+
+### S33 — Ödeme hangi IBAN'a yapıldı? (→ S20, S28, K47)
+- **İlgili ifade / kural:** "Ödeme" (Gİ-15); Gİ-02 "geçmiş ödemeler değişmez".
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Ödeme kaydı, ödemenin yapıldığı IBAN'ı da saklar; üreticinin IBAN'ı
+     sonradan değişse de eski ödemenin hesabı görünür.
+  2. Ödeme yalnızca tutarı saklar; para hangi hesaba gittiği banka dekontundan
+     izlenir (sistem dışı).
+- **Senaryo sorusu:** "Ahmet Bey'e 10 Kasım'da ödeme yapıldı, 15 Kasım'da IBAN'ı
+  değişti. Aralık'ta 'Kasım ödemesi hangi hesaba gitti?' diye sorulursa
+  cevabı sistemde mi arayacağız, bankada mı?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** Geçici seçim yok. Bugün ödeme kaydı IBAN tutmuyor (yorum
+  2 gibi davranıyor); ödeme onayı ve banka aktarımı da AÇIK (S20). Gİ-02
+  (K47) ile IBAN değiştirilebildiği için soru önem kazandı.
+- **Etkilediği yer:** `Odeme` modeli, `UreticiOdemesi`, `odeme` tablosu.
+

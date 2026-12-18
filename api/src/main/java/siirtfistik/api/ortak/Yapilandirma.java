@@ -180,7 +180,7 @@ class Yapilandirma {
     }
 
     @Bean
-    KesintiParametresiGirisi kesintiParametresiGirisi(IKesintiParametresiKayitlari kayitlar) {
-        return new KesintiParametresiGirisi(kayitlar);
+    KesintiParametresiGirisi kesintiParametresiGirisi(IKesintiParametresiKayitlari kayitlar, ICalismaBirimi birim) {
+        return new KesintiParametresiGirisi(kayitlar, birim);
     }
 }

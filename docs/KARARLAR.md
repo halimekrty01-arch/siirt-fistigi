@@ -61,6 +61,7 @@ açıklayıp canlı değiştirebilmek).
 | K45 | API'nin bugünkü hâli `docs/API_SOZLESMESI.md`'de (resmî sözleşme değil, K3); bekçi test `ApiSozlesmesiTest` uç noktaları ve hata kodlarını belgeyle karşılaştırır; ölçülen üç tutarsızlık belgede, düzeltilmedi | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 | K46 | Hata yanıtları tek biçimde `{kod, mesaj, alan}`: parametre hataları 400 `GECERSIZ_ISTEK`, detayda olmayan kayıt 404 + kod (S31); tek üretici için yapılan hesaplar olmayan üreticide `URETICI_BULUNAMADI`, liste süzgeçleri boş liste | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 | K47 | Üretici güncelleme (Gİ-02): kimlik no ve numara sabit, diğer alanlar değişir; IBAN `null` değişmez / `""` silinir; eski değer yalnızca işlem özetinde; `PUT /api/ureticiler/{id}` | Değişkenlik, Uyum | 2026-12-18 | Geçerli |
+| K48 | Mimari stil: modüler monolit, içi hexagonal (portlar `I...Kayitlari`, bağdaştırıcılar `veri/sqlite` ve api); mikroservis ve olay güdümlü seçilmedi | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -667,6 +668,9 @@ açıklayıp canlı değiştirebilmek).
     geçmişin son kaydıdır (ayrı alan çelişebilirdi). Geçiş kuralı
     `kurallar/FisDurumGecisi`: yalnızca bir sonraki duruma. Son iki durum Fiyat
     ve Ödeme modülleri yazılınca kullanılacak; ekranda AÇIK.
+    *(Güncel durum: araya `KALITE_BELIRLENDI` girdi ([K36](#k36)); son iki durum
+    [K37](#k37) ve [K39](#k39) ile kullanılıyor; geçişler artık açık tabloda ([K44](#k44)).
+    Tam durum makinesi: [DURUM_VE_SOZLESMELER.md](DURUM_VE_SOZLESMELER.md).)*
   - **Tartım akışı** `isakislari/KantarTartimi`: üretici kayıtlı mı → brüt/dara
     → fiş "Tartıldı" ve aynı anda "Kalite Bekliyor" → kaydet; aynı gün önceki
     tartım sayısını döner. Zaman enjekte edilen `Clock`'tan (K7), Türkiye saati.
@@ -1025,9 +1029,184 @@ açıklayıp canlı değiştirebilmek).
 - **Sonuçlar:** Olumlu: geçmiş fişler ve ödemeler üreticiyi numarasıyla
   gösterdiği için hiçbiri değişmez (Gİ-02 ölçütü). Olumsuz: uygulama
   kapandığında "eski IBAN neydi?" sorusunun cevabı kaybolur (İşlem Günlüğü
-  bellekte) — müşteri isterse (d) eklenir.
+  bellekte) — müşteri isterse (d) eklenir. Ödeme kaydı IBAN tutmadığı için IBAN
+  değişince eski ödemenin hangi hesaba gittiği sistemden okunamaz (S33).
 - **Brooks:** Değişkenlik (kayıt değişir, geçmiş değişmez), Uyum (KVKK).
 - **Tarih:** 2026-12-18
+
+### K48 — Mimari stil: modüler monolit, içi hexagonal
+- **Karar:** Sistem tek bir Spring Boot süreci ve tek bir SQLite dosyasıdır
+  (modüler monolit). İçi hexagonal düzendedir: merkez `cekirdek`; portlar
+  `I...Kayitlari`, `ICalismaBirimi`, `Clock`; bağdaştırıcılar `veri/sqlite`
+  (giden) ve api controller'ları (gelen). Mikroservis ve olay güdümlü yapı
+  seçilmedi. Ayrıntı ve çizimler: [MIMARI.md](MIMARI.md).
+- **Gerekçe:** Bu karar K9, K12 ve K27'de parça parça uygulanmıştı; stil olarak
+  ilk kez burada yazıldı. Mikroservis: ödeme ile fiş durumu tek işlemde
+  yazılmalı (GİO-05); iki kişilik ekip ve bir dönemlik sürede ağ, sürümleme ve
+  çok süreç yükü karşılıksız. Olay güdümlü: "ödeme kaydedilince ne olur?"
+  sorusunun cevabı bugün tek metotta okunuyor (`UreticiOdemesi.kaydet`);
+  olaylara dağılınca akış koddan okunamaz olur ve sözlü savunmada canlı
+  değiştirmek zorlaşır.
+- **Bilerek kabul edilen olumsuz sonuç:** Süreç çökerse bütün ekranlar durur;
+  sistem çok kullanıcıya ölçeklenmez (K43 VARSAYIM: tek bilgisayar).
+- **Brooks:** Görünmezlik, Sorumluluk, Değişkenlik.
+- **Tarih:** 2026-12-18
+
+## Mimari karar kayıtları (ADR)
+
+Dersin karar kaydı biçiminde (Nygard 2011; Hafta 9) en önemli altı karar.
+Her biri numaralı K kayıtlarının özüdür; ayrıntı o kayıtlarda. **Kural:**
+reddedilen bir seçeneğin gerekçesi repoda yazılı değilse uydurulmaz,
+"(gerekçe kayıtta yok)" diye işaretlenir.
+
+### ADR-001 · Mimari stil: modüler monolit, içi hexagonal
+**Durum:** Kabul edildi
+
+**Bağlam:** Ekip 1–2 kişi, süre bir dönem. Sistem tek kooperatifin tek
+bilgisayarında çalışır (K43, VARSAYIM). Kalite senaryosu: "Hafta 11'de
+habersiz bir kural değişikliği gelince (ne olunca), değişiklik tek modülde
+kalmalı ve testler bunu doğrulamalı (ne kadar iyi: yeni kesinti oranı 0 kod
+satırı, yuvarlama 1 sabit; GİO-07)."
+
+**Seçenekler:** (a) Klasik üç katman: ekran → iş → veri, iş kuralları veri
+katmanını doğrudan çağırır. (b) Modüler monolit, içi hexagonal. (c) Mikroservis.
+(d) Olay güdümlü.
+
+**Karar:** (b) — [K48](#k48), [K12](#k12), [K27](#k27).
+
+**Gerekçe:** (a) İş kuralları veritabanına bağlı olurdu; her kural testi
+veritabanı isterdi ([K9](#k9), [K12](#k12): kural, sahte kayıtlarla, veritabanı
+olmadan doğrulanmalı). (c) Ödeme ve fiş durumu tek işlemde yazılmalı; iki
+kişide ağ ve çok süreç yükü karşılıksız ([K48](#k48)). (d) Akış koddan okunamaz
+olur; Görünmezlik büyür ([K48](#k48)).
+
+**Sonuçlar:** Olumlu: kural değişikliği ölçülmüş olarak dar kalıyor
+(SAVUNMA_REHBERI provaları: P2 tek sabit, P4 sıfır kod); `cekirdek` hiçbir
+çatıyı tanımıyor. Olumsuz: tek süreç çökerse her şey durur; ölçeklenmez —
+risk K43'teki "tek kullanıcı" VARSAYIM'ıyla sınırlanmış, ölçek gerekirse
+yalnızca `veri` bağdaştırıcısı değişir. Ayrıca her kayıt türü için bir port
+ve bir bağdaştırıcı yazmak gerekiyor (on `Sqlite...Kayitlari`).
+
+**İlgili:** K9, K12, K27, K48; [MIMARI.md](MIMARI.md).
+
+### ADR-002 · Para nasıl temsil edilir ve saklanır?
+**Durum:** Kabul edildi — yuvarlama kuralı VARSAYIM (DOĞRULANMALI), S9
+
+**Bağlam:** Her kuruş üreticiye ödenen paradır. Kalite senaryosu: "Ödeme
+hesaplanınca (ne olunca) sonuç, aynı kurallarla elle yapılan hesapla aynı
+olmalı (ne kadar iyi: örnek fiş setinde fark 0 kuruş; GİO-01)."
+
+**Seçenekler:** (a) `double`/`float`. (b) Hesapta ondalık tip, veritabanında
+ondalık/metin sütun. (c) Hesapta `BigDecimal` içeren `Para` tipi, veritabanında
+kuruş cinsinden tam sayı. (d) Her yerde, hesapta da, yalnızca `long` kuruş.
+
+**Karar:** (c) — [K1](#k1), [K5](#k5), [K20](#k20), [K28](#k28), [K43](#k43).
+
+**Gerekçe:** (a) İkili kayan nokta; 0,1 + 0,2 tam 0,3 etmez, kuruş farkı birikir
+([K1](#k1)). (b) SQLite'ın gerçek ondalık tipi yok; metin olarak saklanınca SQL'de
+toplama ve sıralama çalışmaz ([K5](#k5)). (d) (gerekçe kayıtta yok —
+eklenmeli).
+
+**Sonuçlar:** Olumlu: kayan nokta hatası imkânsız (`ParaTest`); yuvarlama tek
+yerde (`Para.YUVARLAMA_KURALI`), değişince 4 test kırılıyor (prova P2).
+Olumsuz: her yerde `topla`/`cikar` gibi metotlar, operatör yok (kod uzar);
+veritabanında okunabilir değil (125075 = 1.250,75 TL). Yuvarlama yönteminin
+kendisi müşteriye sorulmayı bekliyor (S9).
+
+**İlgili:** K1, K5, K20, K21, K28, K43; S9.
+
+### ADR-003 · Veri nerede ve nasıl saklanır?
+**Durum:** Kabul edildi — tek kullanıcılı yerel dosya VARSAYIM (DOĞRULANMALI)
+
+**Bağlam:** Kayıtlar uygulama kapanınca kaybolmamalı (GİO-05). Modeller
+değiştirilemez `record`. Sözlü savunmada veri yazımı canlı açıklanabilmeli.
+
+**Seçenekler:** (a) Bellekte. (b) SQLite + JPA/Hibernate. (c) SQLite + Spring
+`JdbcClient` ile açık SQL.
+
+**Karar:** (c) — [K43](#k43) (kullanıcı onayı 2026-12-18).
+
+**Gerekçe:** (a) Uygulama kapanınca veri gider; yalnızca prototip içindi
+([K33](#k33)). (b) `record` modeller için ikinci bir sınıf ve eşleme gerekir
+(≈20 dosya); SQLite yalnızca topluluk lehçesiyle destekleniyor ([K43](#k43)).
+
+**Sonuçlar:** Olumlu: neyin nasıl yazıldığı kodda görünür; çok kayda yazan
+akışlar tek işlemde (`ICalismaBirimi`); kalıcılık `KaliciVeritabaniTest` ile
+kanıtlı. Olumsuz: şema göç aracı yok; bağlantı havuzu yok; çok kullanıcı ve
+yedekleme AÇIK ([K43](#k43)). İşlem Günlüğü hâlâ bellekte.
+
+**İlgili:** K6, K33, K43; GİO-05.
+
+### ADR-004 · Arayüz teknolojisi ve hesapların yeri
+**Durum:** Kabul edildi
+
+**Bağlam:** Sekiz modül ekranı ve gereksinim belgeleri gösterilmeli; ekranda
+görünen her sayı çekirdeğin hesabı olmalı (K32).
+
+**Seçenekler:** (a) Sunucu tarafı şablon (Razor Pages, sonra Thymeleaf). (b) React
++ ayrı bir Node sahte API. (c) React + TypeScript + Tailwind, veriyi Spring Boot
+api'den alır.
+
+**Karar:** (c) — [K31](#k31), [K32](#k32).
+
+**Gerekçe:** (a) Razor Pages, Java'ya geçişle ([K27](#k27)) düştü; Thymeleaf'in yerine
+kullanıcı modern bir web arayüzü istedi ([K30](#k30) → [K31](#k31)). (b) Hesaplar
+JavaScript'te ikinci kez yazılırdı ([K31](#k31), [K9](#k9)).
+
+**Sonuçlar:** Olumlu: tek hesap kaynağı (cekirdek); arayüz yalnızca gösterir.
+Olumsuz: iki çalışma zamanı (Node + Java) gerekir; `npm run gelistir` ikisini
+birlikte başlatır. Arayüzün kendi otomatik testleri yok; yalnızca tip
+denetimi (`npm run derle`) ve elle tarayıcı denemesi var.
+
+**İlgili:** K24, K30, K31, K32, K42.
+
+### ADR-005 · API sözleşmesi nasıl yazılır ve korunur?
+**Durum:** Kabul edildi — resmî sözleşme gelene kadar (K3, S1)
+
+**Bağlam:** Gizli kabul testleri sistemi HTTP üzerinden çağıracak; resmî
+arayüz sözleşmesi henüz verilmedi (K3). Hyrum yasası: belgelenmeyen davranışa
+da birileri bağlanır.
+
+**Seçenekler:** (a) Belge yok; kod tek kaynak. (b) Koddan otomatik
+Swagger/OpenAPI üretimi. (c) Elle yazılmış Türkçe belge (`API_SOZLESMESI.md`) ve
+onu kodla karşılaştıran bekçi test.
+
+**Karar:** (c) — [K45](#k45), [K46](#k46).
+
+**Gerekçe:** (a) 35 uç nokta ve 28 hata kodu yalnızca koddan okunabiliyordu
+([K45](#k45)). (b) Yeni bağımlılık ister; Türkçe açıklamaları ve K/S
+bağlantılarını taşımaz ([K45](#k45)). Ek not: OpenAPI kütüphanesinin Spring
+Boot 4.2 ile uyumu doğrulanmadı.
+
+**Sonuçlar:** Olumlu: belge koddan ayrışamaz (`ApiSozlesmesiTest`); bu belge
+dört tutarsızlığı ortaya çıkardı ve K46 ile giderildi. Olumsuz: biçim
+makinece okunabilir bir standart (OpenAPI) değil; bekçi test yanıt alan
+adlarını ve liste sırasını denetlemiyor ([MIMARI.md](MIMARI.md) bölüm 10).
+Resmî sözleşme OpenAPI gelirse bu belge onunla karşılaştırma tabanı olur.
+
+**İlgili:** K3, K45, K46; S1, S31.
+
+### ADR-006 · Kişisel veri API'den nasıl çıkar?
+**Durum:** Kabul edildi — VARSAYIM (DOĞRULANMALI), S21
+
+**Bağlam:** Üreticinin TC kimlik no ve IBAN'ı KVKK kapsamında kişisel veridir
+(KS-07). Hangi rolün tam değeri göreceği belli değil (S21, S22).
+
+**Seçenekler:** (a) Tam değer her yanıtta döner. (b) Dışarıya her zaman maskeli
+döner (`100******46`, `TR46 **** 1001`). (c) Role göre tam ya da maskeli.
+
+**Karar:** (b) — [K34](#k34).
+
+**Gerekçe:** (a) Tam değeri kimin göreceği AÇIK (S21); açık kural yokken en az
+veri vermek geri alınabilir, verilen veri geri alınamaz. (c) Roller ve
+yetkiler AÇIK (S22); kimlik doğrulama yok.
+
+**Sonuçlar:** Olumlu: tam kimlik ve IBAN API'den hiç çıkmaz. Olumsuz: formda
+IBAN dolu getirilemez; güncellemede IBAN için ayrı kural gerekti
+(`null` → değişmez; [K47](#k47)). Ödeme dosyası (banka) gerekirse tam IBAN'ı kimin
+alacağı yeniden sorulacak.
+
+**İlgili:** K34, K47; S21, S22; KS-07.
 
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 

@@ -32,8 +32,9 @@ import siirtfistik.cekirdek.model.KantarFisi;
  * fişin teslim (tartım) günüdür — VARSAYIM (DOĞRULANMALI), S4.
  *
  * <p>Üç kayıt değişir (analiz + fiş + depo girişi). Her şey yazmadan ÖNCE hesaplanır ve
- * denetlenir; böylece kural ihlalinde hiçbir şey yazılmaz. İki yazmanın tek
- * işlemde olması (ICalismaBirimi) veritabanı katmanıyla gelecek.
+ * denetlenir; böylece kural ihlalinde hiçbir şey yazılmaz. Üç yazma
+ * {@link ICalismaBirimi#tekIslemde} ile tek işlemdedir: biri başarısız olursa
+ * hepsi geri alınır (K43).
  */
 public final class KaliteSiniflandirma {
 

@@ -76,6 +76,7 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 |---|---|---|
 | 422 | İstek okundu, veri bir iş kuralına uymuyor | Bölüm 4'teki kodlardan biri |
 | 400 | Gövde okunamadı, bir alan eksik/biçimsiz, ya da sorgu/yol parametresi eksik veya sayı değil (`alan` = parametre adı) | `GECERSIZ_ISTEK` |
+| 409 | Veritabanı kısıtı ihlali (aynı kayıt aynı anda iki kez yazılmak istendi); iş kuralları önce denetlediği için normalde görülmez; hiçbir şey yazılmaz; `alan: null` ([S32](BELIRSIZLIK_KAYDI.md#s32)) | `KAYIT_CAKISMASI` |
 | 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
 
 **Olmayan üretici: liste süzgeci mi, hesap mı?** ([K46](KARARLAR.md#k46))
@@ -210,8 +211,9 @@ Fiş durumları (`durum`): `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI`,
 ## 4. Hata kodları
 
 Hepsi **422** döner; yalnızca iki kod detay adreslerinde 404 ile de gelir
-(Bölüm 1). `alan` sütunu yanıttaki `alan` değeridir (`HataYakalayici.alan`). Bölüm 1'deki 400 kodu `GECERSIZ_ISTEK` bu tabloda
-değildir; o bir iş kuralı değil, okuma hatasıdır.
+(Bölüm 1). `alan` sütunu yanıttaki `alan` değeridir (`HataYakalayici.alan`). Bölüm 1'deki 400 kodu `GECERSIZ_ISTEK` ve 409 kodu
+`KAYIT_CAKISMASI` bu tabloda değildir; biri okuma hatası, diğeri veritabanı
+kısıtıdır, iş kuralı değil.
 
 | Kod | HTTP | Alan | Anlamı | Atıldığı yer |
 |---|---|---|---|---|

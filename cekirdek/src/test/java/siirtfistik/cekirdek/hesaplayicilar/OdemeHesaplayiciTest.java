@@ -92,4 +92,15 @@ class OdemeHesaplayiciTest {
     void fissizOdeme_reddedilir() {
         assertThrows(IllegalArgumentException.class, () -> OdemeHesaplayici.hesapla(List.of(), GUN, List.of(), List.of()));
     }
+
+    @Test
+    void sinir_kalaniEksiAvansReddedilir_sifirKabul() {
+        IllegalArgumentException h = assertThrows(IllegalArgumentException.class, () -> OdemeHesaplayici.hesapla(
+                List.of(fis(1, "1000")), GUN, List.of(), List.of(new AcikAvans(7, MART, tl("-0.01")))));
+        assertEquals("Avans #7 kalanı eksi: -0.01 TL", h.getMessage());
+
+        OdemeDokumu d = OdemeHesaplayici.hesapla(List.of(fis(1, "1000")), GUN, List.of(),
+                List.of(new AcikAvans(7, MART, Para.SIFIR)));
+        assertEquals(tl("1000"), d.netOdeme());
+    }
 }

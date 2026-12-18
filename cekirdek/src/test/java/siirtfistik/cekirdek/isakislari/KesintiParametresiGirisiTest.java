@@ -31,7 +31,8 @@ class KesintiParametresiGirisiTest {
     }
 
     private final Liste kayitlar = new Liste();
-    private final KesintiParametresiGirisi akis = new KesintiParametresiGirisi(kayitlar);
+    private final IslemSayaci islem = new IslemSayaci();
+    private final KesintiParametresiGirisi akis = new KesintiParametresiGirisi(kayitlar, islem);
 
     private static YeniKesintiParametresi girdi(String tur, String oran, LocalDate bas, LocalDate bit) {
         return new YeniKesintiParametresi(tur, Oran.yuzde(new BigDecimal(oran)), bas, Optional.ofNullable(bit));
@@ -97,5 +98,12 @@ class KesintiParametresiGirisiTest {
         assertEquals(IsKuraliKodu.KESINTI_ZATEN_BITMIS, hata(() -> akis.bitir(p.id(), OCAK_1.plusDays(5))));
         assertEquals(IsKuraliKodu.KESINTI_PARAMETRESI_BULUNAMADI, hata(() -> akis.bitir(99, OCAK_1)));
         assertEquals(Optional.of(OCAK_1), kayitlar.liste.get(0).bitis());
+    }
+
+    @Test
+    void girVeBitirTekIslemde() {
+        akis.gir(girdi("Stopaj", "2", LocalDate.of(2026, 1, 1), null));
+        akis.bitir(1, LocalDate.of(2026, 6, 30));
+        assertEquals(2, islem.sayi());   // her çağrı kendi işleminde: oku → denetle → yaz arasına yazma girmez (S32)
     }
 }

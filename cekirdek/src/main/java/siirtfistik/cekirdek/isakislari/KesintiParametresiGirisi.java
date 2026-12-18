@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import siirtfistik.cekirdek.kayitlar.ICalismaBirimi;
 import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
 import siirtfistik.cekirdek.kurallar.IsKuraliIhlali;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
@@ -20,20 +21,30 @@ import siirtfistik.cekirdek.model.KesintiParametresi;
  * <p>Oran değişince kullanıcı eski kaydı önce {@link #bitir} ile kapatır, sonra
  * yenisini girer; hiçbir kayıt kendiliğinden değişmez (K38). Bitir yalnızca
  * süresiz kayda bir kez uygulanır; girilen oranın düzeltilmesi AÇIK (S27).
+ *
+ * <p>Çakışma denetimi ve yazma tek işlemdedir ({@link ICalismaBirimi}): "oku →
+ * denetle → yaz" arasına başka bir yazma giremez; diğer çok adımlı akışlarla
+ * aynı (K43, S32).
  */
 public final class KesintiParametresiGirisi {
 
     private static final Locale TURKCE = Locale.forLanguageTag("tr");
 
     private final IKesintiParametresiKayitlari kayitlar;
+    private final ICalismaBirimi birim;
 
-    public KesintiParametresiGirisi(IKesintiParametresiKayitlari kayitlar) {
+    public KesintiParametresiGirisi(IKesintiParametresiKayitlari kayitlar, ICalismaBirimi birim) {
         this.kayitlar = Objects.requireNonNull(kayitlar, "kayitlar");
+        this.birim = Objects.requireNonNull(birim, "birim");
     }
 
     /** @throws IsKuraliIhlali bir kural çiğnenirse; bu durumda hiçbir şey kaydedilmez */
     public KesintiParametresi gir(YeniKesintiParametresi girdi) {
         Objects.requireNonNull(girdi, "girdi");
+        return birim.tekIslemde(() -> girIslemde(girdi));
+    }
+
+    private KesintiParametresi girIslemde(YeniKesintiParametresi girdi) {
         String tur = girdi.tur() == null ? "" : girdi.tur().strip();
         if (tur.isEmpty()) {
             throw new IsKuraliIhlali(IsKuraliKodu.KESINTI_TURU_BOS, "Kesinti türü girilmelidir.");
@@ -59,6 +70,10 @@ public final class KesintiParametresiGirisi {
      */
     public KesintiParametresi bitir(long id, LocalDate bitis) {
         Objects.requireNonNull(bitis, "bitis");
+        return birim.tekIslemde(() -> bitirIslemde(id, bitis));
+    }
+
+    private KesintiParametresi bitirIslemde(long id, LocalDate bitis) {
         KesintiParametresi p = kayitlar.bul(id).orElseThrow(() -> new IsKuraliIhlali(
                 IsKuraliKodu.KESINTI_PARAMETRESI_BULUNAMADI, "Kesinti parametresi #" + id + " yok."));
         if (p.bitis().isPresent()) {
