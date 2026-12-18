@@ -320,3 +320,67 @@ export interface StokDurumu {
   kantardaBekleyen: AgirlikMetni;
   bekleyenFisSayisi: number;
 }
+
+// ---------------------------------------------------------------- raporlar (K41)
+// Bütün toplamlar API'den (cekirdek hesaplayıcıları); burada hesap yok (K32).
+
+export interface Donem {
+  baslangic: TarihMetni;
+  bitis: TarihMetni;
+}
+
+/** Bir fiş kümesinin toplamı; kesin net ve tutar yalnızca değeri olan fişlerden. */
+export interface AlimToplami {
+  fisSayisi: number;
+  tartimNeti: AgirlikMetni;
+  kaliteliFisSayisi: number;
+  kesinNet: AgirlikMetni;
+  fiyatliFisSayisi: number;
+  tutar: ParaMetni;
+}
+
+export interface RaporTeslimati {
+  fisId: number;
+  teslimGunu: TarihMetni;
+  durum: FisDurumu;
+  tartimNeti: AgirlikMetni;
+  kaliteSinifiKodu: string | null;
+  kesinNet: AgirlikMetni | null;
+  tutar: ParaMetni | null;
+}
+
+export interface UreticiDokumu {
+  ureticiId: number;
+  donem: Donem;
+  teslimatlar: RaporTeslimati[];
+  teslimatToplami: AlimToplami;
+  avanslar: { id: number; verilisTarihi: TarihMetni; tutar: ParaMetni }[];
+  avansToplami: ParaMetni;
+  odemeler: {
+    id: number;
+    odemeTarihi: TarihMetni;
+    fisIdleri: number[];
+    odemeBrutu: ParaMetni;
+    kesintiToplami: ParaMetni;
+    mahsupToplami: ParaMetni;
+    netOdeme: ParaMetni;
+  }[];
+  odemeBrutuToplami: ParaMetni;
+  kesintiToplami: ParaMetni;
+  mahsupToplami: ParaMetni;
+  netOdemeToplami: ParaMetni;
+}
+
+export interface GunlukAlimOzeti {
+  donem: Donem;
+  gunler: { gun: TarihMetni; toplam: AlimToplami }[];
+  toplam: AlimToplami;
+}
+
+export interface KesintiOzeti {
+  donem: Donem;
+  odemeSayisi: number;
+  odemeBrutuToplami: ParaMetni;
+  turler: { tur: string; tutar: ParaMetni; odemeSayisi: number }[];
+  kesintiToplami: ParaMetni;
+}

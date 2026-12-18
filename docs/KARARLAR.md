@@ -54,6 +54,7 @@ açıklayıp canlı değiştirebilmek).
 | K38 | Avans ve kesinti: avans yalnızca nakit TL (`AvansKaydi`; tutar > 0, gelecek tarih yok); açık avans `AvansDurumu`'nda; kesinti oranları `KesintiParametresiGirisi` (aynı tür çakışamaz, "Bitir" ile kapatılır, kendiliğinden kapanma yok); `KesintiHesaplayici` (brüt üzerinden, tür başına bir kez, ödeme günü oranı) | Değişkenlik, Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 | K39 | Ödeme: `OdemeHesaplayici` (K16 zinciri; avans en eskisinden, net ≥ 0); `UreticiOdemesi` ("Fiyatlandı" fişlerin hepsi, ödeme tarihi bugün; önizle / kaydet); fişler "Ödemeye Hazır" olur, ödemenin tek durumu "hesaplandı" (onay/iptal AÇIK); avans kalanı ödemelerdeki mahsuplardan | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
 | K40 | Depo: giriş kalite analizi kaydedilince (`KaliteSiniflandirma`), kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen tartım neti); çıkış ve depo firesi AÇIK | Karmaşıklık, Uyum, Değişkenlik | 2026-12-18 | Geçerli |
+| K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -803,6 +804,31 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Karmaşıklık, Uyum, Değişkenlik.
 - **Tarih:** 2026-12-18
 
+### K41 — Raporlar
+- **Karar:**
+  - Üç rapor (S13, kullanıcı kararı 2026-12-18): üretici hesap dökümü, günlük
+    alım özeti, dönemsel kesinti özeti. Depo stok raporu Depo ekranında.
+  - `hesaplayicilar/`: `Donem` (uç günler dahil; başlangıç > bitiş →
+    `RAPOR_TARIHLERI_GECERSIZ`), `RaporTeslimati` (tartım + varsa kalite +
+    varsa fiyat; olmayan değer boş, 0 değil), `AlimToplami` (kesin net ve tutar
+    yalnızca değeri olan fişlerden, kaç fişten geldiğiyle), `GunlukAlimHesaplayici`,
+    `KesintiOzetiHesaplayici` (tür harf farkı gözetmeden), `UreticiDokumuHesaplayici`.
+    Saf; yeni yuvarlama yok.
+  - `isakislari/RaporHazirlama`: kayıtları okur, hesaplayıcıları çağırır,
+    hiçbir şey yazmaz. Dökümdeki "bugünkü durum" (açık avans, ödenecek net)
+    Ödeme modülünün hesap özetinden okunur; iki yerde hesaplanmaz.
+  - Kayıt döneme kendi günüyle girer (S30): fiş teslim günü, avans veriliş
+    günü, ödeme/kesinti ödeme günü.
+  - api `rapor/`: `/api/raporlar/uretici-dokumu`, `/gunluk-alim`,
+    `/kesinti-ozeti` (GET; dönem boşsa ayın ilk günü – bugün). Arayüz:
+    `RaporSayfasi`, tarayıcıdan yazdırma (menü ve kontroller yazdırılmaz).
+- **Gerekçe:** Raporlar var olan kayıtların toplamıdır; yeni kural yok. "Henüz
+  yok" ile "0" ayrı tutuldu, aksi hâlde kalitesi bekleyen fiş 0 kg gibi
+  görünür (Görünmezlik). CSV biçimi bilinmediği için uydurulmadı (K26).
+- **VARSAYIM (DOĞRULANMALI):** S13, S23, S30.
+- **Brooks:** Karmaşıklık, Görünmezlik.
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -838,6 +864,9 @@ açıklayıp canlı değiştirebilmek).
 | "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |
 | Depo giriş anı | Kalite analizi kaydedilince, kesin net ve sınıfla; tarih = teslim (tartım) günü | `KaliteSiniflandirma` | S4, S12 |
 | Stok ayrımı | Tek depo, kalite sınıfına göre; çıkış ve depo firesi yok (stok yalnızca artar) | `StokHesaplayici` | S12, S17 |
+| Rapor listesi | Üç rapor; ekran + yazdırma; CSV/PDF yok | `RaporHazirlama`, `RaporSayfasi` | S13 |
+| Rapor dönemi tarihi | Fiş teslim günü, avans veriliş günü, ödeme/kesinti ödeme günü; uç günler dahil | `UreticiDokumuHesaplayici`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici` | S30 |
+| Varsayılan dönem | Dönem verilmezse ayın ilk günü – bugün | `RaporController` | S30 |
 | Depo düzeltme | Analiz ve depo girişi değiştirilemez; düzeltme akışı AÇIK | `KaliteSiniflandirma` | S29 |
 | Net 0 kg | Net tam 0 kg olan fiş de geçersiz | `NetAgirlikHesaplayici` (`NET_AGIRLIK_SIFIR_VEYA_EKSI`) | S4 |
 | İhlal bildirimi | Yalnızca ilk çiğnenen kural bildirilir | `NetAgirlikHesaplayici` (denetim sırası) | S1 |

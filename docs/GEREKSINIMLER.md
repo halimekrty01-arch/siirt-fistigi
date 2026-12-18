@@ -98,7 +98,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 
 | ID | Gereksinim | Kabul ölçütü | Durum | Bağlantı |
 |----|-----------|--------------|-------|----------|
-| Gİ-21 | Sistemin üreteceği raporlar. | Aday raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti toplamı (vergi beyanı için), depo stok raporu. Hangilerinin istendiği ve biçimi (ekran, CSV, PDF) bilinmiyor. | AÇIK | S13 |
+| Gİ-21 | Sistemin üreteceği raporlar. | Aday raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti toplamı (vergi beyanı için), depo stok raporu. Hangilerinin istendiği ve biçimi (ekran, CSV, PDF) bilinmiyor. | Kısmen VARSAYIM: üç rapor (üretici dökümü, günlük alım, kesinti özeti), ekran + yazdırma; CSV/PDF AÇIK (K41) | S13, S30 |
 
 ### 1.9 Ortak
 
@@ -148,7 +148,7 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`, `OdemeHesaplayici`, `UreticiOdemesi`, `StokHesaplayici`; 218 cekirdek + 32 api testi) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`, `OdemeHesaplayici`, `UreticiOdemesi`, `StokHesaplayici`, rapor hesaplayıcıları; 224 cekirdek + 35 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
@@ -170,6 +170,7 @@ yapı taşlarını kanıtlıyor:
 | Gİ-16 | **Tam, uçtan uca:** 8.000 TL alacak; 6.000 (Mart) + 4.000 (Mayıs) avans → net 0, Mayıs'tan 2.000 açık; sonraki ödemede 2.000 düşülür | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, `UreticiOdemesiTest.kabulOrnegi_gi16_…` |
 | Gİ-17 | **Tam:** ödenen fiş ikinci ödemeye girmez (`ODENECEK_FIS_YOK`, 422); net 0'da da kayıt oluşur | `UreticiOdemesiTest.kabulOrnegi_gi17_…`, `OdemeControllerTest` |
 | Gİ-19 | **Tam, uçtan uca:** stok 0 iken 1.055,555 kg'lık fiş analiz edilince stok 1.055,555 kg; giriş teslim gününe yazılır; fiş bir kez girer; kural ihlalinde girmez | `KaliteSiniflandirmaTest.kabulOrnegi_gi19_…`, `StokHesaplayiciTest`, `DepoControllerTest` |
+| Gİ-21 | **Kısmen (VARSAYIM örnekleri):** üç rapor; dönem uç günleri dahil; dönem dışı kayıt girmez; kalitesi/fiyatı olmayan fiş toplama 0 olarak girmez; tür başına kesinti toplamı; ters dönem 422 | `RaporHesaplayicilariTest`, `RaporControllerTest` |
 | GİO-01 | 0,10 + 0,20 = 0,30 (kayan nokta hatası yok) | `ParaTest.toplamaKayanNoktaHatasiYapmaz` |
 | GİO-06 | `tr-TR` yerel ayarında aynı çıktı | `ParaTest`, `AgirlikTest`, `BirimFiyatTest` (`toString_…`) |
 | GİO-07 | Yuvarlama kuralı tek sabitte; değiştirilince testler kırılıyor | J2/J3 kural bozma denemeleri (K20, K21) |

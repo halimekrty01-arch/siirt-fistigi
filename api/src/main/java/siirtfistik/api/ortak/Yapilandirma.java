@@ -12,6 +12,7 @@ import siirtfistik.cekirdek.isakislari.FiyatGirisi;
 import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
+import siirtfistik.cekirdek.isakislari.RaporHazirlama;
 import siirtfistik.cekirdek.isakislari.UreticiOdemesi;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
 import siirtfistik.cekirdek.kayitlar.IDepoGirisiKayitlari;
@@ -125,6 +126,13 @@ class Yapilandirma {
     @Bean
     AvansDurumu avansDurumu(IAvansKayitlari avanslar, IOdemeKayitlari odemeler) {
         return new AvansDurumu(avanslar, odemeler);
+    }
+
+    @Bean
+    RaporHazirlama raporHazirlama(IUreticiKayitlari ureticiler, IKantarFisiKayitlari fisler,
+            IKaliteAnaliziKayitlari analizler, IFisFiyatiKayitlari fisFiyatlari, IAvansKayitlari avanslar,
+            IOdemeKayitlari odemeler) {
+        return new RaporHazirlama(ureticiler, fisler, analizler, fisFiyatlari, avanslar, odemeler);
     }
 
     @Bean

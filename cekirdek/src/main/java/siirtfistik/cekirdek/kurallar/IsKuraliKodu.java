@@ -106,4 +106,9 @@ public enum IsKuraliKodu {
 
     /** Üreticinin ödenecek ("Fiyatlandı" durumunda) fişi yok. */
     ODENECEK_FIS_YOK,
+
+    // --- Raporlama (Gİ-21; K41) ---
+
+    /** Rapor döneminin başlangıcı bitişinden sonra. */
+    RAPOR_TARIHLERI_GECERSIZ,
 }

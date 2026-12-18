@@ -24,6 +24,6 @@ export const MODULLER: readonly Modul[] = [
   { yol: '/avans-kesinti', baslik: 'Avans ve Kesintiler', aciklama: 'Nakit avanslar, tarihli kesinti oranları ve kesinti önizlemesi.' },
   { yol: '/odeme', baslik: 'Ödeme', aciklama: 'Fiyatlanan fişlerin dökümü: brüt, kesintiler, avans mahsubu, net ödeme.' },
   { yol: '/depo', baslik: 'Depo Stoku', aciklama: 'Kalite sınıfına göre ambardaki fıstık; giriş hareketleri, tarihteki stok.' },
-  { yol: '/rapor', baslik: 'Raporlama', aciklama: 'Üretici dökümü, günlük alım ve kesinti özetleri.' },
+  { yol: '/rapor', baslik: 'Raporlama', aciklama: 'Üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti; yazdırılabilir.' },
   { yol: '/kayit', baslik: 'Gereksinim ve Belirsizlik Kaydı', aciklama: 'Gereksinimler, kararlar, varsayımlar ve açık sorular.' },
 ];

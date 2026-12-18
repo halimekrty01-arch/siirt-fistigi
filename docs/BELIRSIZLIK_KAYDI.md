@@ -55,7 +55,7 @@ kural değiştirilir ve testi güncellenir.
 | S10 | Avans alacaktan büyükse | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI) | `OdemeHesaplayici` |
 | S11 | Ödeme ne zaman, hangi fişleri kapsar? | Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tüm açık fişler | `OdemeServisi` |
 | S12 | Depo stoku nasıl izlenir? | Sözcüksel, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek depo, sınıfa göre; çıkış ve depo firesi AÇIK | Depo stoku |
-| S13 | Hangi raporlar? | Muğlaklık | AÇIK | — | Raporlama |
+| S13 | Hangi raporlar? | Muğlaklık | AÇIK | VARSAYIM (DOĞRULANMALI): 3 rapor, ekran + yazdırma; CSV/PDF AÇIK | Raporlama |
 | S14 | Kesinti oranında hangi tarih? (S7 ile birlikte) | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): ödeme günü | `KesintiHesaplayici` (K14) |
 | S15 | Aynı gün birden fazla teslimat | Kapsam, Eksiklik | AÇIK | — | Kantar, fiyat |
 | S16 | Gün içinde fiyat değişimi ve tartım anı | Gönderim | AÇIK | — | `FiyatBelirlemeKurali` |
@@ -409,7 +409,11 @@ kural değiştirilir ve testi güncellenir.
 - **Senaryo sorusu:** "Ay sonunda yönetim kuruluna hangi üç rakamı
   gösteriyorsunuz? Vergi dairesine stopaj beyanı için hangi listeyi hazırlıyorsunuz?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** —
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M8 (K41, kullanıcı kararı
+  2026-12-18): üç rapor — üretici hesap dökümü, günlük alım özeti, dönemsel
+  kesinti özeti; depo stok raporu Depo ekranındaki tarihli stok. Biçim: ekran
+  ve tarayıcıdan yazdırma; CSV/PDF dosyası AÇIK (sütunlar, ayırıcı, kim açacak
+  bilinmiyor).
 - **Etkilediği yer:** Raporlama modülü.
 
 ## J. Teslimat senaryoları
@@ -505,7 +509,8 @@ kural değiştirilir ve testi güncellenir.
 - **Senaryo sorusu:** "Ahmet Bey'e 12.450,75 TL ödediğinizde vergi dairesi için
   hangi belgeyi, hangi programda düzenliyorsunuz? Bu belgede hangi rakamlar yer alıyor?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** —
+- **Karar / Kaynak:** M8 (K41): kesinti özeti dönemdeki ödemelerden tür başına toplamı verir;
+  makbuz/beyan belgesinin kendisi AÇIK, üretilmez.
 - **Etkilediği yer:** Ödeme, raporlama (Gİ-21), kesinti (Gİ-14).
 
 ## M. Kantar fişi akışı (M2'den)
@@ -625,3 +630,21 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M7 (K40): analiz ve depo girişi
   değiştirilemez, silinemez; düzeltme akışı AÇIK.
 - **Etkilediği yer:** `KaliteSiniflandirma`, `IDepoGirisiKayitlari`, depo ekranı.
+
+## R. Raporlama (M8'den)
+
+### S30 — Rapor dönemine hangi tarih esas alınır? (→ S6, S14)
+- **İlgili ifade / kural:** "Raporlama"; Gİ-21.
+- **Tür:** Muğlaklık.
+- **Olası yorumlar:**
+  1. Fiş teslim günüyle, avans veriliş günüyle, ödeme ve kesinti ödeme günüyle döneme girer (her kayıt kendi günüyle).
+  2. Her şey ödeme gününe göre (teslim edilip ödenmemiş fiş hiçbir döneme girmez).
+  3. Her şey teslim gününe göre (kesintiler teslim edilen fişin ayına yazılır).
+- **Senaryo sorusu:** "Ahmet Bey 31 Mart'ta fıstık getirdi, Şubat'ta avans
+  aldı, ödemesi 2 Nisan'da yapıldı ve avansı o ödemeden düşüldü. Mart raporunda
+  ne görünmeli, Nisan raporunda ne? Stopaj Mart beyanına mı girer, Nisan'a mı?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M8 (K41): yorum 1. Sonuç:
+  dönem dışında verilmiş bir avans, dönemdeki ödemede mahsup olarak görünür
+  ama "verilen avans" satırında görünmez.
+- **Etkilediği yer:** `UreticiDokumuHesaplayici`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici`.

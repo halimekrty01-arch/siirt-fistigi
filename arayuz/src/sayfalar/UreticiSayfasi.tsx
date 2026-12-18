@@ -240,6 +240,8 @@ function DetayKarti({ u }: { u: Uretici }) {
 
       <h4 className="border-t border-slate-200 pt-3 font-medium">Özet</h4>
       <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
+        <dt className="text-slate-500">Hesap dökümü</dt>
+        <dd><Link to={`/rapor?rapor=uretici&ureticiId=${u.id}`} className="text-emerald-700 hover:underline">Raporlama → üretici hesap dökümü</Link></dd>
         <dt className="text-slate-500">Geçmiş teslimatlar</dt>
         <dd><GecmisTeslimatlar ureticiId={u.id} /></dd>
         <dt className="text-slate-500">Açık avans</dt>
