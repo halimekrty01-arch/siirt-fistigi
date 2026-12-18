@@ -91,8 +91,8 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 
 | ID | Gereksinim | Kabul ölçütü | Durum | Bağlantı |
 |----|-----------|--------------|-------|----------|
-| Gİ-19 | Sistem bir fiş kaydedildiğinde fişin net ağırlığını depo stokuna giriş olarak eklemelidir. | Stokta 0 kg varken net 1.055,555 kg'lık fiş kaydedilince stok 1.055,555 kg olur. Giriş, ödemeyi beklemeden teslim anında yapılır. | VARSAYIM (DOĞRULANMALI) | S4, S12 |
-| Gİ-20 | Stokun nasıl ayrılacağı (kalite sınıfı, depo) ve çıkışların (satış, depo firesi) bu sistemde tutulup tutulmayacağı. | Bilinmiyor. | AÇIK | S12, S17 |
+| Gİ-19 | Sistem bir fiş kaydedildiğinde fişin net ağırlığını depo stokuna giriş olarak eklemelidir. | Stokta 0 kg varken net 1.055,555 kg'lık fiş kaydedilince stok 1.055,555 kg olur. Giriş, ödemeyi beklemeden teslim anında yapılır. | VARSAYIM (DOĞRULANMALI): giriş kalite analizinde, kesin net + sınıf; tarih = teslim günü (K40) | S4, S12 |
+| Gİ-20 | Stokun nasıl ayrılacağı (kalite sınıfı, depo) ve çıkışların (satış, depo firesi) bu sistemde tutulup tutulmayacağı. | Bilinmiyor. | Kısmen VARSAYIM: tek depo, sınıfa göre stok; çıkışlar ve depo firesi AÇIK (K40) | S12, S17 |
 
 ### 1.8 Raporlama
 
@@ -148,7 +148,7 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`, `OdemeHesaplayici`, `UreticiOdemesi`; 211 cekirdek + 29 api testi) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`, `OdemeHesaplayici`, `UreticiOdemesi`, `StokHesaplayici`; 218 cekirdek + 32 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
@@ -169,6 +169,7 @@ yapı taşlarını kanıtlıyor:
 | Gİ-15 | **Tam:** döküm her fişi, kesinti türünü, mahsup edilen avansı ayrı satırda verir; brüt − kesintiler − mahsuplar = net ödeme | `OdemeHesaplayiciTest.kabulOrnegi_gi15_…`, `OdemeControllerTest` |
 | Gİ-16 | **Tam, uçtan uca:** 8.000 TL alacak; 6.000 (Mart) + 4.000 (Mayıs) avans → net 0, Mayıs'tan 2.000 açık; sonraki ödemede 2.000 düşülür | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, `UreticiOdemesiTest.kabulOrnegi_gi16_…` |
 | Gİ-17 | **Tam:** ödenen fiş ikinci ödemeye girmez (`ODENECEK_FIS_YOK`, 422); net 0'da da kayıt oluşur | `UreticiOdemesiTest.kabulOrnegi_gi17_…`, `OdemeControllerTest` |
+| Gİ-19 | **Tam, uçtan uca:** stok 0 iken 1.055,555 kg'lık fiş analiz edilince stok 1.055,555 kg; giriş teslim gününe yazılır; fiş bir kez girer; kural ihlalinde girmez | `KaliteSiniflandirmaTest.kabulOrnegi_gi19_…`, `StokHesaplayiciTest`, `DepoControllerTest` |
 | GİO-01 | 0,10 + 0,20 = 0,30 (kayan nokta hatası yok) | `ParaTest.toplamaKayanNoktaHatasiYapmaz` |
 | GİO-06 | `tr-TR` yerel ayarında aynı çıktı | `ParaTest`, `AgirlikTest`, `BirimFiyatTest` (`toString_…`) |
 | GİO-07 | Yuvarlama kuralı tek sabitte; değiştirilince testler kırılıyor | J2/J3 kural bozma denemeleri (K20, K21) |

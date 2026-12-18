@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.YeniKaliteAnalizi;
+import siirtfistik.cekirdek.kayitlar.IDepoGirisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
@@ -33,13 +34,15 @@ class TaslakKalite {
     private final IKaliteSinifiKayitlari siniflar;
     private final IKantarFisiKayitlari fisler;
     private final IKaliteAnaliziKayitlari analizler;
+    private final IDepoGirisiKayitlari depoGirisleri;
     private final Clock saat;
 
     TaslakKalite(IKaliteSinifiKayitlari siniflar, IKantarFisiKayitlari fisler,
-            IKaliteAnaliziKayitlari analizler, Clock saat) {
+            IKaliteAnaliziKayitlari analizler, IDepoGirisiKayitlari depoGirisleri, Clock saat) {
         this.siniflar = siniflar;
         this.fisler = fisler;
         this.analizler = analizler;
+        this.depoGirisleri = depoGirisleri;
         this.saat = saat;
     }
 
@@ -61,7 +64,7 @@ class TaslakKalite {
 
     private void analiz(LocalDateTime an, long fisId, String sinif, String nem, String ym) {
         Clock oAn = Clock.fixed(an.atZone(saat.getZone()).toInstant(), saat.getZone());
-        new KaliteSiniflandirma(fisler, siniflar, analizler, oAn).kaydet(new YeniKaliteAnalizi(fisId, sinif,
+        new KaliteSiniflandirma(fisler, siniflar, analizler, depoGirisleri, oAn).kaydet(new YeniKaliteAnalizi(fisId, sinif,
                 Oran.yuzde(new BigDecimal(nem)), Oran.yuzde(new BigDecimal(ym))));
     }
 }

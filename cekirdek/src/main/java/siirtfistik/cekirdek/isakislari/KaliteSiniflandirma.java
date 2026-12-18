@@ -8,12 +8,14 @@ import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.hesaplayicilar.NetAgirlikHesaplayici;
 import siirtfistik.cekirdek.hesaplayicilar.NetAgirlikSonucu;
 import siirtfistik.cekirdek.hesaplayicilar.TartimOlcumu;
+import siirtfistik.cekirdek.kayitlar.IDepoGirisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kurallar.FisDurumGecisi;
 import siirtfistik.cekirdek.kurallar.IsKuraliIhlali;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
+import siirtfistik.cekirdek.model.DepoGirisi;
 import siirtfistik.cekirdek.model.FisDurumu;
 import siirtfistik.cekirdek.model.KaliteAnalizi;
 import siirtfistik.cekirdek.model.KantarFisi;
@@ -24,9 +26,11 @@ import siirtfistik.cekirdek.model.KantarFisi;
  * <p>Denetim sırası (ilk çiğnenen bildirilir, K22):
  * fiş var mı → fiş "Kalite Bekliyor" mu → sınıf var ve aktif mi →
  * {@link NetAgirlikHesaplayici#hesapla} (net &gt; 0). Hepsi geçerse analiz
- * eklenir ve fiş "Kalite Belirlendi"ye ilerler.
+ * eklenir, fiş "Kalite Belirlendi"ye ilerler ve kesin net, sınıfıyla birlikte
+ * depo stokuna girer (Gİ-19; K40, kullanıcı kararı 2026-12-18). Girişin tarihi
+ * fişin teslim (tartım) günüdür — VARSAYIM (DOĞRULANMALI), S4.
  *
- * <p>İki kayıt değişir (analiz + fiş). Her şey yazmadan ÖNCE hesaplanır ve
+ * <p>Üç kayıt değişir (analiz + fiş + depo girişi). Her şey yazmadan ÖNCE hesaplanır ve
  * denetlenir; böylece kural ihlalinde hiçbir şey yazılmaz. İki yazmanın tek
  * işlemde olması (ICalismaBirimi) veritabanı katmanıyla gelecek.
  */
@@ -35,13 +39,15 @@ public final class KaliteSiniflandirma {
     private final IKantarFisiKayitlari fisler;
     private final IKaliteSinifiKayitlari siniflar;
     private final IKaliteAnaliziKayitlari analizler;
+    private final IDepoGirisiKayitlari depoGirisleri;
     private final Clock saat;
 
     public KaliteSiniflandirma(IKantarFisiKayitlari fisler, IKaliteSinifiKayitlari siniflar,
-            IKaliteAnaliziKayitlari analizler, Clock saat) {
+            IKaliteAnaliziKayitlari analizler, IDepoGirisiKayitlari depoGirisleri, Clock saat) {
         this.fisler = Objects.requireNonNull(fisler, "fisler");
         this.siniflar = Objects.requireNonNull(siniflar, "siniflar");
         this.analizler = Objects.requireNonNull(analizler, "analizler");
+        this.depoGirisleri = Objects.requireNonNull(depoGirisleri, "depoGirisleri");
         this.saat = Objects.requireNonNull(saat, "saat");
     }
 
@@ -76,10 +82,17 @@ public final class KaliteSiniflandirma {
         KantarFisi ilerlemis = FisDurumGecisi.gecir(fis, FisDurumu.KALITE_BELIRLENDI, simdi);
         KaliteAnalizi analiz = new KaliteAnalizi(fis.id(), simdi, kod, girdi.nemOrani(),
                 girdi.yabanciMaddeOrani(), sonuc.nemDusumu(), sonuc.yabanciMaddeDusumu(), sonuc.net());
+        if (depoGirisleri.fisinGirisi(fis.id()).isPresent()) {
+            // "Kalite Bekliyor" denetimi bunu zaten önler; buraya gelinirse veri bozuktur.
+            throw new IllegalStateException("Fiş #" + fis.id() + " depoya zaten girmiş.");
+        }
+        DepoGirisi giris = new DepoGirisi(depoGirisleri.yeniId(), fis.tartimZamani().toLocalDate(), fis.id(), kod,
+                sonuc.net());
 
         analizler.ekle(analiz);
         fisler.guncelle(ilerlemis);
-        return new KaliteSonucu(analiz, ilerlemis);
+        depoGirisleri.ekle(giris);
+        return new KaliteSonucu(analiz, ilerlemis, giris);
     }
 
     private KantarFisi fis(long fisId) {

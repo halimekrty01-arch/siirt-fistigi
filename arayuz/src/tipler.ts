@@ -293,8 +293,30 @@ export interface HesapOzeti {
 /** WarehouseStock'un giriş hareketi. Çıkışlar AÇIK (S12). */
 export interface DepoGirisi {
   id: number;
+  /** Fişin teslim (tartım) günü — VARSAYIM (S4). */
   tarih: TarihMetni;
   fisId: number;
+  /** Fişin üreticisi; API okurken ekler. */
+  ureticiId: number | null;
   kaliteSinifiKodu: string;
+  /** Kesin net (kalite analizi), K40. */
   miktar: AgirlikMetni;
+}
+
+export interface SinifStoku {
+  kod: string;
+  ad: string;
+  miktar: AgirlikMetni;
+  girisSayisi: number;
+}
+
+/** Bir gün sonundaki stok; toplamlar API'den (cekirdek StokHesaplayici), K32. */
+export interface StokDurumu {
+  tarih: TarihMetni;
+  siniflar: SinifStoku[];
+  toplam: AgirlikMetni;
+  girisSayisi: number;
+  /** O güne kadar tartılmış, kalitesi belirlenmemiş fişlerin tartım neti toplamı. */
+  kantardaBekleyen: AgirlikMetni;
+  bekleyenFisSayisi: number;
 }

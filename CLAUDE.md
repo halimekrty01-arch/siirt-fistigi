@@ -71,6 +71,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K37 | `GunlukFiyat` (gün + sınıf, günde tek); `FiyatBelirlemeKurali` (teslim günü, sınıfın fiyatı; yoksa hesap yok); `FisFiyati` ayrı kayıt (tutar bir kez yuvarlanır, sonra sabit); fiyatlandırma fiş başına düğmeyle → `FIYATLANDI`. |
 | K38 | Avans yalnızca nakit TL (`AvansKaydi`, açık toplam `AvansDurumu`); kesinti oranları `KesintiParametresiGirisi` (aynı tür çakışamaz, eski kayıt "Bitir" ile kapatılır); `KesintiHesaplayici` (brüt üzerinden, tür başına bir kez, ödeme günü oranı). |
 | K39 | Ödeme: `OdemeHesaplayici` (K16 zinciri, avans en eskisinden, net ≥ 0); `UreticiOdemesi` ("Fiyatlandı" fişlerin hepsi, bugün; önizle/kaydet) → fişler `ODEMEYE_HAZIR`; ödemenin tek durumu "hesaplandı", onay/iptal AÇIK (S20, S28). |
+| K40 | Depo girişi kalite analizi kaydedilince (`KaliteSiniflandirma`): kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen); çıkış ve depo firesi AÇIK (S12, S17). |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -94,10 +95,10 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (cekirdek hiçbir
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
-- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`, `FiyatBelirlemeKurali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`, `KesintiHesaplayici`, `OdemeHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `AvansKaydi`, `AvansDurumu`, `KesintiParametresiGirisi`, `UreticiOdemesi`), `kayitlar/` (`I...Kayitlari` arayüzleri)
+- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`, `FisDurumGecisi`, `FiyatBelirlemeKurali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`, `KesintiHesaplayici`, `OdemeHesaplayici`, `StokHesaplayici`), `isakislari/` (`UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `AvansKaydi`, `AvansDurumu`, `KesintiParametresiGirisi`, `UreticiOdemesi`), `kayitlar/` (`I...Kayitlari` arayüzleri)
 - `veri` — `bellek/` (bellekteki `I...Kayitlari` uygulamaları, K33); sonra JPA + SQLite ve converter'lar
-- `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`: controller, istek/yanıt DTO'ları, TASLAK veri)
-- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi` …)
+- `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`: controller, istek/yanıt DTO'ları, TASLAK veri)
+- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi` …)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
 

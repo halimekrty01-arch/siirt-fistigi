@@ -89,7 +89,11 @@ class KaliteController {
                         new AlanDegeri("KaliteAnalizi.nemDusumu", a.nemDusumu() + " kg"),
                         new AlanDegeri("KaliteAnalizi.yabanciMaddeDusumu", a.yabanciMaddeDusumu() + " kg"),
                         new AlanDegeri("KaliteAnalizi.net", a.net() + " kg"),
-                        new AlanDegeri("KantarFisi #" + fisId + ".durum", "KALITE_BEKLIYOR → KALITE_BELIRLENDI")),
+                        new AlanDegeri("KantarFisi #" + fisId + ".durum", "KALITE_BEKLIYOR → KALITE_BELIRLENDI"),
+                        new AlanDegeri("DepoGirisi.id", String.valueOf(sonuc.depoGirisi().id())),
+                        new AlanDegeri("DepoGirisi.tarih", sonuc.depoGirisi().tarih().toString()),
+                        new AlanDegeri("DepoGirisi.kaliteSinifiKodu", sonuc.depoGirisi().kaliteSinifiKodu()),
+                        new AlanDegeri("DepoGirisi.miktar", sonuc.depoGirisi().miktar().kilogram().toPlainString() + " kg")),
                 List.of(
                         "Fiş var ve 'Kalite Bekliyor' durumunda (analiz bir kez girilir)",
                         "Kalite sınıfı parametrelerde var ve aktif (K36)",
@@ -97,7 +101,8 @@ class KaliteController {
                         "Her düşüm grama yuvarlanır; standart nem eşiği yok (VARSAYIM, S4)",
                         "Boş kabuk ve çürük yabancı maddeye dahil (VARSAYIM, S17)",
                         "Net > 0 (NetAgirlikHesaplayici)",
-                        "Fiş durumu yalnızca bir sonrakine ilerler (VARSAYIM, S24)"));
+                        "Fiş durumu yalnızca bir sonrakine ilerler (VARSAYIM, S24)",
+                        "Kesin net, sınıfıyla depo stokuna girer; tarih = teslim (tartım) günü (VARSAYIM, S4, K40)"));
         gunluk.ekle(ozet);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new KaydetmeYaniti(a, sonuc.fis().durum().name(), ozet));

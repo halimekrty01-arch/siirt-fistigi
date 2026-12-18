@@ -54,7 +54,7 @@ kural değiştirilir ve testi güncellenir.
 | S9 | Yuvarlama kuralı ve seviyesi | Kapsam, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI) | `Para`, `OdemeHesaplayici`, `KesintiHesaplayici` |
 | S10 | Avans alacaktan büyükse | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI) | `OdemeHesaplayici` |
 | S11 | Ödeme ne zaman, hangi fişleri kapsar? | Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tüm açık fişler | `OdemeServisi` |
-| S12 | Depo stoku nasıl izlenir? | Sözcüksel, Kapsam | AÇIK | — | Depo stoku |
+| S12 | Depo stoku nasıl izlenir? | Sözcüksel, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek depo, sınıfa göre; çıkış ve depo firesi AÇIK | Depo stoku |
 | S13 | Hangi raporlar? | Muğlaklık | AÇIK | — | Raporlama |
 | S14 | Kesinti oranında hangi tarih? (S7 ile birlikte) | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): ödeme günü | `KesintiHesaplayici` (K14) |
 | S15 | Aynı gün birden fazla teslimat | Kapsam, Eksiklik | AÇIK | — | Kantar, fiyat |
@@ -147,7 +147,10 @@ kural değiştirilir ve testi güncellenir.
   Soru 6 için (M2, K35): ölçümler **sonradan** gelir — kantarda yalnızca brüt ve
   dara alınır, tartım neti (brüt − dara) fişte saklanır; nem ve yabancı madde
   Kalite adımında girilir, kesin net o zaman hesaplanıp saklanır.
-- **Etkilediği yer:** `NetAgirlikHesaplayici` (K23), `Agirlik.YUVARLAMA_KURALI`, kantar ekranı, Gİ-04, Gİ-05.
+  M7 (K40, kullanıcı kararı 2026-12-18): depo girişi de bu anda, **kesin net**
+  ve sınıfla yapılır (Gİ-19'daki "fiş kaydedildiğinde" = kalite analizi
+  kaydedildiğinde); girişin tarihi fişin teslim (tartım) günüdür.
+- **Etkilediği yer:** `NetAgirlikHesaplayici` (K23), `KaliteSiniflandirma` (depo girişi), `Agirlik.YUVARLAMA_KURALI`, kantar ekranı, Gİ-04, Gİ-05.
 
 ### S5 — Ağırlık hassasiyeti
 - **İlgili ifade / kural:** Ağırlıkların saklanması.
@@ -320,6 +323,7 @@ kural değiştirilir ve testi güncellenir.
 - **Ek senaryo sorusu (M3):** "Bir partide %2 taş-dal, %3 çürük çıktı. Çürük
   fıstık da taş gibi ağırlıktan mı düşülür (toplam %5), yoksa ağırlıkta kalıp
   sınıfı mı düşürür (ör. 2. Sınıf)? Çürük için ayrı bir oran mı ölçüyorsunuz?"
+  M7 (K40): depo firesi kaydı yok — AÇIK (S12); stok yalnızca artar.
 - **Etkilediği yer:** `NetAgirlikHesaplayici`, CLAUDE.md sözlüğü, stok modülü.
 
 ### S18 — "Avans" nakit mi, ayni mi?
@@ -389,7 +393,10 @@ kural değiştirilir ve testi güncellenir.
   4 ton A satıldı ve kurumadan dolayı 150 kg kayıp oluştu. Bunlar bu sistemde mi
   kaydedilir, yoksa başka bir yazılımda mı?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** —
+- **Karar / Kaynak:** M7 (K40, kullanıcı kararı 2026-12-18) — VARSAYIM (DOĞRULANMALI): yorum 2,
+  tek depo, kalite sınıfına göre ayrı stok; stok = girişlerin toplamı.
+  Çıkışlar (satış, işleme) ve depo firesi (yorum 4) AÇIK: kodu yok, ekranda
+  AÇIK rozetiyle; senaryo sorusu müşteriye sorulacak.
 - **Etkilediği yer:** Depo stoku modülü.
 
 ## I. Raporlama
@@ -601,3 +608,20 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M6 (K39): kaydedilmiş ödeme
   değiştirilemez, silinemez, iptal edilemez; iptal/düzeltme akışı AÇIK.
 - **Etkilediği yer:** `UreticiOdemesi`, `IOdemeKayitlari`, ödeme ekranı.
+
+## Q. Depo stoku (M7'den)
+
+### S29 — Kalite analizi düzeltilirse depo girişi (→ S27, S28)
+- **İlgili ifade / kural:** "Depo stoku"; Gİ-05, Gİ-19.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Analiz düzeltilince depo girişi de düzeltilir (stok geriye dönük değişir).
+  2. Giriş değişmez; fark için ayrı bir düzeltme hareketi (+/− kg) yazılır.
+  3. Fiş ödendiyse analiz hiç düzeltilemez.
+- **Senaryo sorusu:** "Bir partinin nemi %12,50 yerine %21,50 girildi ve
+  depoya 950 kg yerine 1.055 kg girdi. Ertesi gün fark edildi. Depo kaydı
+  nasıl düzeltilir; eski rakam bir yerde görünmeli mi?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M7 (K40): analiz ve depo girişi
+  değiştirilemez, silinemez; düzeltme akışı AÇIK.
+- **Etkilediği yer:** `KaliteSiniflandirma`, `IDepoGirisiKayitlari`, depo ekranı.

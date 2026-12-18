@@ -164,4 +164,7 @@ sabit "HESAPLANDI" verir, modelde alan yok.
 | `kaliteSinifiKodu` | `String` | |
 | `miktar` | `Agirlik` | Fişin net ağırlığı |
 
-**Bilerek eksik (AÇIK):** çıkışlar, depo firesi, depo/sınıf ayrımı (S12, S17).
+Kalite analizi kaydedilince oluşur (K40): miktar = kesin net, tarih = fişin
+teslim (tartım) günü — VARSAYIM. Fiş başına en fazla bir giriş; değişmez (S29).
+Stok tek depoda, sınıfa göre ayrılır — VARSAYIM (S12).
+**Bilerek eksik (AÇIK):** çıkışlar (satış), depo firesi (S12, S17).

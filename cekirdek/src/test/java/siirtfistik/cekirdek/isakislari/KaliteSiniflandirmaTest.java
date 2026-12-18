@@ -16,11 +16,13 @@ import org.junit.jupiter.api.Test;
 import siirtfistik.cekirdek.degerler.Agirlik;
 import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.hesaplayicilar.NetAgirlikSonucu;
+import siirtfistik.cekirdek.kayitlar.IDepoGirisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kurallar.IsKuraliIhlali;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
+import siirtfistik.cekirdek.model.DepoGirisi;
 import siirtfistik.cekirdek.model.DurumKaydi;
 import siirtfistik.cekirdek.model.FisDurumu;
 import siirtfistik.cekirdek.model.KaliteAnalizi;
@@ -60,9 +62,21 @@ class KaliteSiniflandirmaTest {
         @Override public List<KaliteAnalizi> hepsi() { return List.copyOf(liste); }
     }
 
+    /** Bellekteki depo girişleri; diğer iş akışı testleri de kullanır. */
+    static final class GirisListesi implements IDepoGirisiKayitlari {
+        final List<DepoGirisi> liste = new ArrayList<>();
+        @Override public long yeniId() { return liste.size() + 1; }
+        @Override public void ekle(DepoGirisi g) { liste.add(g); }
+        @Override public Optional<DepoGirisi> fisinGirisi(long fisId) {
+            return liste.stream().filter(g -> g.fisId() == fisId).findFirst();
+        }
+        @Override public List<DepoGirisi> hepsi() { return List.copyOf(liste); }
+    }
+
     private final FisListesi fisler = new FisListesi();
     private final AnalizListesi analizler = new AnalizListesi();
-    private final KaliteSiniflandirma akis = new KaliteSiniflandirma(fisler, new SinifListesi(), analizler,
+    private final GirisListesi girisler = new GirisListesi();
+    private final KaliteSiniflandirma akis = new KaliteSiniflandirma(fisler, new SinifListesi(), analizler, girisler,
             Clock.fixed(SIMDI.atZone(BOLGE).toInstant(), BOLGE));
 
     private static Agirlik kg(String s) {
@@ -103,6 +117,42 @@ class KaliteSiniflandirmaTest {
     }
 
     @Test
+    void kabulOrnegi_gi19_stok0iken1055_555kgFisDepoyaGirer() {
+        bekleyenFis();
+
+        KaliteSonucu sonuc = akis.kaydet(girdi("ANA_CITLAK_1", "12.50", "2"));
+
+        DepoGirisi g = sonuc.depoGirisi();
+        assertEquals(List.of(g), girisler.hepsi());
+        assertEquals(kg("1055.555"), g.miktar());
+        assertEquals("ANA_CITLAK_1", g.kaliteSinifiKodu());
+        assertEquals(1, g.fisId());
+        assertEquals(TARTIM.toLocalDate(), g.tarih());
+    }
+
+    @Test
+    void depoGirisTarihi_analizGunuDegilTeslimGunu() {
+        LocalDateTime gece = LocalDateTime.of(2026, 9, 9, 23, 50);
+        fisler.ekle(new KantarFisi(1, 1, gece, Optional.empty(), kg("1250.500"), kg("15.933"), kg("1234.567"),
+                List.of(new DurumKaydi(FisDurumu.TARTILDI, gece), new DurumKaydi(FisDurumu.KALITE_BEKLIYOR, gece))));
+
+        akis.kaydet(girdi("ANA_CITLAK_1", "12.50", "2"));
+
+        assertEquals(gece.toLocalDate(), girisler.hepsi().get(0).tarih());
+    }
+
+    @Test
+    void ayniFisIkinciKezDepoyaGirmez() {
+        bekleyenFis();
+        akis.kaydet(girdi("ANA_CITLAK_1", "12.50", "2"));
+
+        IsKuraliIhlali ihlal = assertThrows(IsKuraliIhlali.class, () -> akis.kaydet(girdi("ANA_CITLAK_1", "12.50", "2")));
+
+        assertEquals(IsKuraliKodu.FIS_KALITE_BEKLEMIYOR, ihlal.kod());
+        assertEquals(1, girisler.hepsi().size());
+    }
+
+    @Test
     void onizlemeHesaplarAmaKaydetmez() {
         bekleyenFis();
 
@@ -110,6 +160,7 @@ class KaliteSiniflandirmaTest {
 
         assertEquals(kg("1055.555"), s.net());
         assertTrue(analizler.hepsi().isEmpty());
+        assertTrue(girisler.hepsi().isEmpty());
         assertEquals(FisDurumu.KALITE_BEKLIYOR, fisler.bul(1).orElseThrow().durum());
     }
 
@@ -134,6 +185,7 @@ class KaliteSiniflandirmaTest {
             assertEquals(IsKuraliKodu.KALITE_SINIFI_BULUNAMADI, ihlal.kod());
         }
         assertTrue(analizler.hepsi().isEmpty());
+        assertTrue(girisler.hepsi().isEmpty());
         assertEquals(FisDurumu.KALITE_BEKLIYOR, fisler.bul(1).orElseThrow().durum());
     }
 
@@ -146,6 +198,7 @@ class KaliteSiniflandirmaTest {
 
         assertEquals(IsKuraliKodu.NET_AGIRLIK_SIFIR_VEYA_EKSI, ihlal.kod());
         assertTrue(analizler.hepsi().isEmpty());
+        assertTrue(girisler.hepsi().isEmpty());
         assertEquals(FisDurumu.KALITE_BEKLIYOR, fisler.bul(1).orElseThrow().durum());
     }
 

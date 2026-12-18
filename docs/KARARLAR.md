@@ -53,6 +53,7 @@ açıklayıp canlı değiştirebilmek).
 | K37 | Fiyat: `GunlukFiyat` (gün + sınıf → TL/kg, günde tek); `FiyatBelirlemeKurali` (teslim günü, sınıfın fiyatı; yoksa hesap yok); `FisFiyati` ayrı kayıt (tutar = net × fiyat, bir kez yuvarlanır); fiyatlandırma fiş başına kullanıcı düğmesiyle, fiş "Fiyatlandı" | Uyum, Değişkenlik, Görünmezlik | 2026-12-18 | Geçerli |
 | K38 | Avans ve kesinti: avans yalnızca nakit TL (`AvansKaydi`; tutar > 0, gelecek tarih yok); açık avans `AvansDurumu`'nda; kesinti oranları `KesintiParametresiGirisi` (aynı tür çakışamaz, "Bitir" ile kapatılır, kendiliğinden kapanma yok); `KesintiHesaplayici` (brüt üzerinden, tür başına bir kez, ödeme günü oranı) | Değişkenlik, Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 | K39 | Ödeme: `OdemeHesaplayici` (K16 zinciri; avans en eskisinden, net ≥ 0); `UreticiOdemesi` ("Fiyatlandı" fişlerin hepsi, ödeme tarihi bugün; önizle / kaydet); fişler "Ödemeye Hazır" olur, ödemenin tek durumu "hesaplandı" (onay/iptal AÇIK); avans kalanı ödemelerdeki mahsuplardan | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
+| K40 | Depo: giriş kalite analizi kaydedilince (`KaliteSiniflandirma`), kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen tartım neti); çıkış ve depo firesi AÇIK | Karmaşıklık, Uyum, Değişkenlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -778,6 +779,30 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Karmaşıklık, Görünmezlik, Değişkenlik.
 - **Tarih:** 2026-12-18
 
+### K40 — Depo girişi ve stok hesabı
+- **Karar:**
+  - Depoya giriş **kalite analizi kaydedilince** yapılır: `KaliteSiniflandirma`
+    analizle aynı adımda bir `DepoGirisi` yazar (miktar = kesin net, sınıf =
+    analiz sınıfı, tarih = fişin teslim/tartım günü). Kural ihlalinde ne analiz
+    ne giriş yazılır; fiş "Kalite Bekliyor"dan bir kez çıktığı için her fiş
+    depoya bir kez girer (kullanıcı kararı 2026-12-18).
+  - `hesaplayicilar/StokHesaplayici` (saf): bir gün sonundaki stok = tarihi o
+    güne kadar olan girişlerin toplamı, sınıf koduna göre; ayrıca o güne kadar
+    tartılmış ama kalitesi belirlenmemiş fişlerin tartım neti toplamı
+    ("kantarda bekleyen"). Böylece tartılmış her fiş ya stokta ya bekleyende.
+  - Çıkışlar (satış, işleme) ve depo firesi AÇIK: kod yok, stok yalnızca artar
+    (kullanıcı kararı 2026-12-18, S12, S17). Tek depo.
+  - api `depo/`: `/api/depo/stok?tarih=`, `/api/depo/girisler?sinif=&fisId=`;
+    yazma uç noktası yok.
+- **Gerekçe:** Gİ-19 "fiş kaydedildiğinde net" diyor ama net iki aşamalı (K35)
+  ve modelde sınıf alanı var; sınıf ve kesin net kalite analizinde belli olur.
+  Stok, üreticiye ödenen ağırlıkla aynı sayı olur (Uyum). Çıkış kuralları
+  bilinmediği için uydurulmadı (K26); gelirse `DepoGirisi`'nin yanına ayrı bir
+  çıkış kaydı eklenir, giriş akışı değişmez (Değişkenlik).
+- **VARSAYIM (DOĞRULANMALI):** S4, S12, S17, S29.
+- **Brooks:** Karmaşıklık, Uyum, Değişkenlik.
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -811,6 +836,9 @@ açıklayıp canlı değiştirebilmek).
 | HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `api/.../ApiUygulamasi.java` (K29) | S2 |
 | Dara girişi | Dara toplam kg olarak girilir (çuval sayısı × birim dara hesabı yok) | `NetAgirlikHesaplayici` (girdi) | S4 |
 | "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |
+| Depo giriş anı | Kalite analizi kaydedilince, kesin net ve sınıfla; tarih = teslim (tartım) günü | `KaliteSiniflandirma` | S4, S12 |
+| Stok ayrımı | Tek depo, kalite sınıfına göre; çıkış ve depo firesi yok (stok yalnızca artar) | `StokHesaplayici` | S12, S17 |
+| Depo düzeltme | Analiz ve depo girişi değiştirilemez; düzeltme akışı AÇIK | `KaliteSiniflandirma` | S29 |
 | Net 0 kg | Net tam 0 kg olan fiş de geçersiz | `NetAgirlikHesaplayici` (`NET_AGIRLIK_SIFIR_VEYA_EKSI`) | S4 |
 | İhlal bildirimi | Yalnızca ilk çiğnenen kural bildirilir | `NetAgirlikHesaplayici` (denetim sırası) | S1 |
 | Üretici kimliği | Üreticiyi TC kimlik no (gerçek kişi) ya da vergi no (tüzel kişi) tanımlar ve benzersizdir | `KimlikNo`, `UreticiKaydi` (`KIMLIK_NO_ZATEN_KAYITLI`) | S3 |

@@ -11,7 +11,7 @@ import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { DURUM_ADI, DurumRozeti, FisDurumAkisi } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
-import type { FisDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
+import type { DepoGirisi, FisDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
 
 const BOS_FORM: KantarIstegi = { ureticiId: null, brut: '', dara: '', plakaVeyaPartiNo: '' };
 
@@ -75,6 +75,27 @@ function KaliteKutusu({ fis }: { fis: KantarFisi }) {
 }
 
 /** Seçili fişin fiyatı ve tutarı (varsa), API'den. */
+/** Fişin depo girişi (K40): kalite analiziyle oluşur, kesin net ve sınıfla. */
+function DepoKutusu({ fis }: { fis: KantarFisi }) {
+  const [giris, setGiris] = useState<DepoGirisi | null | undefined>(undefined);
+
+  useEffect(() => {
+    setGiris(undefined);
+    apiGet<DepoGirisi[]>(`/api/depo/girisler?fisId=${fis.id}`)
+      .then((l) => setGiris(l[0] ?? null))
+      .catch(() => setGiris(null));
+  }, [fis.id, fis.durum]);
+
+  if (giris === undefined) return null;
+  if (giris === null) return <p className="text-sm text-slate-600">Depoya henüz girmedi (kalite analizi bekleniyor).</p>;
+  return (
+    <p className="text-sm">
+      Depoya giriş: <span className="font-medium tabular-nums">{kgGoster(giris.miktar)}</span> ({giris.kaliteSinifiKodu},{' '}
+      {tarihGoster(giris.tarih)}) · <Link to="/depo" className="text-emerald-700 hover:underline">Depo stoku</Link>
+    </p>
+  );
+}
+
 function FiyatKutusu({ fis }: { fis: KantarFisi }) {
   const [fiyat, setFiyat] = useState<FisFiyati | null | undefined>(undefined);
 
@@ -361,6 +382,7 @@ export function KantarSayfasi() {
               <FisDurumAkisi fis={secili} />
               <KaliteKutusu fis={secili} />
               <FiyatKutusu fis={secili} />
+              <DepoKutusu fis={secili} />
               <p className="text-xs text-slate-500">
                 <Etiket tur="VARSAYIM" /> Fiş yalnızca bir sonraki duruma ilerler; iptal ve düzeltme yok (S24).
               </p>

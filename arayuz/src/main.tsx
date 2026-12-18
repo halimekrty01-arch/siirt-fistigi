@@ -8,6 +8,7 @@ import { Yerlesim } from './bilesenler/Yerlesim';
 import { Pano } from './sayfalar/Pano';
 import { ModulSayfasi } from './sayfalar/ModulSayfasi';
 import { AvansKesintiSayfasi } from './sayfalar/AvansKesintiSayfasi';
+import { DepoSayfasi } from './sayfalar/DepoSayfasi';
 import { FiyatSayfasi } from './sayfalar/FiyatSayfasi';
 import { KaliteSayfasi } from './sayfalar/KaliteSayfasi';
 import { KantarSayfasi } from './sayfalar/KantarSayfasi';
@@ -24,6 +25,7 @@ const OZEL_SAYFALAR: Record<string, React.ReactNode> = {
   '/fiyat': <FiyatSayfasi />,
   '/avans-kesinti': <AvansKesintiSayfasi />,
   '/odeme': <OdemeSayfasi />,
+  '/depo': <DepoSayfasi />,
 };
 
 const kok = document.getElementById('kok');

@@ -14,6 +14,7 @@ import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
 import siirtfistik.cekirdek.isakislari.UreticiOdemesi;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
+import siirtfistik.cekirdek.kayitlar.IDepoGirisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IOdemeKayitlari;
 import siirtfistik.cekirdek.kayitlar.IFisFiyatiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
@@ -23,6 +24,7 @@ import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
 import siirtfistik.veri.bellek.BellekAvansKayitlari;
+import siirtfistik.veri.bellek.BellekDepoGirisiKayitlari;
 import siirtfistik.veri.bellek.BellekOdemeKayitlari;
 import siirtfistik.veri.bellek.BellekFisFiyatiKayitlari;
 import siirtfistik.veri.bellek.BellekKesintiParametresiKayitlari;
@@ -79,9 +81,14 @@ class Yapilandirma {
     }
 
     @Bean
+    IDepoGirisiKayitlari depoGirisiKayitlari() {
+        return new BellekDepoGirisiKayitlari();
+    }
+
+    @Bean
     KaliteSiniflandirma kaliteSiniflandirma(IKantarFisiKayitlari fisler, IKaliteSinifiKayitlari siniflar,
-            IKaliteAnaliziKayitlari analizler, Clock saat) {
-        return new KaliteSiniflandirma(fisler, siniflar, analizler, saat);
+            IKaliteAnaliziKayitlari analizler, IDepoGirisiKayitlari depoGirisleri, Clock saat) {
+        return new KaliteSiniflandirma(fisler, siniflar, analizler, depoGirisleri, saat);
     }
 
     @Bean
