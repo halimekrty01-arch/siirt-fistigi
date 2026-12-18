@@ -30,6 +30,7 @@ class AvansKaydiTest {
     private static final LocalDate BUGUN = LocalDate.of(2026, 9, 20);
 
     private static final class TekUretici implements IUreticiKayitlari {
+        @Override public void guncelle(Uretici x) { throw new UnsupportedOperationException(); }
         final Uretici u = new Uretici(1, "Ahmet Yılmaz", KimlikNo.ayristir("10000000146"), KayitTuru.URETICI,
                 Optional.empty(), Optional.empty(), Optional.empty());
         @Override public long yeniId() { return 2; }

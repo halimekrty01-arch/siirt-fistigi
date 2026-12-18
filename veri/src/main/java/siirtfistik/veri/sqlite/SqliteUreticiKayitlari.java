@@ -39,6 +39,18 @@ public final class SqliteUreticiKayitlari implements IUreticiKayitlari {
     }
 
     @Override
+    public void guncelle(Uretici u) {
+        int sayi = jdbc.sql("UPDATE uretici SET ad_soyad = ?, kimlik_no = ?, kayit_turu = ?, telefon = ?, koy_bolge = ?, iban = ? WHERE id = ?")
+                .params(u.adSoyad(), u.kimlikNo().deger(), u.kayitTuru().name(),
+                        u.telefon().map(Telefon::deger).orElse(null), u.koyBolge().orElse(null),
+                        u.iban().map(Iban::deger).orElse(null), u.id())
+                .update();
+        if (sayi == 0) {
+            throw new IllegalArgumentException("Güncellenecek üretici yok: #" + u.id());
+        }
+    }
+
+    @Override
     public Optional<Uretici> bul(long id) {
         return jdbc.sql(SEC + " WHERE id = ?").param(id).query(SqliteUreticiKayitlari::satir).optional();
     }

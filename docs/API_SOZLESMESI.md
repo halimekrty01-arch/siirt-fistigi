@@ -64,7 +64,7 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 
 **Kayıt yapan uç noktalar:**
 
-- Başarıda **201** döner (kesinti bitirme **200**).
+- Başarıda **201** döner (kesinti bitirme ve üretici güncelleme **200**).
 - Yanıtta kaydın kendisinin yanında `islem` (İşlem Özeti) bulunur.
 - Aynı özet İşlem Günlüğü'ne (`GET /api/islemler`) yazılır
   ([K33](KARARLAR.md#k33)).
@@ -76,7 +76,7 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 |---|---|---|
 | 422 | İstek okundu, veri bir iş kuralına uymuyor | Bölüm 4'teki kodlardan biri |
 | 400 | Gövde okunamadı, bir alan eksik/biçimsiz, ya da sorgu/yol parametresi eksik veya sayı değil (`alan` = parametre adı) | `GECERSIZ_ISTEK` |
-| 404 | Adresteki numarayla kayıt yok (yalnızca detay uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
+| 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
 
 **Olmayan üretici: liste süzgeci mi, hesap mı?** ([K46](KARARLAR.md#k46))
 `?ureticiId=` ile süzülen listeler ("bu üreticinin fişleri") olmayan üretici
@@ -111,6 +111,7 @@ kodları; 400 her uç noktada olabilir).
 | GET | `/api/ureticiler` | — | `UreticiYaniti[]` | — | [K34](KARARLAR.md#k34) |
 | GET | `/api/ureticiler/{id}` | — | `UreticiYaniti`; yoksa 404 `URETICI_BULUNAMADI` | — | [K34](KARARLAR.md#k34) |
 | POST | `/api/ureticiler` | `adSoyad`, `kimlikNo`, `kayitTuru` (`URETICI` / `TUCCAR` / `ORTAK`), `telefon?`, `koyBolge?`, `iban?` | 201 `{uretici: UreticiYaniti, islem}` | `AD_SOYAD_BOS`, `KIMLIK_NO_GECERSIZ`, `TC_KIMLIK_NO_GECERSIZ`, `KIMLIK_NO_ZATEN_KAYITLI`, `TELEFON_GECERSIZ`, `IBAN_GECERSIZ` | [K34](KARARLAR.md#k34), [S3](BELIRSIZLIK_KAYDI.md#s3), [S21](BELIRSIZLIK_KAYDI.md#s21) |
+| PUT | `/api/ureticiler/{id}` | `adSoyad`, `kayitTuru`, `telefon?`, `koyBolge?`, `iban?` — `iban`: gönderilmez/`null` → değişmez, `""` → silinir, dolu → yeni; `kimlikNo` gönderilirse 400 (değiştirilemez) | 200 `{uretici: UreticiYaniti, islem}`; `islem.islem = "GUNCELLENDI"`, `islem.alanlar` yalnızca değişenler (`"eski → yeni"`); yoksa 404 `URETICI_BULUNAMADI` | `AD_SOYAD_BOS`, `TELEFON_GECERSIZ`, `IBAN_GECERSIZ` | [K47](KARARLAR.md#k47), [S3](BELIRSIZLIK_KAYDI.md#s3) |
 
 ### Kantar
 

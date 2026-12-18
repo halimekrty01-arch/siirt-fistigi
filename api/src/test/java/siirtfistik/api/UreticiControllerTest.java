@@ -2,6 +2,7 @@ package siirtfistik.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -84,5 +85,61 @@ class UreticiControllerTest {
     void olmayanUretici404Doner() throws Exception {
         mockMvc.perform(get("/api/ureticiler/999")).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.kod").value("URETICI_BULUNAMADI"));
+    }
+
+    // --- Gİ-02: PUT /api/ureticiler/{id} (K47) ---
+
+    private static String guncelleme(String ad, String iban) {
+        return """
+                {"adSoyad":"%s","kayitTuru":"ORTAK","telefon":"0533 000 00 02","koyBolge":"Baykan","iban":%s}
+                """.formatted(ad, iban == null ? "null" : "\"" + iban + "\"");
+    }
+
+    @Test
+    void gi02_guncellemeKaydedilirVeEskiYeniOzetDoner() throws Exception {
+        mockMvc.perform(put("/api/ureticiler/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(guncelleme("Ahmet Yılmaz Kaya", "TR199999900000000000001002")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.uretici.adSoyad").value("Ahmet Yılmaz Kaya"))
+                .andExpect(jsonPath("$.uretici.kimlikNoMaskeli").value("100******46"))
+                .andExpect(jsonPath("$.uretici.ibanMaskeli").value("TR19 **** 1002"))
+                .andExpect(jsonPath("$.islem.islem").value("GUNCELLENDI"))
+                .andExpect(jsonPath("$.islem.alanlar[0].alan").value("adSoyad"))
+                .andExpect(jsonPath("$.islem.alanlar[0].deger").value("Ahmet Yılmaz → Ahmet Yılmaz Kaya"));
+
+        mockMvc.perform(get("/api/ureticiler/1"))
+                .andExpect(jsonPath("$.adSoyad").value("Ahmet Yılmaz Kaya"))
+                .andExpect(jsonPath("$.kayitTuru").value("ORTAK"));
+    }
+
+    @Test
+    void gi02_ibanGonderilmezseDegismez_bosGonderilirseSilinir() throws Exception {
+        mockMvc.perform(put("/api/ureticiler/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(guncelleme("Ahmet Yılmaz", null)))
+                .andExpect(jsonPath("$.uretici.ibanMaskeli").value("TR46 **** 1001"));
+        mockMvc.perform(put("/api/ureticiler/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(guncelleme("Ahmet Yılmaz", "")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.uretici.ibanMaskeli").doesNotExist());
+    }
+
+    @Test
+    void gi02_olmayanUretici404_kuralIhlali422_kimlikNo400() throws Exception {
+        mockMvc.perform(put("/api/ureticiler/999").contentType(MediaType.APPLICATION_JSON)
+                        .content(guncelleme("Biri", null)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.kod").value("URETICI_BULUNAMADI"));
+        mockMvc.perform(put("/api/ureticiler/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(guncelleme("Ahmet", "TR479999900000000000001001")))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.alan").value("iban"));
+        mockMvc.perform(put("/api/ureticiler/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(guncelleme("Ahmet", null).replace("{", "{\"kimlikNo\":\"10000000528\",")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.kod").value("GECERSIZ_ISTEK"))
+                .andExpect(jsonPath("$.alan").value("kimlikNo"));
+
+        mockMvc.perform(get("/api/ureticiler/1"))   // hiçbir şey değişmedi
+                .andExpect(jsonPath("$.adSoyad").value("Ahmet Yılmaz"));
     }
 }

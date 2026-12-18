@@ -97,6 +97,13 @@ class KayitlarSozlesmeTest {
         assertEquals(Optional.of(mehmet(2)), o.ureticiler().kimlikNoIleBul(KimlikNo.ayristir("10000000382")));
         assertEquals(Optional.empty(), o.ureticiler().bul(9));
         assertEquals(List.of(ahmet(1), mehmet(2)), o.ureticiler().hepsi());
+
+        Uretici degisen = new Uretici(1, "Ahmet Kaya", ahmet(1).kimlikNo(), KayitTuru.TUCCAR, Optional.empty(),
+                Optional.of("Baykan"), Optional.empty());
+        o.ureticiler().guncelle(degisen);
+        assertEquals(Optional.of(degisen), o.ureticiler().bul(1));
+        assertEquals(List.of(degisen, mehmet(2)), o.ureticiler().hepsi());
+        assertThrows(IllegalArgumentException.class, () -> o.ureticiler().guncelle(mehmet(9)));
     }
 
     @ParameterizedTest(name = "{0}")

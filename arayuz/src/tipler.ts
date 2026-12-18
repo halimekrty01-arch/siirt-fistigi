@@ -47,6 +47,18 @@ export interface UreticiIstegi {
   iban: string;
 }
 
+/**
+ * PUT /api/ureticiler/{id} gövdesi (Gİ-02, K47). Kimlik no yok: değiştirilemez.
+ * iban: null → değişmez, '' → silinir, dolu → yeni IBAN.
+ */
+export interface UreticiGuncellemeIstegi {
+  adSoyad: string;
+  kayitTuru: KayitTuru;
+  telefon: string;
+  koyBolge: string;
+  iban: string | null;
+}
+
 /** Hatalı isteğin yanıtı. alan: hatanın ait olduğu form alanı. */
 export interface HataYaniti {
   kod: string;

@@ -34,9 +34,17 @@ export async function apiGet<T>(yol: string): Promise<T> {
 }
 
 export async function apiPost<T>(yol: string, govde: unknown): Promise<T> {
+  return govdeli<T>('POST', yol, govde);
+}
+
+export async function apiPut<T>(yol: string, govde: unknown): Promise<T> {
+  return govdeli<T>('PUT', yol, govde);
+}
+
+async function govdeli<T>(method: 'POST' | 'PUT', yol: string, govde: unknown): Promise<T> {
   return yanitiOku<T>(
     await fetch(yol, {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(govde),
     }),

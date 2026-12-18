@@ -120,6 +120,11 @@ kural değiştirilir ve testi güncellenir.
   kontrol haneleri denetlenir (K34). Kayıt türü Üretici / Tüccar / Ortak olarak
   seçilir ama hesaba etkisi yoktur; ortak bahçede ödemenin bölünmesi ve kaydın
   silinip silinmeyeceği hâlâ AÇIK.
+  Güncelleme (Gİ-02, K47) — VARSAYIM (DOĞRULANMALI): kimlik no değiştirilemez;
+  kayıt türü değiştirilebilir; eski değerler kalıcı saklanmaz, yalnızca işlem
+  özetinde "eski → yeni" görünür. Senaryo sorusu: "Bir üreticinin kimlik
+  numarası yanlış girilmiş ve fişleri kesilmiş. Düzeltilir mi, yoksa yeni
+  kayıt mı açılır?"
 - **Etkilediği yer:** Üretici kaydı modülü.
 
 ## C. Kantar tartımı

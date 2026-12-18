@@ -7,7 +7,7 @@ import siirtfistik.cekirdek.model.Uretici;
 
 /**
  * Üretici kayıtlarına erişim (K12). Cekirdek yalnızca bu arayüzü tanır;
- * uygulaması veri modülündedir (şimdilik bellekte, sonra SQLite).
+ * uygulaması veri modülündedir (SQLite, K43).
  */
 public interface IUreticiKayitlari {
 
@@ -15,6 +15,13 @@ public interface IUreticiKayitlari {
     long yeniId();
 
     void ekle(Uretici uretici);
+
+    /**
+     * Aynı {@code id}'li kaydı verilenle değiştirir (Gİ-02, K47).
+     *
+     * @throws IllegalArgumentException bu numarayla kayıt yoksa
+     */
+    void guncelle(Uretici uretici);
 
     Optional<Uretici> bul(long id);
 

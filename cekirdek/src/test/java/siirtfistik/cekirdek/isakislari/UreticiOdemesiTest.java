@@ -45,6 +45,7 @@ class UreticiOdemesiTest {
     private static final LocalDateTime SIMDI = BUGUN.atTime(15, 30, 5);
 
     static final class TekUretici implements IUreticiKayitlari {
+        @Override public void guncelle(Uretici x) { throw new UnsupportedOperationException(); }
         final Uretici u = new Uretici(1, "Mehmet Demir", KimlikNo.ayristir("10000000382"), KayitTuru.URETICI,
                 Optional.empty(), Optional.empty(), Optional.empty());
         @Override public long yeniId() { return 2; }

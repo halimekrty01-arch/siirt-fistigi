@@ -44,7 +44,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 | ID | Gereksinim | Kabul ölçütü | Durum | Bağlantı |
 |----|-----------|--------------|-------|----------|
 | Gİ-01 | Sistem yeni bir üretici kaydı oluşturabilmelidir. | Kaydedilen üretici listede görünür ve fiş kesiminde seçilebilir. Hangi alanların zorunlu olduğu ve üreticiyi neyin benzersiz kıldığı (TC kimlik no mu, üretici no mu) bilinmiyor. | VARSAYIM (DOĞRULANMALI): zorunlu ad-soyad, kimlik no (TC/VKN, benzersiz), kayıt türü; isteğe bağlı telefon, köy/bölge, IBAN (K34) | S3, S21 |
-| Gİ-02 | Sistem bir üreticinin bilgilerini güncelleyebilmelidir. | Güncellenen bilgi sonraki işlemlerde kullanılır; geçmiş fişler ve ödemeler değişmez. Silme mi, pasife alma mı? bilinmiyor. | AÇIK | S3 |
+| Gİ-02 | Sistem bir üreticinin bilgilerini güncelleyebilmelidir. | Güncellenen bilgi sonraki işlemlerde kullanılır; geçmiş fişler ve ödemeler değişmez. Silme mi, pasife alma mı? bilinmiyor. | VARSAYIM (DOĞRULANMALI): kimlik no sabit, diğer alanlar değişir, eski değer yalnızca işlem özetinde (K47); silme/pasife alma AÇIK | S3 |
 | Gİ-03 | Sistem üreticileri listeleyip ada ya da numaraya göre arayabilmelidir. | Kayıtlı bir üretici adının bir parçası yazılarak bulunur. | | S3 |
 
 ### 1.2 Kantar tartımı
@@ -147,13 +147,15 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 
 ## 4. Şu an testle karşılanan kısımlar
 
-Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`, `OdemeHesaplayici`, `UreticiOdemesi`, `StokHesaplayici`, rapor hesaplayıcıları; 224 cekirdek + 35 api testi) aşağıdaki kabul ölçütlerini ya da
-yapı taşlarını kanıtlıyor:
+Aşağıdaki tablo her gereksinimi onu kanıtlayan teste bağlar. **Tam** yazan
+satırlarda kabul ölçütünün tamamı testle doğrulanır; diğerlerinde yalnızca
+yazılı kısım. Testlerin hepsi `.\mvnw.cmd verify` ile çalışır. Hiç kodlanmamış
+gereksinimler (Gİ-18, Gİ-20) AÇIK kayıtlara bağlıdır; bilerek yazılmadı:
 
 | Gereksinim | Kanıtlanan kısım | Test |
 |-----------|------------------|------|
 | Gİ-01 | Geçerli üretici eklenir; TC kontrol hanesi, IBAN mod-97, cep telefonu denetlenir; aynı kimlik ikinci kez kaydedilemez; hatada hiçbir şey eklenmez | `UreticiKaydiTest`, `KimlikNoTest`, `IbanTest`, `TelefonTest`, `UreticiControllerTest` |
+| Gİ-02 | **Tam:** ad, kayıt türü, telefon, köy, IBAN güncellenir; kimlik no ve numara değişmez; IBAN `null` değişmez / `""` silinir; kural çiğnenirse hiçbir şey değişmez; olmayan üretici 404; özet yalnızca değişen alanları "eski → yeni" verir | `UreticiKaydiTest.gi02_…`, `UreticiControllerTest.gi02_…`, `KayitlarSozlesmeTest` |
 | Gİ-04 | **Tam:** fiş üretici, tartım zamanı, brüt, dara ile kaydedilir; brüt > 0, dara ≥ 0, dara < brüt; kayıtsız üreticiye fiş kesilmez | `KantarTartimiTest`, `KantarControllerTest`, `NetAgirlikHesaplayiciTest.kuralIhlalleri`, `tartimNeti_*` |
 | Gİ-06 | Aynı gün ikinci tartım ayrı fiş olur ve sayılır (VARSAYIM S15) | `KantarTartimiTest.ayniGunIkinciTartimAyriFisOlurVeSayilir`, `KantarControllerTest.ayniGunUcuncuTartimSayilir` |
 | Gİ-05 | **Tam, uçtan uca:** 1.250,500 / 15,933 / %12,50 / %2 → net 1.055,555 kg; aynı taban, zincirleme değil; analizde saklanır, fiş "Kalite Belirlendi" | `NetAgirlikHesaplayiciTest.kabulOrnegi_gi05`, `dusumlerAyniTabandan_zincirlemeDegil`, `KaliteSiniflandirmaTest.kabulOrnegi_gi05_…`, `KaliteControllerTest.kabulOrnegi_gi05_ucundanUca` |
@@ -175,5 +177,4 @@ yapı taşlarını kanıtlıyor:
 | GİO-06 | `tr-TR` yerel ayarında aynı çıktı | `ParaTest`, `AgirlikTest`, `BirimFiyatTest` (`toString_…`) |
 | GİO-07 | Yuvarlama kuralı tek sabitte; değiştirilince testler kırılıyor | J2/J3 kural bozma denemeleri (K20, K21) |
 
-Tam karşılama, ilgili hesaplayıcılar ve iş akışları yazıldığında (Adım 7 ve
-sonrası) bu tabloya eklenir.
+Yeni bir gereksinim kodlandığında satırı bu tabloya, testiyle birlikte eklenir.

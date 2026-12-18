@@ -60,6 +60,7 @@ açıklayıp canlı değiştirebilmek).
 | K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); durumların iş soruları (`kantardaBekliyor`, `fiyatBekliyor`) `FisDurumu` yapıcısında; yazılış sırasına (`ordinal`/`compareTo`) dayanan karar yok; bekçi test | Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
 | K45 | API'nin bugünkü hâli `docs/API_SOZLESMESI.md`'de (resmî sözleşme değil, K3); bekçi test `ApiSozlesmesiTest` uç noktaları ve hata kodlarını belgeyle karşılaştırır; ölçülen üç tutarsızlık belgede, düzeltilmedi | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 | K46 | Hata yanıtları tek biçimde `{kod, mesaj, alan}`: parametre hataları 400 `GECERSIZ_ISTEK`, detayda olmayan kayıt 404 + kod (S31); tek üretici için yapılan hesaplar olmayan üreticide `URETICI_BULUNAMADI`, liste süzgeçleri boş liste | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
+| K47 | Üretici güncelleme (Gİ-02): kimlik no ve numara sabit, diğer alanlar değişir; IBAN `null` değişmez / `""` silinir; eski değer yalnızca işlem özetinde; `PUT /api/ureticiler/{id}` | Değişkenlik, Uyum | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -999,6 +1000,35 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Uyum (tek hata sözleşmesi), Görünmezlik ("yok" ≠ 0).
 - **Tarih:** 2026-12-18
 
+### K47 — Üretici güncelleme (Gİ-02)
+- **Karar:**
+  - `UreticiKaydi.guncelle(id, UreticiDegisikligi)` yeni kayıttaki denetimlerin
+    aynısından geçer (ad boş değil, cep telefonu, IBAN mod-97); kural
+    çiğnenirse hiçbir şey yazılmaz. Sonuç `UreticiGuncellemesi(eski, yeni)`.
+  - Değişebilenler: ad-soyad, kayıt türü, telefon, köy/bölge, IBAN.
+    **Kimlik no ve numara değişmez** — VARSAYIM (DOĞRULANMALI), S3.
+  - IBAN dışarıya maskeli gittiği için form onu dolduramaz: istekte `iban`
+    gönderilmez/`null` → değişmez, `""` → silinir, dolu → yeni IBAN.
+  - Eski değerler kalıcı bir geçmiş tablosunda **tutulmaz**; yalnızca işlem
+    özetinde (`GUNCELLENDI`, değişen alanlar `"eski → yeni"`) ve İşlem
+    Günlüğü'nde görünür — VARSAYIM (DOĞRULANMALI), S3, S21.
+  - `PUT /api/ureticiler/{id}`: 200; adresteki üretici yoksa 404 (S31);
+    gövdede `kimlikNo` varsa 400 (sessizce yok sayılmaz).
+  - Silme / pasife alma yazılmadı: S3'te AÇIK.
+- **Seçenekler:** (a) yalnızca yeni kayıt, düzeltme yok; (b) her alan
+  değişebilir, kimlik no dahil; (c) kimlik no sabit, diğerleri değişir
+  (seçilen); (d) her değişiklik ayrı sürüm satırı olarak saklanır.
+- **Gerekçe:** (a) Gİ-02 Must; telefon ya da IBAN değişince ödeme yanlış yere
+  gider. (b) Kimlik no üreticiyi tanımlar; değişirse benzersizlik ve geçmiş
+  fişlerin kime ait olduğu sorusu açılır. (d) Kişisel verinin saklama süresi
+  AÇIK (KS-07, S21); sürüm tablosu bu soruyu cevapsız büyütür.
+- **Sonuçlar:** Olumlu: geçmiş fişler ve ödemeler üreticiyi numarasıyla
+  gösterdiği için hiçbiri değişmez (Gİ-02 ölçütü). Olumsuz: uygulama
+  kapandığında "eski IBAN neydi?" sorusunun cevabı kaybolur (İşlem Günlüğü
+  bellekte) — müşteri isterse (d) eklenir.
+- **Brooks:** Değişkenlik (kayıt değişir, geçmiş değişmez), Uyum (KVKK).
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -1037,6 +1067,7 @@ açıklayıp canlı değiştirebilmek).
 | Rapor listesi | Üç rapor; ekran + yazdırma; CSV/PDF yok | `RaporHazirlama`, `RaporSayfasi` | S13 |
 | Rapor dönemi tarihi | Fiş teslim günü, avans veriliş günü, ödeme/kesinti ödeme günü; uç günler dahil | `UreticiDokumuHesaplayici`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici` | S30 |
 | Varsayılan dönem | Dönem verilmezse ayın ilk günü – bugün | `RaporController` | S30 |
+| Üretici güncelleme | Kimlik no değişmez; eski değerler kalıcı tutulmaz (yalnızca işlem özeti) | `UreticiKaydi.guncelle`, `UreticiDegisikligi` | S3 |
 | Olmayan kayıt | Adresteki kayıt yoksa 404, istekteki numaranın kaydı yoksa 422; ikisinde de gövdede kod | `KayitBulunamadi`, `HataYakalayici` | S31 |
 | Depo düzeltme | Analiz ve depo girişi değiştirilemez; düzeltme akışı AÇIK | `KaliteSiniflandirma` | S29 |
 | Net 0 kg | Net tam 0 kg olan fiş de geçersiz | `NetAgirlikHesaplayici` (`NET_AGIRLIK_SIFIR_VEYA_EKSI`) | S4 |

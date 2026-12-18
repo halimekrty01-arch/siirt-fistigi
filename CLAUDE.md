@@ -77,6 +77,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; sütunlar tam sayı (kuruş/gram/baz puan/kuruş-kg) değer tiplerinin dönüşümleriyle; `sema.sql`; `ICalismaBirimi` tek işlem; `kimlik_sayaci`. |
 | K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); iş soruları `FisDurumu`'nda (`kantardaBekliyor`, `fiyatBekliyor`); sıraya (`ordinal`/`compareTo`) dayanan karar yok; bekçi test eksik satırı yakalar. |
 | K45 | API'nin bugünkü hâli `docs/API_SOZLESMESI.md` (resmî sözleşme değil, K3); `ApiSozlesmesiTest` uç noktaları ve hata kodlarını belgeyle eşit tutar; üç ölçülmüş tutarsızlık belgede. |
+| K47 | Üretici güncelleme (Gİ-02): kimlik no sabit; IBAN `null` değişmez / `""` silinir; eski değer yalnızca işlem özetinde; `PUT /api/ureticiler/{id}`. |
 | K46 | Hata gövdesi her yerde `{kod, mesaj, alan}`: parametre hatası 400 `GECERSIZ_ISTEK`; detayda olmayan kayıt 404 + kod (S31); tek üretici hesabı olmayan üreticide 422, liste süzgeci boş liste. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
@@ -105,7 +106,7 @@ modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 - `veri` — `sqlite/` (`Sqlite...Kayitlari` ×10, `SqliteVeritabani` bağlantı + şema, `SqliteCalismaBirimi`, `SqliteZaman`, `KimlikSayaci`; şema `resources/siirtfistik/veri/sema.sql`; K43)
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma ve veritabanı yeri, hata yanıtı, işlem özeti/günlüğü, `TaslakVeriKarari`: örnekler yalnızca boş veritabanına), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`, `rapor/`: controller, istek/yanıt DTO'ları, TASLAK veri)
 - `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi`, `RaporSayfasi`, `KayitSayfasi` (docs/*.md gösterimi, K42) …)
-- `docs/` — gereksinim belgeleri (tek kaynak, K25) `API_SOZLESMESI.md` (35 uç nokta, 28 hata kodu; K45) ve `SAVUNMA_REHBERI.md` (kural haritası, değişiklik provaları, komut kartı)
+- `docs/` — gereksinim belgeleri (tek kaynak, K25) `API_SOZLESMESI.md` (36 uç nokta, 28 hata kodu; K45) ve `SAVUNMA_REHBERI.md` (kural haritası, değişiklik provaları, komut kartı)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …); `KayitlarSozlesmeTest` kayıt sınıflarının sözleşmesi (SQLite); `KaliciVeritabaniTest` kapat-aç kalıcılığı; `ApiSozlesmesiTest` API belgesi ile kodun eşitliği
 
