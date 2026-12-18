@@ -115,7 +115,11 @@ kural değiştirilir ve testi güncellenir.
   ikisi arasında yarı yarıya bölünmesini istiyor. Sistemde bir üretici mi, iki
   üretici mi kaydedilir? Bir üretici kaydı silinebilir mi, yoksa yalnızca pasife mi alınır?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** —
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M1: yorum 1'e yakın — üreticiyi
+  TC kimlik no ya da (tüccar/şirket için) vergi no tanımlar ve benzersizdir; TC
+  kontrol haneleri denetlenir (K34). Kayıt türü Üretici / Tüccar / Ortak olarak
+  seçilir ama hesaba etkisi yoktur; ortak bahçede ödemenin bölünmesi ve kaydın
+  silinip silinmeyeceği hâlâ AÇIK.
 - **Etkilediği yer:** Üretici kaydı modülü.
 
 ## C. Kantar tartımı
@@ -395,7 +399,10 @@ kural değiştirilir ve testi güncellenir.
   Sezon bittikten kaç yıl sonra üretici bilgileri silinir? Bir üretici ödemesinin
   oğlunun hesabına yatırılmasını isterse ne yapılır?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** —
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M1: telefon (yalnız cep),
+  köy/bölge ve IBAN (yalnız TR, mod-97) saklanır, üçü de isteğe bağlıdır;
+  kimlik no ve IBAN api'den yalnız maskeli çıkar (K34). Adres, kimin tam veriyi
+  göreceği, saklama süresi ve başkasının hesabına ödeme hâlâ AÇIK.
 - **Etkilediği yer:** Üretici kaydı, yetkilendirme, kısıt gereksinimleri.
 
 ### S19 — Muğlak nitelik ifadeleri

@@ -1,0 +1,323 @@
+// Üretici Kaydı ekranı (Gİ-01, Gİ-03): liste, arama, filtre, ekleme formu ve
+// detay kartı. Kurallar (TC kontrol hanesi, IBAN, benzersizlik) API'de, cekirdek'te
+// denetlenir (K9, K32); bu ekran yalnızca "boş bırakılamaz" denetimini kendisi
+// yapar ve API'nin hatasını ilgili alanın altında gösterir.
+
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { ApiHatasi, apiGet, apiPost } from '../api';
+import { Etiket } from '../bilesenler/Etiket';
+import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
+import type { IslemOzeti, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
+
+const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
+  { deger: 'URETICI', ad: 'Üretici' },
+  { deger: 'TUCCAR', ad: 'Tüccar' },
+  { deger: 'ORTAK', ad: 'Ortak' },
+];
+
+function turAdi(t: KayitTuru) {
+  return KAYIT_TURLERI.find((k) => k.deger === t)?.ad ?? t;
+}
+
+const BOS_FORM: UreticiIstegi = {
+  adSoyad: '',
+  kimlikNo: '',
+  kayitTuru: '',
+  telefon: '',
+  koyBolge: '',
+  iban: '',
+};
+
+type Hatalar = Partial<Record<keyof UreticiIstegi | 'genel', string>>;
+
+/** Yalnızca zorunluluk: biçim kuralları API'de (tek yerde). */
+function zorunluAlanlar(f: UreticiIstegi): Hatalar {
+  const h: Hatalar = {};
+  if (!f.adSoyad.trim()) h.adSoyad = 'Ad-soyad / ünvan girilmelidir.';
+  if (!f.kimlikNo.trim()) h.kimlikNo = 'TC ya da vergi numarası girilmelidir.';
+  if (!f.kayitTuru) h.kayitTuru = 'Kayıt türü seçilmelidir.';
+  return h;
+}
+
+// ---------------------------------------------------------------- form
+
+function Alan({
+  etiket,
+  hata,
+  zorunlu,
+  ipucu,
+  children,
+}: {
+  etiket: string;
+  hata?: string;
+  zorunlu?: boolean;
+  ipucu?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block text-sm">
+      <span className="font-medium">
+        {etiket}
+        {zorunlu && <span className="text-red-600"> *</span>}
+      </span>
+      {children}
+      {ipucu && !hata && <span className="mt-0.5 block text-xs text-slate-500">{ipucu}</span>}
+      {hata && (
+        <span role="alert" className="mt-0.5 block text-xs text-red-700">
+          {hata}
+        </span>
+      )}
+    </label>
+  );
+}
+
+function girdiSinifi(hata?: string) {
+  return `mt-1 w-full rounded border px-2 py-1.5 ${
+    hata ? 'border-red-500 bg-red-50' : 'border-slate-300'
+  }`;
+}
+
+function UreticiFormu({ eklendi }: { eklendi: (u: Uretici, o: IslemOzeti) => void }) {
+  const [form, setForm] = useState<UreticiIstegi>(BOS_FORM);
+  const [hatalar, setHatalar] = useState<Hatalar>({});
+  const [gonderiliyor, setGonderiliyor] = useState(false);
+
+  function degistir<K extends keyof UreticiIstegi>(alan: K, deger: UreticiIstegi[K]) {
+    setForm((f) => ({ ...f, [alan]: deger }));
+    setHatalar((h) => ({ ...h, [alan]: undefined, genel: undefined }));
+  }
+
+  async function gonder(e: FormEvent) {
+    e.preventDefault();
+    const eksik = zorunluAlanlar(form);
+    if (Object.keys(eksik).length > 0) {
+      setHatalar(eksik);
+      return;
+    }
+    setGonderiliyor(true);
+    try {
+      const yanit = await apiPost<{ uretici: Uretici; islem: IslemOzeti }>('/api/ureticiler', form);
+      setForm(BOS_FORM);
+      setHatalar({});
+      eklendi(yanit.uretici, yanit.islem);
+    } catch (err) {
+      if (err instanceof ApiHatasi && err.alan && err.alan in BOS_FORM) {
+        setHatalar({ [err.alan]: err.message });
+      } else {
+        setHatalar({ genel: err instanceof Error ? err.message : 'Bilinmeyen hata.' });
+      }
+    } finally {
+      setGonderiliyor(false);
+    }
+  }
+
+  return (
+    <form onSubmit={gonder} noValidate className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+      <h3 className="font-semibold">Yeni üretici</h3>
+
+      <Alan etiket="Ad-soyad / Ünvan" zorunlu hata={hatalar.adSoyad}>
+        <input className={girdiSinifi(hatalar.adSoyad)} value={form.adSoyad}
+          onChange={(e) => degistir('adSoyad', e.target.value)} />
+      </Alan>
+
+      <Alan etiket="TC Kimlik No / Vergi No" zorunlu hata={hatalar.kimlikNo}
+        ipucu="11 hane: TC (kontrol haneleri denetlenir) · 10 hane: vergi no">
+        <input className={girdiSinifi(hatalar.kimlikNo)} value={form.kimlikNo} inputMode="numeric"
+          onChange={(e) => degistir('kimlikNo', e.target.value)} />
+      </Alan>
+
+      <Alan etiket="Kayıt türü" zorunlu hata={hatalar.kayitTuru}
+        ipucu={<><Etiket tur="VARSAYIM" /> Seçenekler ve hesaba etkisi müşteriyle doğrulanacak (S3).</>}>
+        <select className={girdiSinifi(hatalar.kayitTuru)} value={form.kayitTuru}
+          onChange={(e) => degistir('kayitTuru', e.target.value as KayitTuru | '')}>
+          <option value="">Seçin…</option>
+          {KAYIT_TURLERI.map((k) => (
+            <option key={k.deger} value={k.deger}>{k.ad}</option>
+          ))}
+        </select>
+      </Alan>
+
+      <Alan etiket="Telefon (cep)" hata={hatalar.telefon} ipucu="İsteğe bağlı · ör. 0532 123 45 67">
+        <input className={girdiSinifi(hatalar.telefon)} value={form.telefon} inputMode="tel"
+          onChange={(e) => degistir('telefon', e.target.value)} />
+      </Alan>
+
+      <Alan etiket="Köy / Bölge" hata={hatalar.koyBolge} ipucu="İsteğe bağlı · ör. Kurtalan">
+        <input className={girdiSinifi(hatalar.koyBolge)} value={form.koyBolge}
+          onChange={(e) => degistir('koyBolge', e.target.value)} />
+      </Alan>
+
+      <Alan etiket="IBAN" hata={hatalar.iban} ipucu="İsteğe bağlı · TR + 24 rakam, kontrol hanesi denetlenir">
+        <input className={girdiSinifi(hatalar.iban)} value={form.iban}
+          onChange={(e) => degistir('iban', e.target.value)} />
+      </Alan>
+
+      {hatalar.genel && <p role="alert" className="text-sm text-red-700">{hatalar.genel}</p>}
+
+      <button type="submit" disabled={gonderiliyor}
+        className="rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+        {gonderiliyor ? 'Kaydediliyor…' : 'Kaydet'}
+      </button>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------- detay
+
+function DetayKarti({ u }: { u: Uretici }) {
+  const satirlar: [string, React.ReactNode][] = [
+    ['Kimlik', `${u.kimlikTuru} ${u.kimlikNoMaskeli}`],
+    ['Kayıt türü', <>{turAdi(u.kayitTuru)} <Etiket tur="VARSAYIM" /></>],
+    ['Telefon', u.telefon ?? '—'],
+    ['Köy / Bölge', u.koyBolge ?? '—'],
+    ['IBAN', u.ibanMaskeli ?? '—'],
+  ];
+  return (
+    <section aria-label="Üretici detayı" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+      <div>
+        <h3 className="text-lg font-semibold">{u.adSoyad}</h3>
+        <p className="text-xs text-slate-500">Uretici #{u.id}</p>
+      </div>
+      <dl className="grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
+        {satirlar.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-slate-500">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-xs text-slate-500">
+        <Etiket tur="VARSAYIM" /> Kimlik ve IBAN maskeli gösterilir; tam değeri kimin göreceği AÇIK (S21, KVKK).
+      </p>
+
+      <h4 className="border-t border-slate-200 pt-3 font-medium">Özet</h4>
+      <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
+        <dt className="text-slate-500">Geçmiş teslimatlar</dt>
+        <dd className="text-slate-600">Kantar modülü (M2) yazılınca burada listelenecek.</dd>
+        <dt className="text-slate-500">Toplam avans borcu</dt>
+        <dd><Etiket tur="ACIK" /> Avans modülü yazılınca; mahsup sırası S10.</dd>
+        <dt className="text-slate-500">Net alacak</dt>
+        <dd><Etiket tur="ACIK" /> Fiyat, kesinti ve ödeme hesapları yazılınca.</dd>
+      </dl>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- sayfa
+
+export function UreticiSayfasi() {
+  const [ureticiler, setUreticiler] = useState<Uretici[] | null>(null);
+  const [yuklemeHatasi, setYuklemeHatasi] = useState<string | null>(null);
+  const [arama, setArama] = useState('');
+  const [turFiltresi, setTurFiltresi] = useState<KayitTuru | ''>('');
+  const [seciliId, setSeciliId] = useState<number | null>(null);
+  const [sonIslem, setSonIslem] = useState<IslemOzeti | null>(null);
+
+  useEffect(() => {
+    apiGet<Uretici[]>('/api/ureticiler')
+      .then(setUreticiler)
+      .catch((e: unknown) => setYuklemeHatasi(e instanceof Error ? e.message : String(e)));
+  }, []);
+
+  // Arama bir iş kuralı değil, görüntüleme: listede ad, köy ya da maskeli kimliğin başı.
+  const gorunen = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase('tr');
+    return (ureticiler ?? []).filter(
+      (u) =>
+        (turFiltresi === '' || u.kayitTuru === turFiltresi) &&
+        (q === '' ||
+          u.adSoyad.toLocaleLowerCase('tr').includes(q) ||
+          (u.koyBolge ?? '').toLocaleLowerCase('tr').includes(q) ||
+          u.kimlikNoMaskeli.startsWith(q)),
+    );
+  }, [ureticiler, arama, turFiltresi]);
+
+  const secili = ureticiler?.find((u) => u.id === seciliId) ?? null;
+
+  function eklendi(u: Uretici, o: IslemOzeti) {
+    setUreticiler((l) => [...(l ?? []), u]);
+    setSeciliId(u.id);
+    setSonIslem(o);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-2xl font-semibold">Üretici Kaydı</h2>
+        <Etiket tur="TASLAK" />
+      </div>
+      <p className="text-sm text-slate-600">
+        İlk beş kayıt kurgusal örnek veridir; uygulama yeniden başlatılınca eklenenler silinir
+        (bellekte tutuluyor — <Etiket tur="VARSAYIM" />).
+      </p>
+
+      {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
+
+      <div className="grid gap-4 xl:grid-cols-[1fr_22rem]">
+        <div className="space-y-4">
+          <section aria-label="Üretici listesi" className="rounded-lg border border-slate-200 bg-white p-4">
+            <div className="mb-3 flex flex-wrap gap-2">
+              <input type="search" placeholder="Ad, köy ya da kimlik no başı…" value={arama}
+                onChange={(e) => setArama(e.target.value)}
+                className="min-w-56 flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm" />
+              <select value={turFiltresi} onChange={(e) => setTurFiltresi(e.target.value as KayitTuru | '')}
+                aria-label="Kayıt türü filtresi" className="rounded border border-slate-300 px-2 py-1.5 text-sm">
+                <option value="">Tüm türler</option>
+                {KAYIT_TURLERI.map((k) => (
+                  <option key={k.deger} value={k.deger}>{k.ad}</option>
+                ))}
+              </select>
+            </div>
+
+            {yuklemeHatasi && <p role="alert" className="text-sm text-red-700">Liste alınamadı: {yuklemeHatasi}</p>}
+            {!ureticiler && !yuklemeHatasi && <p className="text-sm text-slate-500">Yükleniyor…</p>}
+            {ureticiler && (
+              <table className="w-full text-sm">
+                <thead className="text-left text-slate-500">
+                  <tr>
+                    <th className="py-1">#</th>
+                    <th>Ad-soyad / Ünvan</th>
+                    <th>Kimlik</th>
+                    <th>Tür</th>
+                    <th>Köy / Bölge</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gorunen.map((u) => (
+                    <tr key={u.id} onClick={() => setSeciliId(u.id)}
+                      className={`cursor-pointer border-t border-slate-100 hover:bg-emerald-50 ${
+                        u.id === seciliId ? 'bg-emerald-100' : ''}`}>
+                      <td className="py-1.5 text-slate-500">{u.id}</td>
+                      <td>
+                        <button type="button" className="text-left hover:underline" onClick={() => setSeciliId(u.id)}>
+                          {u.adSoyad}
+                        </button>
+                      </td>
+                      <td className="font-mono text-xs">{u.kimlikTuru} {u.kimlikNoMaskeli}</td>
+                      <td>{turAdi(u.kayitTuru)}</td>
+                      <td>{u.koyBolge ?? '—'}</td>
+                    </tr>
+                  ))}
+                  {gorunen.length === 0 && (
+                    <tr><td colSpan={5} className="py-3 text-center text-slate-500">Eşleşen üretici yok.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            )}
+            <p className="mt-2 text-xs text-slate-500">
+              {gorunen.length} / {ureticiler?.length ?? 0} üretici gösteriliyor.
+            </p>
+          </section>
+
+          {secili ? (
+            <DetayKarti u={secili} />
+          ) : (
+            <p className="text-sm text-slate-500">Detay için listeden bir üretici seçin.</p>
+          )}
+        </div>
+
+        <UreticiFormu eklendi={eklendi} />
+      </div>
+    </div>
+  );
+}

@@ -7,8 +7,14 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { Yerlesim } from './bilesenler/Yerlesim';
 import { Pano } from './sayfalar/Pano';
 import { ModulSayfasi } from './sayfalar/ModulSayfasi';
+import { UreticiSayfasi } from './sayfalar/UreticiSayfasi';
 import { MODULLER } from './moduller';
 import './index.css';
+
+// Yazılmış modüllerin sayfaları; listede olmayanlar yer tutucuyu gösterir.
+const OZEL_SAYFALAR: Record<string, React.ReactNode> = {
+  '/uretici': <UreticiSayfasi />,
+};
 
 const kok = document.getElementById('kok');
 if (!kok) {
@@ -22,7 +28,7 @@ createRoot(kok).render(
         <Route element={<Yerlesim />}>
           <Route index element={<Pano />} />
           {MODULLER.map((m) => (
-            <Route key={m.yol} path={m.yol} element={<ModulSayfasi modul={m} />} />
+            <Route key={m.yol} path={m.yol} element={OZEL_SAYFALAR[m.yol] ?? <ModulSayfasi modul={m} />} />
           ))}
           <Route path="*" element={<p>Sayfa bulunamadı.</p>} />
         </Route>

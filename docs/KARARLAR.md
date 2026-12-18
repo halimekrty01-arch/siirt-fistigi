@@ -46,6 +46,8 @@ açıklayıp canlı değiştirebilmek).
 | K30 | Prototip arayüz `arayuz` modülünde, Spring MVC + Thymeleaf | Uyum, Sorumluluk | 2026-12-16 | Değiştirildi → K31 |
 | K31 | Arayüz React + TypeScript + Tailwind (Vite) `arayuz/` klasöründe; veriyi Spring Boot api'den alır; `npm run gelistir` ikisini birden başlatır | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K32 | Arayüz hiçbir iş hesabı yapmaz; gösterdiği her hesaplanmış sayı api üzerinden cekirdek'ten gelir. Model adları Türkçe (K2), İngilizce eşlemesi belgede | Görünmezlik, Değişkenlik | 2026-12-16 | Geçerli |
+| K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Geçerli |
+| K34 | Üretici kimlik ve iletişim bilgileri değer tipleriyle: `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo` 10 hane), `Iban` (mod-97), `Telefon` (cep); dışarıya maskeli | Karmaşıklık, Uyum | 2026-12-16 | Geçerli |
 
 ## Ayrıntılar
 
@@ -589,6 +591,49 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Görünmezlik, Değişkenlik.
 - **Tarih:** 2026-12-16
 
+### K33 — Bellek kayıtları, işlem özeti, hata yanıtı
+- **Karar:**
+  - `I...Kayitlari` arayüzlerinin ilk uygulamaları bellekte
+    (`veri/src/main/java/siirtfistik/veri/bellek/`). Uygulama kapanınca veri
+    gider; açılışta TASLAK VERİ normal iş akışından geçirilerek yüklenir.
+    Hangi uygulamanın kullanılacağı tek yerde seçilir (`api/.../ortak/Yapilandirma.java`).
+  - Kayıt yapan her uç nokta, kaydın yanında bir `IslemOzeti` döner: model,
+    işlem, kayıt no, yazılan alanlar (gizli alanlar maskeli), denetlenen
+    kurallar. Özet bellekteki İşlem Günlüğü'ne de yazılır (`GET /api/islemler`).
+  - Hata yanıtı `{kod, mesaj, alan}`. İş kuralı ihlali → **422**, okunamayan ya
+    da eksik istek → **400**. Kural kodunun hangi form alanına ait olduğu tek
+    yerde (`HataYakalayici.alan`) eşlenir.
+- **Gerekçe:** Kullanıcı isteği "her işlemin hangi modeli nasıl güncellediği
+  açıkça gösterilsin" diyor (Görünmezlik). SQLite'tan önce bellek: ekranlar ve
+  kurallar veritabanı tasarımını beklemeden denenebilir; aynı arayüz sonra
+  SQLite ile uygulanınca yalnızca `Yapilandirma` değişir (Değişkenlik). Sabit
+  hata biçimi arayüzün ve dış sözleşmenin tek yolla hata okumasını sağlar (Uyum).
+- **VARSAYIM (DOĞRULANMALI):** Bellekte saklama yalnızca prototip içindir;
+  İşlem Günlüğü kalıcı denetim izi değildir (GİO-08, S20). Hata biçimi ve
+  durum kodları dış sözleşmeyle değişebilir (S1).
+- **Brooks:** Görünmezlik, Değişkenlik, Uyum.
+- **Tarih:** 2026-12-16
+
+### K34 — Üretici kimlik ve iletişim değer tipleri
+- **Karar:** `cekirdek/.../degerler/` altında:
+  - `KimlikNo` (`sealed`): 11 hane → `TcKimlikNo` (ilk hane 0 değil; resmî 10. ve
+    11. hane algoritması), 10 hane → `VergiNo` (yalnız uzunluk).
+  - `Iban`: `TR` + 24 rakam, ISO 13616 mod-97.
+  - `Telefon`: boşluk/tire/`+90`/`0` ayıklanınca `5` ile başlayan 10 hane.
+  - Hepsi `ayristir(metin)` ile oluşur; hatada `IsKuraliIhlali` (K22) fırlatır.
+    Kimlik ve IBAN `maskeli()` verir; api dışarıya yalnız maskeli hâli gönderir.
+  - `Uretici`ye kimlik no, kayıt türü (`URETICI`/`TUCCAR`/`ORTAK`), telefon,
+    köy/bölge, IBAN eklendi; son üçü isteğe bağlı (`Optional`). Kimlik no benzersiz
+    (`UreticiKaydi` iş akışında denetlenir).
+- **Gerekçe:** Yazım hatası olan TC ya da IBAN'a ödeme yapılması geri dönüşü zor
+  bir hatadır; kontrol haneleri bunu girişte yakalar. Kural cekirdek'te tek yerde
+  durur, arayüz kopyalamaz (K32).
+- **VARSAYIM (DOĞRULANMALI):** Alanların hepsi ve kayıt türleri S3, S21'e bağlı
+  (aşağıdaki tablo). Vergi no kontrol hanesi algoritması doğrulanmadığı için
+  denetlenmiyor — AÇIK.
+- **Brooks:** Karmaşıklık, Uyum.
+- **Tarih:** 2026-12-16
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -614,6 +659,13 @@ açıklayıp canlı değiştirebilmek).
 | "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |
 | Net 0 kg | Net tam 0 kg olan fiş de geçersiz | `NetAgirlikHesaplayici` (`NET_AGIRLIK_SIFIR_VEYA_EKSI`) | S4 |
 | İhlal bildirimi | Yalnızca ilk çiğnenen kural bildirilir | `NetAgirlikHesaplayici` (denetim sırası) | S1 |
+| Üretici kimliği | Üreticiyi TC kimlik no (gerçek kişi) ya da vergi no (tüzel kişi) tanımlar ve benzersizdir | `KimlikNo`, `UreticiKaydi` (`KIMLIK_NO_ZATEN_KAYITLI`) | S3 |
+| Kayıt türleri | Üretici / Tüccar / Ortak; hesaba etkisi yok, yalnız etiket | `KayitTuru` | S3 |
+| İsteğe bağlı alanlar | Telefon, köy/bölge, IBAN zorunlu değil | `Uretici`, `UreticiKaydi` | S21 |
+| Telefon | Yalnız cep (5 ile başlayan 10 hane) | `Telefon.ayristir` | S21 |
+| IBAN | Yalnız TR IBAN'ı | `Iban.ayristir` | S21 |
+| Maskeleme | Kimlik no ve IBAN api'den her zaman maskeli çıkar | `UreticiYaniti` | S21 |
+| Saklama | Kayıtlar bellekte; uygulama kapanınca silinir | `veri/.../bellek/`, `Yapilandirma` | — (K33) |
 
 ## Açık Sorular
 

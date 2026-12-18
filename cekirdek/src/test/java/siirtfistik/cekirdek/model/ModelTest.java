@@ -12,6 +12,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import siirtfistik.cekirdek.degerler.Agirlik;
 import siirtfistik.cekirdek.degerler.BirimFiyat;
+import siirtfistik.cekirdek.degerler.KimlikNo;
 import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.degerler.Para;
 
@@ -28,8 +29,12 @@ class ModelTest {
     private static final Para TL = Para.tl(new BigDecimal("10"));
 
     @Test
-    void uretici_adSoyadBosOlamaz() {
-        assertThrows(NullPointerException.class, () -> new Uretici(1, null));
+    void uretici_zorunluAlanlarBosOlamaz() {
+        KimlikNo tc = KimlikNo.ayristir("10000000146");
+        assertThrows(NullPointerException.class, () -> new Uretici(1, null, tc, KayitTuru.URETICI,
+                Optional.empty(), Optional.empty(), Optional.empty()));
+        assertThrows(NullPointerException.class, () -> new Uretici(1, "Ahmet", tc, KayitTuru.URETICI,
+                null, Optional.empty(), Optional.empty()));
     }
 
     @Test

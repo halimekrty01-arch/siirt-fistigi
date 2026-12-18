@@ -42,10 +42,18 @@ Bir alan eklenir ya da çıkarılırsa üçü birlikte değişir.
 | Alan | Tip | Açıklama |
 |------|-----|----------|
 | `id` | `long` | Teknik numara |
-| `adSoyad` | `String` | |
+| `adSoyad` | `String` | Ad-soyad ya da ünvan |
+| `kimlikNo` | `KimlikNo` | `TcKimlikNo` (11 hane, kontrol haneli) ya da `VergiNo` (10 hane); benzersiz — VARSAYIM (S3) |
+| `kayitTuru` | `KayitTuru` | `URETICI` / `TUCCAR` / `ORTAK` — VARSAYIM (S3), hesaba etkisi yok |
+| `telefon` | `Optional<Telefon>` | Cep, isteğe bağlı — VARSAYIM (S21) |
+| `koyBolge` | `Optional<String>` | Serbest metin, isteğe bağlı |
+| `iban` | `Optional<Iban>` | TR IBAN, mod-97, isteğe bağlı — VARSAYIM (S21) |
 
-**Bilerek eksik (AÇIK):** TC kimlik no / üretici no, ortak bahçe (S3);
-telefon, adres, IBAN ve kimin görebileceği (S21).
+api dışarıya kimlik no ve IBAN'ı yalnız maskeli verir (`kimlikNoMaskeli`,
+`ibanMaskeli`; K34).
+
+**Bilerek eksik (AÇIK):** ortak bahçede ödemenin bölünmesi, kaydın silinmesi
+(S3); adres, kimin tam veriyi göreceği, saklama süresi (S21).
 
 ### `KaliteSinifi` — Gİ-07
 | Alan | Tip | Açıklama |

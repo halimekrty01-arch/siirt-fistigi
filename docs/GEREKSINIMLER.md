@@ -43,7 +43,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 
 | ID | Gereksinim | Kabul ölçütü | Durum | Bağlantı |
 |----|-----------|--------------|-------|----------|
-| Gİ-01 | Sistem yeni bir üretici kaydı oluşturabilmelidir. | Kaydedilen üretici listede görünür ve fiş kesiminde seçilebilir. Hangi alanların zorunlu olduğu ve üreticiyi neyin benzersiz kıldığı (TC kimlik no mu, üretici no mu) bilinmiyor. | AÇIK | S3, S21 |
+| Gİ-01 | Sistem yeni bir üretici kaydı oluşturabilmelidir. | Kaydedilen üretici listede görünür ve fiş kesiminde seçilebilir. Hangi alanların zorunlu olduğu ve üreticiyi neyin benzersiz kıldığı (TC kimlik no mu, üretici no mu) bilinmiyor. | VARSAYIM (DOĞRULANMALI): zorunlu ad-soyad, kimlik no (TC/VKN, benzersiz), kayıt türü; isteğe bağlı telefon, köy/bölge, IBAN (K34) | S3, S21 |
 | Gİ-02 | Sistem bir üreticinin bilgilerini güncelleyebilmelidir. | Güncellenen bilgi sonraki işlemlerde kullanılır; geçmiş fişler ve ödemeler değişmez. Silme mi, pasife alma mı? bilinmiyor. | AÇIK | S3 |
 | Gİ-03 | Sistem üreticileri listeleyip ada ya da numaraya göre arayabilmelidir. | Kayıtlı bir üretici adının bir parçası yazılarak bulunur. | | S3 |
 
@@ -148,11 +148,12 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, 108 test) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`; 143 cekirdek + 8 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
 |-----------|------------------|------|
+| Gİ-01 | Geçerli üretici eklenir; TC kontrol hanesi, IBAN mod-97, cep telefonu denetlenir; aynı kimlik ikinci kez kaydedilemez; hatada hiçbir şey eklenmez | `UreticiKaydiTest`, `KimlikNoTest`, `IbanTest`, `TelefonTest`, `UreticiControllerTest` |
 | Gİ-04 | Brüt > 0, dara ≥ 0, dara < brüt; ihlalde sonuç yok ve kural kodu | `NetAgirlikHesaplayiciTest.kuralIhlalleri` |
 | Gİ-05 | **Tam:** 1.250,500 / 15,933 / %12,50 / %2 → net 1.055,555 kg; aynı taban, zincirleme değil | `NetAgirlikHesaplayiciTest.kabulOrnegi_gi05`, `dusumlerAyniTabandan_zincirlemeDegil` |
 | Gİ-22 | İhlalde hesap durur, kural adıyla bildirilir (kayıt kısmı iş akışı yazılınca) | `NetAgirlikHesaplayiciTest.kuralIhlalleri` |

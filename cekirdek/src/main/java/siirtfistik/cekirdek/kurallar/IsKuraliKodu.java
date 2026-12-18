@@ -25,4 +25,24 @@ public enum IsKuraliKodu {
      * VARSAYIM (DOĞRULANMALI) — S4: net tam 0 kg da kabul edilmez.
      */
     NET_AGIRLIK_SIFIR_VEYA_EKSI,
+
+    // --- Üretici kaydı (Gİ-01; VARSAYIM S3, S21) ---
+
+    /** Ad-soyad / ünvan boş. */
+    AD_SOYAD_BOS,
+
+    /** Kimlik numarası ne 11 haneli TC ne 10 haneli vergi numarası. */
+    KIMLIK_NO_GECERSIZ,
+
+    /** 11 hane ama TC kimlik numarası kontrol haneleri tutmuyor. */
+    TC_KIMLIK_NO_GECERSIZ,
+
+    /** Bu kimlik numarasıyla kayıtlı bir üretici zaten var. */
+    KIMLIK_NO_ZATEN_KAYITLI,
+
+    /** IBAN biçimi ya da kontrol hanesi hatalı. */
+    IBAN_GECERSIZ,
+
+    /** Telefon numarası 10 haneli bir cep telefonu değil. */
+    TELEFON_GECERSIZ,
 }

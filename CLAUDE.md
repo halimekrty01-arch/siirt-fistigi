@@ -64,6 +64,8 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K30 | ~~Thymeleaf~~ → K31. |
 | K31 | Arayüz `arayuz/`: React + TypeScript + Tailwind (Vite), veriyi Spring Boot api'den (`/api`) alır. `npm run gelistir` ikisini birden başlatır. |
 | K32 | Arayüzde iş hesabı yok; hesaplanmış her sayı api → cekirdek'ten. Model adları Türkçe (İngilizce eşleme belgede); `AdvanceDeduction` → `Avans` + `KesintiParametresi`. |
+| K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`, seçim `api/.../ortak/Yapilandirma`). Kayıt yapan uç nokta `IslemOzeti` döner, İşlem Günlüğü'ne yazar. Hata `{kod, mesaj, alan}`: iş kuralı 422, okunamayan istek 400. |
+| K34 | `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo`), `Iban` (mod-97), `Telefon` (cep); `ayristir` → `IsKuraliIhlali`; api dışarıya maskeli verir. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -87,10 +89,10 @@ Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md
 Bağımlılık yönü: `arayuz ──HTTP──▶ api → veri → cekirdek` (cekirdek hiçbir
 modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 
-- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`), `isakislari/`, `I...Kayitlari` arayüzleri
-- `veri` — JPA + SQLite, `I...Kayitlari` uygulamaları, tip converter'ları
-- `api` — Spring Boot uygulaması (`ApiUygulamasi`), uç noktalar ve DTO'lar (sözleşme katmanı, hesap yok)
-- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/bilesenler/`, `src/sayfalar/`
+- `cekirdek` — `degerler/` (`Para`/`Agirlik`/`Oran`/`BirimFiyat`/`KimlikNo`/`Iban`/`Telefon`), `model/` (alan modelleri, hesap yok; bkz. `docs/VERI_MODELI.md`), `kurallar/` (`IsKuraliIhlali`), `hesaplayicilar/` (`NetAgirlikHesaplayici`), `isakislari/` (`UreticiKaydi`), `kayitlar/` (`I...Kayitlari` arayüzleri)
+- `veri` — `bellek/` (bellekteki `I...Kayitlari` uygulamaları, K33); sonra JPA + SQLite ve converter'lar
+- `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma, hata yanıtı, işlem özeti/günlüğü), modül başına paket (`uretici/`: controller, istek/yanıt DTO'ları, TASLAK veri)
+- `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bilesenler/` (`Etiket`, `IslemOzetiPaneli`), `src/sayfalar/` (`UreticiSayfasi` …)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …)
 

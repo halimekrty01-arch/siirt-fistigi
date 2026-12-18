@@ -2,7 +2,7 @@
 <!--
   veri: veritabanı erişimi. cekirdek'teki I...Kayitlari arayüzlerini uygular,
   Para/Agirlik/Oran/BirimFiyat için katı converter'ları içerir (K12, K13).
-  JPA ve SQLite bağımlılıkları, veri katmanı yazılırken eklenecek.
+  Şimdilik bellek uygulamaları (bellek/, K33); JPA ve SQLite sonra eklenecek.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -23,6 +23,11 @@
       <groupId>siirtfistik</groupId>
       <artifactId>siirtfistik-cekirdek</artifactId>
       <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 </project>

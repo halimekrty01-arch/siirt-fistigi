@@ -19,10 +19,49 @@ export type BirimFiyatMetni = string;
 /** ISO tarih, saat yok: "2026-09-10". */
 export type TarihMetni = string;
 
-/** Producer. Eksik (AÇIK): kimlik no (S3); telefon, adres, IBAN (S21). */
+/** Kayıt türü — VARSAYIM (S3): seçenekler kullanıcı isteğinden; hesaba etkisi yok. */
+export type KayitTuru = 'URETICI' | 'TUCCAR' | 'ORTAK';
+
+/**
+ * Producer, API'nin gösterdiği hâliyle. Kimlik no ve IBAN her zaman maskeli
+ * gelir — VARSAYIM (S21, KVKK). İsteğe bağlı alanlar girilmediyse null.
+ */
 export interface Uretici {
   id: number;
   adSoyad: string;
+  kimlikTuru: 'TC' | 'VKN';
+  kimlikNoMaskeli: string;
+  kayitTuru: KayitTuru;
+  telefon: string | null;
+  koyBolge: string | null;
+  ibanMaskeli: string | null;
+}
+
+/** POST /api/ureticiler gövdesi: formdaki ham metinler; denetim API'de. */
+export interface UreticiIstegi {
+  adSoyad: string;
+  kimlikNo: string;
+  kayitTuru: KayitTuru | '';
+  telefon: string;
+  koyBolge: string;
+  iban: string;
+}
+
+/** Hatalı isteğin yanıtı. alan: hatanın ait olduğu form alanı. */
+export interface HataYaniti {
+  kod: string;
+  mesaj: string;
+  alan: string | null;
+}
+
+/** Kayıt yapan bir işlemin özeti: hangi model nasıl değişti (İşlem Günlüğü). */
+export interface IslemOzeti {
+  zaman: string;
+  model: string;
+  islem: string;
+  kayitId: number;
+  alanlar: { alan: string; deger: string }[];
+  kurallar: string[];
 }
 
 /** QualityGrade. Sınıf listesi AÇIK (S6). */

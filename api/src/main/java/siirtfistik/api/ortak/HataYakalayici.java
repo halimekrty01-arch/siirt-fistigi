@@ -1,0 +1,53 @@
+package siirtfistik.api.ortak;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import siirtfistik.cekirdek.kurallar.IsKuraliIhlali;
+import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
+
+/**
+ * Hataları HTTP yanıtına çevirir; tüm uç noktalar için tek yer (K29, K33).
+ * <ul>
+ *   <li>İş kuralı ihlali → 422 Unprocessable Content (istek okundu, veri kurala uymuyor)</li>
+ *   <li>Okunamayan / eksik istek → 400 Bad Request</li>
+ * </ul>
+ */
+@RestControllerAdvice
+class HataYakalayici {
+
+    @ExceptionHandler(IsKuraliIhlali.class)
+    ResponseEntity<HataYaniti> isKurali(IsKuraliIhlali ihlal) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
+                .body(new HataYaniti(ihlal.kod().name(), ihlal.getMessage(), alan(ihlal.kod())));
+    }
+
+    @ExceptionHandler(GecersizIstek.class)
+    ResponseEntity<HataYaniti> gecersiz(GecersizIstek hata) {
+        return ResponseEntity.badRequest().body(new HataYaniti("GECERSIZ_ISTEK", hata.getMessage(), hata.alan()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<HataYaniti> okunamadi(HttpMessageNotReadableException hata) {
+        return ResponseEntity.badRequest().body(new HataYaniti("GECERSIZ_ISTEK", "İstek gövdesi okunamadı.", null));
+    }
+
+    /**
+     * Kural kodunun hangi form alanına ait olduğu; arayüz mesajı o alanın altında
+     * gösterir. Yeni bir kod eklenince buraya da eklenir (derleyici, eksik
+     * dalı switch'in kapsamlılık denetimiyle yakalar).
+     */
+    static String alan(IsKuraliKodu kod) {
+        return switch (kod) {
+            case BRUT_SIFIR_VEYA_EKSI -> "brut";
+            case DARA_EKSI, DARA_BRUTTEN_BUYUK_VEYA_ESIT -> "dara";
+            case NET_AGIRLIK_SIFIR_VEYA_EKSI -> null;
+            case AD_SOYAD_BOS -> "adSoyad";
+            case KIMLIK_NO_GECERSIZ, TC_KIMLIK_NO_GECERSIZ, KIMLIK_NO_ZATEN_KAYITLI -> "kimlikNo";
+            case IBAN_GECERSIZ -> "iban";
+            case TELEFON_GECERSIZ -> "telefon";
+        };
+    }
+}
