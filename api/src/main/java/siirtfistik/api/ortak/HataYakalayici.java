@@ -48,6 +48,8 @@ class HataYakalayici {
             case KIMLIK_NO_GECERSIZ, TC_KIMLIK_NO_GECERSIZ, KIMLIK_NO_ZATEN_KAYITLI -> "kimlikNo";
             case IBAN_GECERSIZ -> "iban";
             case TELEFON_GECERSIZ -> "telefon";
+            case URETICI_BULUNAMADI -> "ureticiId";
+            case DURUM_GECISI_GECERSIZ -> null;
         };
     }
 }

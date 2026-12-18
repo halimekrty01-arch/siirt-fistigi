@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -44,9 +45,21 @@ class ModelTest {
     }
 
     @Test
-    void kantarFisi_netBosOlamaz() {
+    void kantarFisi_tartimNetiBosOlamaz_durumGecmisiBosOlamaz() {
+        LocalDateTime an = GUN.atTime(9, 0);
+        List<DurumKaydi> gecmis = List.of(new DurumKaydi(FisDurumu.TARTILDI, an));
         assertThrows(NullPointerException.class,
-                () -> new KantarFisi(1, 1, GUN, KG, KG, YUZDE, YUZDE, "A", KG, KG, null));
+                () -> new KantarFisi(1, 1, an, Optional.empty(), KG, KG, null, gecmis));
+        assertThrows(IllegalArgumentException.class,
+                () -> new KantarFisi(1, 1, an, Optional.empty(), KG, KG, KG, List.of()));
+    }
+
+    @Test
+    void kantarFisi_durumGecmisinSonKaydidir() {
+        LocalDateTime an = GUN.atTime(9, 0);
+        KantarFisi fis = new KantarFisi(1, 1, an, Optional.empty(), KG, KG, KG, List.of(
+                new DurumKaydi(FisDurumu.TARTILDI, an), new DurumKaydi(FisDurumu.KALITE_BEKLIYOR, an)));
+        assertEquals(FisDurumu.KALITE_BEKLIYOR, fis.durum());
     }
 
     @Test

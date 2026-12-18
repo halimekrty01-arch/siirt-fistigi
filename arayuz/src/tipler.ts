@@ -70,19 +70,40 @@ export interface KaliteSinifi {
   ad: string;
 }
 
-/** WeighingTicket. Düşümler ve net fişte saklanır — VARSAYIM (S4, K16). Saat AÇIK (S16). */
+/** Fişin iş akışındaki yeri (K35). Son ikisi henüz AÇIK (Fiyat, Ödeme modülleri). */
+export type FisDurumu = 'TARTILDI' | 'KALITE_BEKLIYOR' | 'FIYATLANDI' | 'ODEMEYE_HAZIR';
+
+/** ISO tarih-saat, Türkiye saati, saat dilimi eki yok: "2026-09-10T14:30:15". */
+export type ZamanMetni = string;
+
+/**
+ * WeighingTicket — K35: yalnızca kantarda bilinenler. Nem, yabancı madde,
+ * sınıf ve kesin net Kalite adımında ayrı kayıtta (M3). durum = geçmişin sonu.
+ */
 export interface KantarFisi {
   id: number;
   ureticiId: number;
-  teslimTarihi: TarihMetni;
+  tartimZamani: ZamanMetni;
+  plakaVeyaPartiNo: string | null;
   brut: AgirlikMetni;
   dara: AgirlikMetni;
-  nemOrani: OranMetni;
-  yabanciMaddeOrani: OranMetni;
-  kaliteSinifiKodu: string;
-  nemDusumu: AgirlikMetni;
-  yabanciMaddeDusumu: AgirlikMetni;
-  net: AgirlikMetni;
+  tartimNeti: AgirlikMetni;
+  durum: FisDurumu;
+  durumGecmisi: { durum: FisDurumu; zaman: ZamanMetni }[];
+}
+
+/** POST /api/kantar-fisleri ve /onizleme gövdesi (ağırlıklar metin). */
+export interface KantarIstegi {
+  ureticiId: number | null;
+  brut: string;
+  dara: string;
+  plakaVeyaPartiNo: string;
+}
+
+/** Önizleme: kaydetmeden hesaplanan tartım neti (brüt/dara boşsa null). */
+export interface KantarOnizlemesi {
+  tartimNeti: AgirlikMetni | null;
+  bugunkuTartimSayisi: number;
 }
 
 /** DailyPrice. Tarih + sınıf → fiyat — VARSAYIM (S6). */

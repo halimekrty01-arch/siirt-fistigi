@@ -48,6 +48,7 @@ açıklayıp canlı değiştirebilmek).
 | K32 | Arayüz hiçbir iş hesabı yapmaz; gösterdiği her hesaplanmış sayı api üzerinden cekirdek'ten gelir. Model adları Türkçe (K2), İngilizce eşlemesi belgede | Görünmezlik, Değişkenlik | 2026-12-16 | Geçerli |
 | K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Geçerli |
 | K34 | Üretici kimlik ve iletişim bilgileri değer tipleriyle: `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo` 10 hane), `Iban` (mod-97), `Telefon` (cep); dışarıya maskeli | Karmaşıklık, Uyum | 2026-12-16 | Geçerli |
+| K35 | Net ağırlık iki aşamalı: kantarda `KantarFisi` (brüt, dara, tartım neti), kalitede ayrı kayıt (nem, yabancı madde, sınıf, kesin net). Fişin durum geçmişi var; durum yalnızca bir sonrakine ilerler (`FisDurumGecisi`). "Otomatik net" api önizlemesinden | Değişkenlik, Görünmezlik, Karmaşıklık | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -634,6 +635,35 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Karmaşıklık, Uyum.
 - **Tarih:** 2026-12-16
 
+### K35 — İki aşamalı net ağırlık ve fiş durum akışı
+- **Karar:**
+  - **İki aşama.** Kantarda yalnızca brüt ve dara alınır; `KantarFisi` brüt,
+    dara ve **tartım neti** (brüt − dara) tutar. Nem, yabancı madde, kalite
+    sınıfı ve **kesin net** Kalite adımında ayrı bir kayıtta tutulur (M3).
+    Ekranda iki sayı farklı adla görünür: "tartım neti" ve "net".
+  - Brüt/dara kuralları tek yerde: `NetAgirlikHesaplayici.tartimNeti`;
+    `hesapla()` da onu çağırır.
+  - **Durum akışı.** `FisDurumu`: Tartıldı → Kalite Bekliyor → Fiyatlandı →
+    Ödemeye Hazır. Fiş `durumGecmisi` (durum + zaman) tutar; şu anki durum
+    geçmişin son kaydıdır (ayrı alan çelişebilirdi). Geçiş kuralı
+    `kurallar/FisDurumGecisi`: yalnızca bir sonraki duruma. Son iki durum Fiyat
+    ve Ödeme modülleri yazılınca kullanılacak; ekranda AÇIK.
+  - **Tartım akışı** `isakislari/KantarTartimi`: üretici kayıtlı mı → brüt/dara
+    → fiş "Tartıldı" ve aynı anda "Kalite Bekliyor" → kaydet; aynı gün önceki
+    tartım sayısını döner. Zaman enjekte edilen `Clock`'tan (K7), Türkiye saati.
+  - **"Otomatik net"** `POST /api/kantar-fisleri/onizleme`: hesaplar, kaydetmez;
+    arayüz yazıldıkça çağırır (K32: arayüz çıkarma yapmaz).
+- **Gerekçe:** Kullanıcı akışında nem ve sınıf kantardan sonra ölçülüyor. Tek
+  modelde tutulsaydı bu alanlar kaliteden önce boş kalmak zorunda olurdu ve her
+  okuma "dolu mu?" diye sormak zorunda kalırdı (Karmaşıklık). Durum geçmişi
+  "bu fiş ne zaman nerede bekledi?" sorusunu görünür kılar (Görünmezlik).
+  Durumlar ve geçiş kuralı tek yerde olduğu için akış değişirse (S24) tek
+  dosya değişir (Değişkenlik).
+- **VARSAYIM (DOĞRULANMALI):** S4 (iki aşama), S15, S16, S24, S25 —
+  aşağıdaki tablo.
+- **Brooks:** Değişkenlik, Görünmezlik, Karmaşıklık.
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -645,7 +675,7 @@ açıklayıp canlı değiştirebilmek).
 | Fiyat ve kalite | Her kalite sınıfının o gün için ayrı birim fiyatı vardır (tarih + sınıf → fiyat) | `FiyatBelirlemeKurali` | S6 |
 | Kesinti oranı tarihi | Ödeme tarihinde geçerli oran | `KesintiHesaplayici` | S14 (S7 ile birlikte) |
 | Hassasiyet | Ağırlık 3, oran 2, birim fiyat 2 ondalık | `ONDALIK_BASAMAK` sabiti: `Agirlik`, `Oran`, `BirimFiyat` | S5, S9 |
-| Net ağırlığın zamanı | Fiş oluşurken hesaplanır ve fişte saklanır; ödemede yeniden hesaplanmaz | `NetAgirlikHesaplayici` (fiş oluşturma akışında) | S4 |
+| Net ağırlığın zamanı | İki aşama (K35): tartım neti kantarda, kesin net kalite analizi girilince hesaplanıp saklanır; ödemede yeniden hesaplanmaz | `KantarTartimi`, `NetAgirlikHesaplayici` | S4 |
 | Düşüm tabanı | Nem ve yabancı madde düşümleri (brüt − dara) üzerinden, zincirleme değil; eşik yok | `NetAgirlikHesaplayici` | S4 |
 | Ağırlık yuvarlama | Her düşüm grama, yarım yukarı | `Agirlik.YUVARLAMA_KURALI` | S4, S5 |
 | Oran aralığı | 0–100 (ikisi dahil) | `Oran.yuzde` | S6, S8 |
@@ -666,6 +696,11 @@ açıklayıp canlı değiştirebilmek).
 | IBAN | Yalnız TR IBAN'ı | `Iban.ayristir` | S21 |
 | Maskeleme | Kimlik no ve IBAN api'den her zaman maskeli çıkar | `UreticiYaniti` | S21 |
 | Saklama | Kayıtlar bellekte; uygulama kapanınca silinir | `veri/.../bellek/`, `Yapilandirma` | — (K33) |
+| Aynı gün birden fazla tartım | Serbest; her tartım ayrı fiş, birleştirilmez; ekranda "müşteri onayına tabi" notu | `KantarTartimi` | S15 |
+| Tartım zamanı | Sunucu saatinden otomatik, Türkiye saati, saniyeye kırpılır; elle ya da geçmiş tarihli girilemez | `Yapilandirma.saat`, `KantarTartimi` | S16 |
+| Fiş durumları | Dört durum; kayıtta otomatik "Kalite Bekliyor"; yalnızca ileri, tek adım; iptal/düzeltme yok | `FisDurumu`, `FisDurumGecisi`, `KantarTartimi` | S24 |
+| Plaka / parti no | Tek serbest metin alanı, isteğe bağlı, biçim denetimi yok | `KantarFisi.plakaVeyaPartiNo` | S25 |
+| Ağırlık girişi | Ondalık ayırıcı "," ya da "."; binlik ayırıcı yok; en fazla 3 ondalık | `api/.../ortak/MetinCevirici` | S1, S5 |
 
 ## Açık Sorular
 

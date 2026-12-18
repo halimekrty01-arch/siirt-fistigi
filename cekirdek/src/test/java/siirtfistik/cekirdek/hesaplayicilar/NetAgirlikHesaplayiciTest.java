@@ -90,4 +90,23 @@ class NetAgirlikHesaplayiciTest {
         assertThrows(NullPointerException.class,
                 () -> new TartimOlcumu(kg("1"), null, Oran.yuzde(BigDecimal.ZERO), Oran.yuzde(BigDecimal.ZERO)));
     }
+
+    // --- tartimNeti: kantardaki ilk aşama (K35) ---
+
+    @Test
+    void tartimNeti_kabulOrnegi() {
+        assertEquals(kg("1234.567"), NetAgirlikHesaplayici.tartimNeti(kg("1250.500"), kg("15.933")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0,    0,     BRUT_SIFIR_VEYA_EKSI",
+        "100,  -1,    DARA_EKSI",
+        "100,  100,   DARA_BRUTTEN_BUYUK_VEYA_ESIT",
+    })
+    void tartimNeti_ayniKurallar(String brut, String dara, IsKuraliKodu beklenen) {
+        IsKuraliIhlali ihlal = assertThrows(IsKuraliIhlali.class,
+                () -> NetAgirlikHesaplayici.tartimNeti(kg(brut), kg(dara)));
+        assertEquals(beklenen, ihlal.kod());
+    }
 }

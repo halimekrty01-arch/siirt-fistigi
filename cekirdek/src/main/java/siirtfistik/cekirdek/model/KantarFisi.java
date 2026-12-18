@@ -1,44 +1,49 @@
 package siirtfistik.cekirdek.model;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import siirtfistik.cekirdek.degerler.Agirlik;
-import siirtfistik.cekirdek.degerler.Oran;
 
 /**
- * Bir teslimatın kantar fişi (Gİ-04, Gİ-05). İngilizce: WeighingTicket.
+ * Bir teslimatın kantar fişi (Gİ-04). İngilizce: WeighingTicket.
  *
- * <p>VARSAYIM (DOĞRULANMALI) — S4, K16: düşümler ve net ağırlık fiş oluşurken
- * hesaplanır ve fişte saklanır; ödemede yeniden hesaplanmaz. Bu kayıt hesabı
- * YAPMAZ, yalnızca sonucu taşır; hesap NetAgirlikHesaplayici'de (Adım 7).
+ * <p>K35 — iki aşama: bu kayıt yalnızca kantarda bilinenleri tutar (brüt, dara,
+ * tartım neti). Nem, yabancı madde, kalite sınıfı ve kesin net, kalite adımında
+ * ayrı bir kayıtta tutulur (M3). Böylece hiçbir alan "henüz boş" kalmaz.
  *
- * <p>"Ödendi mi?" bilgisi burada değil, {@link Odeme#fisIdleri()} içindedir.
+ * <p>{@code durumGecmisi} boş olamaz; fişin şu anki durumu son kayıttır.
+ * Durumu ayrı bir alanda tutmadık: iki alan birbiriyle çelişebilirdi.
  *
- * <p>Bilerek eksik — AÇIK: tartım saati (S16); aynı gün birden fazla
- * teslimatın birleşip birleşmeyeceği (S15).
+ * <p>VARSAYIM (DOĞRULANMALI): her tartım ayrı fiştir (S15); tartım zamanı sunucu
+ * saatinden alınır (S16); plaka/parti no serbest metindir ve isteğe bağlıdır
+ * (S25). "Ödendi mi?" bilgisi {@link Odeme#fisIdleri()} içindedir.
  */
 public record KantarFisi(
         long id,
         long ureticiId,
-        LocalDate teslimTarihi,
+        LocalDateTime tartimZamani,
+        Optional<String> plakaVeyaPartiNo,
         Agirlik brut,
         Agirlik dara,
-        Oran nemOrani,
-        Oran yabanciMaddeOrani,
-        String kaliteSinifiKodu,
-        Agirlik nemDusumu,
-        Agirlik yabanciMaddeDusumu,
-        Agirlik net) {
+        Agirlik tartimNeti,
+        List<DurumKaydi> durumGecmisi) {
 
     public KantarFisi {
-        Objects.requireNonNull(teslimTarihi, "teslimTarihi");
+        Objects.requireNonNull(tartimZamani, "tartimZamani");
+        Objects.requireNonNull(plakaVeyaPartiNo, "plakaVeyaPartiNo (yoksa Optional.empty())");
         Objects.requireNonNull(brut, "brut");
         Objects.requireNonNull(dara, "dara");
-        Objects.requireNonNull(nemOrani, "nemOrani");
-        Objects.requireNonNull(yabanciMaddeOrani, "yabanciMaddeOrani");
-        Objects.requireNonNull(kaliteSinifiKodu, "kaliteSinifiKodu");
-        Objects.requireNonNull(nemDusumu, "nemDusumu");
-        Objects.requireNonNull(yabanciMaddeDusumu, "yabanciMaddeDusumu");
-        Objects.requireNonNull(net, "net");
+        Objects.requireNonNull(tartimNeti, "tartimNeti");
+        durumGecmisi = List.copyOf(durumGecmisi);
+        if (durumGecmisi.isEmpty()) {
+            throw new IllegalArgumentException("Fişin en az bir durum kaydı olmalıdır.");
+        }
+    }
+
+    /** Şu anki durum: geçmişin son kaydı. */
+    public FisDurumu durum() {
+        return durumGecmisi.getLast().durum();
     }
 }

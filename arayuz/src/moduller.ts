@@ -18,7 +18,7 @@ export interface Modul {
 /** Ders kapsamındaki 8 modül + gereksinim ve belirsizlik kaydı. */
 export const MODULLER: readonly Modul[] = [
   { yol: '/uretici', baslik: 'Üretici Kaydı', aciklama: 'Üretici ekleme, arama, filtreleme ve detay kartı.' },
-  { yol: '/kantar', baslik: 'Kantar Tartımı', aciklama: 'Teslimatın brüt ve darası; nem ve yabancı madde düşümüyle net ağırlık.' },
+  { yol: '/kantar', baslik: 'Kantar Tartımı', aciklama: 'Brüt ve dara ile tartım neti; fişin durum akışı.' },
   { yol: '/kalite', baslik: 'Kalite Sınıflandırması', aciklama: 'Teslim edilen fıstığın kalite sınıfı.' },
   { yol: '/fiyat', baslik: 'Günlük Fiyat', aciklama: 'Tarih ve kalite sınıfına göre birim fiyat (TL/kg).' },
   { yol: '/avans-kesinti', baslik: 'Avans ve Kesintiler', aciklama: 'Üreticiye verilen avanslar ve yasal kesinti oranları.' },

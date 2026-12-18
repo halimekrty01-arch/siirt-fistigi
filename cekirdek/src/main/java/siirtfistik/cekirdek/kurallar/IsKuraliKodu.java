@@ -45,4 +45,12 @@ public enum IsKuraliKodu {
 
     /** Telefon numarası 10 haneli bir cep telefonu değil. */
     TELEFON_GECERSIZ,
+
+    // --- Kantar fişi (Gİ-04; K35) ---
+
+    /** Tartım için seçilen üretici kayıtlı değil. */
+    URETICI_BULUNAMADI,
+
+    /** Fiş bu duruma geçemez: yalnızca bir sonraki duruma ilerlenir (VARSAYIM S24). */
+    DURUM_GECISI_GECERSIZ,
 }

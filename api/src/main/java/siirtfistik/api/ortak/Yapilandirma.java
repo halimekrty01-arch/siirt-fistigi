@@ -1,10 +1,14 @@
 package siirtfistik.api.ortak;
 
 import java.time.Clock;
+import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
+import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
+import siirtfistik.veri.bellek.BellekKantarFisiKayitlari;
 import siirtfistik.veri.bellek.BellekUreticiKayitlari;
 
 /**
@@ -14,10 +18,13 @@ import siirtfistik.veri.bellek.BellekUreticiKayitlari;
 @Configuration
 class Yapilandirma {
 
-    /** K7: saat tek yerden; testler sabit saat verebilir. */
+    /**
+     * K7: saat tek yerden; testler sabit saat verebilir. Saat dilimi sunucunun
+     * ayarından bağımsız olarak Türkiye — VARSAYIM (DOĞRULANMALI), S16.
+     */
     @Bean
     Clock saat() {
-        return Clock.systemDefaultZone();
+        return Clock.system(ZoneId.of("Europe/Istanbul"));
     }
 
     @Bean
@@ -28,5 +35,15 @@ class Yapilandirma {
     @Bean
     UreticiKaydi ureticiKaydi(IUreticiKayitlari kayitlar) {
         return new UreticiKaydi(kayitlar);
+    }
+
+    @Bean
+    IKantarFisiKayitlari kantarFisiKayitlari() {
+        return new BellekKantarFisiKayitlari();
+    }
+
+    @Bean
+    KantarTartimi kantarTartimi(IKantarFisiKayitlari fisler, IUreticiKayitlari ureticiler, Clock saat) {
+        return new KantarTartimi(fisler, ureticiler, saat);
     }
 }

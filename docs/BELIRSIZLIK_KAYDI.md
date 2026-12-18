@@ -143,8 +143,10 @@ kural değiştirilir ve testi güncellenir.
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K16: net = brüt − dara − nem
   düşümü − yabancı madde düşümü; iki düşüm de (brüt − dara) üzerinden,
   zincirleme değil; ölçülen oranın tamamı düşülür; her düşüm grama yuvarlanır;
-  dara toplam kg olarak girilir; ölçümler tartımla birlikte girilir; net ağırlık
-  fiş oluşurken hesaplanıp fişte saklanır; net tam 0 kg olan fiş geçersizdir (K22).
+  dara toplam kg olarak girilir; net tam 0 kg olan fiş geçersizdir (K22).
+  Soru 6 için (M2, K35): ölçümler **sonradan** gelir — kantarda yalnızca brüt ve
+  dara alınır, tartım neti (brüt − dara) fişte saklanır; nem ve yabancı madde
+  Kalite adımında girilir, kesin net o zaman hesaplanıp saklanır.
 - **Etkilediği yer:** `NetAgirlikHesaplayici` (K23), `Agirlik.YUVARLAMA_KURALI`, kantar ekranı, Gİ-04, Gİ-05.
 
 ### S5 — Ağırlık hassasiyeti
@@ -223,7 +225,10 @@ kural değiştirilir ve testi güncellenir.
   13:55'te tartıldı, 14:10'da boşaltıldı, fişi 14:20'de kesildi. Hangi fiyat
   uygulanır?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** — (Geçici seçim yok; S7'nin varsayımı "günde tek fiyat" anlamına gelir.)
+- **Karar / Kaynak:** Fiyat için geçici seçim yok (S7'nin varsayımı "günde tek
+  fiyat" anlamına gelir). VARSAYIM (DOĞRULANMALI), M2: tartım **zamanı**
+  kaydedilir — sunucu saatinden, Türkiye saati, elle girilmez (K35); şimdilik
+  yalnızca bilgi amaçlı, fiyatı etkilemez.
 - **Etkilediği yer:** `FiyatBelirlemeKurali`, `GunlukFiyat` modeli (tarih mi, tarih-saat mi?).
 
 ## F. Avans ve kesintiler
@@ -383,7 +388,10 @@ kural değiştirilir ve testi güncellenir.
   Eline bir fiş mi, iki fiş mi verilir? Öğleden sonraki yükün nemi farklı
   çıkarsa ne olur?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** — (Şu anki tasarım her tartımı ayrı fiş sayıyor; bu bir karar değil, kapsam dışında bırakılmış durum.)
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M2: yorum 1 — her tartım ayrı
+  fiştir, aynı günün tartımları birleştirilmez; her fişin kalite analizi ayrı
+  yapılır. Kantar ekranında "müşteri onayına tabi" bilgi notu gösterilir
+  (`KantarTartimi`, K35).
 - **Etkilediği yer:** Kantar fişi modeli, kantar ekranı, S16.
 
 ## K. Kişisel veri ve nitelik ifadeleri
@@ -462,3 +470,39 @@ kural değiştirilir ve testi güncellenir.
 - **Durum:** AÇIK
 - **Karar / Kaynak:** —
 - **Etkilediği yer:** Ödeme, raporlama (Gİ-21), kesinti (Gİ-14).
+
+## M. Kantar fişi akışı (M2'den)
+
+### S24 — Fişin durumları, iptal ve düzeltme
+- **İlgili ifade / kural:** Kullanıcı isteği: "durum akışı (Tartıldı → Kalite
+  Bekliyor → Fiyatlandı → Ödemeye Hazır)".
+- **Tür:** Yapısal (geçişleri kim, ne zaman tetikler?); Eksiklik (iptal, düzeltme, ödendi).
+- **Olası yorumlar:**
+  1. "Kalite Bekliyor"a geçiş otomatiktir; fiş kaydedilir kaydedilmez kaliteye düşer.
+  2. Kantar görevlisi fişi elle "kaliteye gönderir" (ör. numune alındıktan sonra).
+  3. Yanlış tartılan fiş iptal edilebilir ya da düzeltilebilir; bunun izi tutulur.
+  4. "Ödendi" ayrı bir durumdur; yoksa ödeme kaydına bakılır.
+- **Senaryo sorusu:** "Kantar görevlisi brütü 1.250 yerine 12.500 yazdı ve fişi
+  kaydetti. Ne olur: fiş silinir mi, iptal edilip yenisi mi kesilir, yoksa
+  düzeltilir mi? Bunu kim yapabilir ve eski değer bir yerde görünmeli mi?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M2: yorum 1 — kayıtta "Tartıldı"
+  ve aynı anda "Kalite Bekliyor"; fiş yalnızca bir sonraki duruma ilerler
+  (`FisDurumGecisi`); iptal, düzeltme ve "ödendi" durumu yok (K35). İptal ve
+  düzeltme AÇIK (S20 ile birlikte).
+- **Etkilediği yer:** `FisDurumu`, `FisDurumGecisi`, `KantarTartimi`, kantar ve kalite ekranları, GİO-08.
+
+### S25 — Araç plakası / parti numarası
+- **İlgili ifade / kural:** Kullanıcı isteği: "araç plakası/parti no".
+- **Tür:** Sözcüksel ("parti" bir yük mü, bir sevkiyat numarası mı?); Eksiklik.
+- **Olası yorumlar:**
+  1. Kamyonun plakası; Türkiye plaka biçimi denetlenir.
+  2. Firmanın verdiği parti/lot numarası (depoda izlenebilirlik için).
+  3. İkisi ayrı alandır; biri ya da ikisi zorunludur.
+- **Senaryo sorusu:** "Üretici fıstığı traktörle ya da başkasının kamyonuyla
+  getirirse fişe ne yazılır? Depoda bir çuvalın hangi teslimattan geldiğini
+  bulmak için hangi numaraya bakıyorsunuz?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M2: tek serbest metin alanı
+  (`plakaVeyaPartiNo`), isteğe bağlı, biçim denetimi yok (K35).
+- **Etkilediği yer:** `KantarFisi`, kantar ekranı, depo stoku (izlenebilirlik).

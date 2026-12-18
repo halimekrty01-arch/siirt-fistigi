@@ -33,23 +33,7 @@ public final class NetAgirlikHesaplayici {
      */
     public static NetAgirlikSonucu hesapla(TartimOlcumu olcum) {
         Objects.requireNonNull(olcum, "olcum");
-        Agirlik brut = olcum.brut();
-        Agirlik dara = olcum.dara();
-
-        if (brut.kucukVeyaEsittir(Agirlik.SIFIR)) {
-            throw new IsKuraliIhlali(IsKuraliKodu.BRUT_SIFIR_VEYA_EKSI,
-                    "Brüt ağırlık sıfırdan büyük olmalıdır: " + brut);
-        }
-        if (dara.kucuktur(Agirlik.SIFIR)) {
-            throw new IsKuraliIhlali(IsKuraliKodu.DARA_EKSI,
-                    "Dara eksi olamaz: " + dara);
-        }
-        if (dara.buyukVeyaEsittir(brut)) {
-            throw new IsKuraliIhlali(IsKuraliKodu.DARA_BRUTTEN_BUYUK_VEYA_ESIT,
-                    "Dara (" + dara + ") brütten (" + brut + ") küçük olmalıdır.");
-        }
-
-        Agirlik tartimNeti = brut.cikar(dara);
+        Agirlik tartimNeti = tartimNeti(olcum.brut(), olcum.dara());
         // Aynı taban: iki düşüm de tartimNeti üzerinden (zincirleme değil).
         Agirlik nemDusumu = tartimNeti.yuzdesi(olcum.nemOrani());
         Agirlik yabanciMaddeDusumu = tartimNeti.yuzdesi(olcum.yabanciMaddeOrani());
@@ -62,5 +46,29 @@ public final class NetAgirlikHesaplayici {
                             + olcum.yabanciMaddeOrani() + ")");
         }
         return new NetAgirlikSonucu(tartimNeti, nemDusumu, yabanciMaddeDusumu, net);
+    }
+
+    /**
+     * Kantardaki ilk aşama: tartım neti = brüt − dara (K35). Brüt ve dara
+     * kuralları YALNIZCA burada denetlenir; {@link #hesapla} de bunu çağırır.
+     *
+     * @throws IsKuraliIhlali brüt ≤ 0, dara &lt; 0 ya da dara ≥ brüt ise
+     */
+    public static Agirlik tartimNeti(Agirlik brut, Agirlik dara) {
+        Objects.requireNonNull(brut, "brut");
+        Objects.requireNonNull(dara, "dara");
+        if (brut.kucukVeyaEsittir(Agirlik.SIFIR)) {
+            throw new IsKuraliIhlali(IsKuraliKodu.BRUT_SIFIR_VEYA_EKSI,
+                    "Brüt ağırlık sıfırdan büyük olmalıdır: " + brut);
+        }
+        if (dara.kucuktur(Agirlik.SIFIR)) {
+            throw new IsKuraliIhlali(IsKuraliKodu.DARA_EKSI,
+                    "Dara eksi olamaz: " + dara);
+        }
+        if (dara.buyukVeyaEsittir(brut)) {
+            throw new IsKuraliIhlali(IsKuraliKodu.DARA_BRUTTEN_BUYUK_VEYA_ESIT,
+                    "Dara (" + dara + ") brütten (" + brut + ") küçük olmalıdır.");
+        }
+        return brut.cikar(dara);
     }
 }

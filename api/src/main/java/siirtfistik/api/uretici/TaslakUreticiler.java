@@ -3,6 +3,7 @@ package siirtfistik.api.uretici;
 import java.util.List;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
 import siirtfistik.cekirdek.isakislari.YeniUretici;
@@ -27,7 +28,9 @@ class TaslakUreticiler {
         this.ureticiKaydi = ureticiKaydi;
     }
 
+    /** Order(1): fişler (TaslakFisler, Order 2) bu üreticilere bağlanır. */
     @EventListener(ApplicationReadyEvent.class)
+    @Order(1)
     void yukle() {
         List.of(
                 new YeniUretici("Ahmet Yılmaz", "10000000146", KayitTuru.URETICI,

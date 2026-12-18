@@ -53,7 +53,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 |----|-----------|--------------|-------|----------|
 | Gİ-04 | Sistem bir teslimat için kantar fişi oluşturabilmelidir: üretici, teslim tarihi, brüt kg, dara kg. | Brüt > 0, dara ≥ 0 ve dara < brüt olmalı; aksi hâlde fiş kaydedilmez ve hangi kuralın ihlal edildiği gösterilir. Dara **toplam kg** olarak girilir (çuval sayısı × birim dara hesabı yok). | VARSAYIM (DOĞRULANMALI) | S4, K22 |
 | Gİ-05 | Sistem fişe girilen nem ve yabancı madde oranlarına göre net ağırlığı hesaplayıp fişte saklamalıdır. | Brüt 1.250,500 kg, dara 15,933 kg, nem %12,50, yabancı madde %2 → nem düşümü 154,321 kg, yabancı madde düşümü 24,691 kg, **net 1.055,555 kg**. Düşümler (brüt − dara) üzerinden, zincirleme değil; her düşüm grama yuvarlanır; net ağırlık ödeme sırasında yeniden hesaplanmaz. | VARSAYIM (DOĞRULANMALI) | S4, S5, S17, K16 |
-| Gİ-06 | Aynı üreticinin aynı gün yaptığı birden fazla teslimatın nasıl kaydedileceği. | Ayrı fiş mi, tek fiş mi? bilinmiyor. (Şu anki tasarım her tartımı ayrı fiş sayıyor; bu bir karar değil.) | AÇIK | S15 |
+| Gİ-06 | Aynı üreticinin aynı gün yaptığı birden fazla teslimatın nasıl kaydedileceği. | Ayrı fiş mi, tek fiş mi? bilinmiyor. | VARSAYIM (DOĞRULANMALI): her tartım ayrı fiş; ekranda "müşteri onayına tabi" notu (K35) | S15 |
 
 ### 1.3 Kalite sınıflandırması
 
@@ -148,15 +148,16 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`; 143 cekirdek + 8 api testi) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`; 157 cekirdek + 15 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
 |-----------|------------------|------|
 | Gİ-01 | Geçerli üretici eklenir; TC kontrol hanesi, IBAN mod-97, cep telefonu denetlenir; aynı kimlik ikinci kez kaydedilemez; hatada hiçbir şey eklenmez | `UreticiKaydiTest`, `KimlikNoTest`, `IbanTest`, `TelefonTest`, `UreticiControllerTest` |
-| Gİ-04 | Brüt > 0, dara ≥ 0, dara < brüt; ihlalde sonuç yok ve kural kodu | `NetAgirlikHesaplayiciTest.kuralIhlalleri` |
+| Gİ-04 | **Tam:** fiş üretici, tartım zamanı, brüt, dara ile kaydedilir; brüt > 0, dara ≥ 0, dara < brüt; kayıtsız üreticiye fiş kesilmez | `KantarTartimiTest`, `KantarControllerTest`, `NetAgirlikHesaplayiciTest.kuralIhlalleri`, `tartimNeti_*` |
+| Gİ-06 | Aynı gün ikinci tartım ayrı fiş olur ve sayılır (VARSAYIM S15) | `KantarTartimiTest.ayniGunIkinciTartimAyriFisOlurVeSayilir`, `KantarControllerTest.ayniGunUcuncuTartimSayilir` |
 | Gİ-05 | **Tam:** 1.250,500 / 15,933 / %12,50 / %2 → net 1.055,555 kg; aynı taban, zincirleme değil | `NetAgirlikHesaplayiciTest.kabulOrnegi_gi05`, `dusumlerAyniTabandan_zincirlemeDegil` |
-| Gİ-22 | İhlalde hesap durur, kural adıyla bildirilir (kayıt kısmı iş akışı yazılınca) | `NetAgirlikHesaplayiciTest.kuralIhlalleri` |
+| Gİ-22 | **Tam:** dara > brüt olan fiş kaydedilmez, yanıt kuralı adıyla bildirir (422, `DARA_BRUTTEN_BUYUK_VEYA_ESIT`) | `KantarTartimiTest.gi22_…`, `KantarControllerTest.gi22_…` |
 | Gİ-09 | Fiyat > 0 ve ≤ 2 ondalık | `BirimFiyatTest` |
 | Gİ-11 | 123,456 × 285,50 → 35.246,69 TL | `BirimFiyatTest.tutar_fisTutariniKurusaBirKezYuvarlar` |
 | Gİ-14 | 20,50 × %2 → 0,41 TL | `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar` |

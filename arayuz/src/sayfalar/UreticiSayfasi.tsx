@@ -4,10 +4,14 @@
 // yapar ve API'nin hatasını ilgili alanın altında gösterir.
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { ApiHatasi, apiGet, apiPost } from '../api';
+import { kgGoster, zamanGoster } from '../bicim';
+import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { Etiket } from '../bilesenler/Etiket';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
-import type { IslemOzeti, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
+import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
+import type { IslemOzeti, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
   { deger: 'URETICI', ad: 'Üretici' },
@@ -40,42 +44,6 @@ function zorunluAlanlar(f: UreticiIstegi): Hatalar {
 }
 
 // ---------------------------------------------------------------- form
-
-function Alan({
-  etiket,
-  hata,
-  zorunlu,
-  ipucu,
-  children,
-}: {
-  etiket: string;
-  hata?: string;
-  zorunlu?: boolean;
-  ipucu?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="block text-sm">
-      <span className="font-medium">
-        {etiket}
-        {zorunlu && <span className="text-red-600"> *</span>}
-      </span>
-      {children}
-      {ipucu && !hata && <span className="mt-0.5 block text-xs text-slate-500">{ipucu}</span>}
-      {hata && (
-        <span role="alert" className="mt-0.5 block text-xs text-red-700">
-          {hata}
-        </span>
-      )}
-    </label>
-  );
-}
-
-function girdiSinifi(hata?: string) {
-  return `mt-1 w-full rounded border px-2 py-1.5 ${
-    hata ? 'border-red-500 bg-red-50' : 'border-slate-300'
-  }`;
-}
 
 function UreticiFormu({ eklendi }: { eklendi: (u: Uretici, o: IslemOzeti) => void }) {
   const [form, setForm] = useState<UreticiIstegi>(BOS_FORM);
@@ -164,6 +132,35 @@ function UreticiFormu({ eklendi }: { eklendi: (u: Uretici, o: IslemOzeti) => voi
 
 // ---------------------------------------------------------------- detay
 
+/** Üreticinin kantar fişleri, API'den (en yeni başta). Toplam alınmaz (K32). */
+function GecmisTeslimatlar({ ureticiId }: { ureticiId: number }) {
+  const [fisler, setFisler] = useState<KantarFisi[] | null>(null);
+  const [hata, setHata] = useState<string | null>(null);
+
+  useEffect(() => {
+    setFisler(null);
+    apiGet<KantarFisi[]>(`/api/kantar-fisleri?ureticiId=${ureticiId}`)
+      .then(setFisler)
+      .catch((e: unknown) => setHata(e instanceof Error ? e.message : String(e)));
+  }, [ureticiId]);
+
+  if (hata) return <span className="text-red-700">Alınamadı: {hata}</span>;
+  if (!fisler) return <span className="text-slate-500">Yükleniyor…</span>;
+  if (fisler.length === 0) return <span className="text-slate-500">Henüz teslimat yok.</span>;
+  return (
+    <ul className="space-y-1">
+      {fisler.map((f) => (
+        <li key={f.id} className="flex flex-wrap items-center gap-2">
+          <Link to={`/kantar?fis=${f.id}`} className="text-emerald-700 hover:underline">Fiş #{f.id}</Link>
+          <span className="text-slate-500">{zamanGoster(f.tartimZamani)}</span>
+          <span>tartım neti {kgGoster(f.tartimNeti)}</span>
+          <DurumRozeti durum={f.durum} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function DetayKarti({ u }: { u: Uretici }) {
   const satirlar: [string, React.ReactNode][] = [
     ['Kimlik', `${u.kimlikTuru} ${u.kimlikNoMaskeli}`],
@@ -193,7 +190,7 @@ function DetayKarti({ u }: { u: Uretici }) {
       <h4 className="border-t border-slate-200 pt-3 font-medium">Özet</h4>
       <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
         <dt className="text-slate-500">Geçmiş teslimatlar</dt>
-        <dd className="text-slate-600">Kantar modülü (M2) yazılınca burada listelenecek.</dd>
+        <dd><GecmisTeslimatlar ureticiId={u.id} /></dd>
         <dt className="text-slate-500">Toplam avans borcu</dt>
         <dd><Etiket tur="ACIK" /> Avans modülü yazılınca; mahsup sırası S10.</dd>
         <dt className="text-slate-500">Net alacak</dt>

@@ -63,19 +63,24 @@ api dışarıya kimlik no ve IBAN'ı yalnız maskeli verir (`kimlikNoMaskeli`,
 
 **AÇIK (S6):** sınıf sayısı, adları, ölçütleri. Örnek verideki sınıflar TASLAK VERİ.
 
-### `KantarFisi` — Gİ-04, Gİ-05
+### `KantarFisi` — Gİ-04, Gİ-06
+Yalnızca kantarda bilinenler (K35). Nem, yabancı madde, kalite sınıfı ve kesin
+net Kalite adımında ayrı kayıtta (M3).
+
 | Alan | Tip | Açıklama |
 |------|-----|----------|
 | `id` | `long` | |
-| `ureticiId` | `long` | |
-| `teslimTarihi` | `LocalDate` | Saat yok |
+| `ureticiId` | `long` | Kayıtlı üretici olmalı |
+| `tartimZamani` | `LocalDateTime` | Sunucu saatinden, Türkiye saati — VARSAYIM (S16) |
+| `plakaVeyaPartiNo` | `Optional<String>` | Serbest metin — VARSAYIM (S25) |
 | `brut`, `dara` | `Agirlik` | Dara toplam kg — VARSAYIM (S4) |
-| `nemOrani`, `yabanciMaddeOrani` | `Oran` | |
-| `kaliteSinifiKodu` | `String` | |
-| `nemDusumu`, `yabanciMaddeDusumu`, `net` | `Agirlik` | Fiş oluşurken hesaplanıp saklanır — VARSAYIM (S4, K16) |
+| `tartimNeti` | `Agirlik` | brüt − dara; kayıtta hesaplanıp saklanır |
+| `durumGecmisi` | `List<DurumKaydi>` | (durum, zaman); boş olamaz; `durum()` = son kayıt — VARSAYIM (S24) |
 
-"Ödendi mi?" fişte değil, `Odeme.fisIdleri` içindedir (Gİ-17).
-**Bilerek eksik (AÇIK):** tartım saati (S16); aynı gün birden fazla teslimat (S15).
+`FisDurumu`: `TARTILDI`, `KALITE_BEKLIYOR`, `FIYATLANDI`, `ODEMEYE_HAZIR`.
+Her tartım ayrı fiştir — VARSAYIM (S15). "Ödendi mi?" fişte değil,
+`Odeme.fisIdleri` içindedir (Gİ-17).
+**Bilerek eksik (AÇIK):** iptal ve düzeltme (S24, S20).
 
 ### `GunlukFiyat` — Gİ-09
 | Alan | Tip | Açıklama |
