@@ -83,6 +83,7 @@ kural değiştirilir ve testi güncellenir.
 | S31 | Olmayan kayıt için 404 mü, 422 mi? | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): adresteki kayıt 404, istekteki 422 (K46) | `KayitBulunamadi`, `HataYakalayici` |
 | S32 | Aynı anda iki kullanıcı yazarsa? | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek kullanıcı (K43); akışlar tek işlemde, kısıt ihlali 409 | `SqliteCalismaBirimi`, `HataYakalayici` |
 | S33 | Ödeme hangi IBAN'a yapıldı? | Eksiklik | AÇIK | — (ödeme IBAN saklamıyor) | `Odeme`, `UreticiOdemesi` |
+| S34 | Birim fiyatın üst sınırı var mı? | Eksiklik | AÇIK | — (yalnızca > 0 ve ≤ 2 ondalık) | `BirimFiyat`, `FiyatGirisi` |
 
 ---
 
@@ -733,3 +734,21 @@ kural değiştirilir ve testi güncellenir.
   (K47) ile IBAN değiştirilebildiği için soru önem kazandı.
 - **Etkilediği yer:** `Odeme` modeli, `UreticiOdemesi`, `odeme` tablosu.
 
+### S34 — Birim fiyatın üst sınırı var mı? (→ Gİ-09, K21)
+- **İlgili ifade / kural:** "Günlük fiyat girilir" (Gİ-09); K21 `BirimFiyat`
+  yalnızca > 0 ve en çok 2 ondalık.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Üst sınır yoktur; yanlış girişi kullanıcı kendisi fark eder.
+  2. Sabit bir üst sınır vardır (ör. borsa tavan fiyatı); üstü reddedilir.
+  3. Önceki günün fiyatından çok sapan giriş (ör. %20) reddedilmez ama uyarı
+     verilir.
+- **Senaryo sorusu:** "Görevli 285,50 yerine yanlışlıkla 28.550,00 yazarsa
+  sistem kaydetsin mi, uyarsın mı, reddetsin mi? Reddedecekse sınırı kim
+  belirler?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** Geçici seçim yok; kod bugün yorum 1 gibi davranıyor
+  (sınır denetimi yok). Kabul kriterleri sınır tablosundaki "?" satırı
+  ([KABUL_KRITERLERI.md](KABUL_KRITERLERI.md) 10.2) bu soruya bağlıdır.
+  Yanlış fiyatın düzeltilememesi (S26) riski büyütür.
+- **Etkilediği yer:** `BirimFiyat`, `FiyatGirisi`, `POST /api/gunluk-fiyatlar`.

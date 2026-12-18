@@ -103,4 +103,17 @@ class OdemeHesaplayiciTest {
                 List.of(new AcikAvans(7, MART, Para.SIFIR)));
         assertEquals(tl("1000"), d.netOdeme());
     }
+
+    @Test
+    void sinir_kesintilerBrutuTamTuketir_avansAcikKalir_netSifir() {
+        KesintiParametresi hepsi = new KesintiParametresi(1, "A", Oran.yuzde(new BigDecimal("100")), GUN, Optional.empty());
+
+        OdemeDokumu d = OdemeHesaplayici.hesapla(List.of(fis(1, "100")), GUN, List.of(hepsi),
+                List.of(new AcikAvans(7, MART, tl("50"))));
+
+        assertEquals(tl("100"), d.kesintiToplami());
+        assertEquals(Para.SIFIR, d.netAlacak());
+        assertEquals(List.of(), d.avansMahsuplari());   // mahsup edilecek alacak yok; avans açık kalır
+        assertEquals(Para.SIFIR, d.netOdeme());
+    }
 }

@@ -51,7 +51,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 
 | ID | Gereksinim | Kabul ölçütü | Durum | Bağlantı |
 |----|-----------|--------------|-------|----------|
-| Gİ-04 | Sistem bir teslimat için kantar fişi oluşturabilmelidir: üretici, teslim tarihi, brüt kg, dara kg. | Brüt > 0, dara ≥ 0 ve dara < brüt olmalı; aksi hâlde fiş kaydedilmez ve hangi kuralın ihlal edildiği gösterilir. Dara **toplam kg** olarak girilir (çuval sayısı × birim dara hesabı yok). | VARSAYIM (DOĞRULANMALI) | S4, K22 |
+| Gİ-04 | Sistem bir teslimat için kantar fişi oluşturabilmelidir: üretici, teslim tarihi, brüt kg, dara kg. Teslim tarihi elle girilmez; tartım zamanı sunucu saatinden alınır (K7, K35). | Brüt > 0, dara ≥ 0 ve dara < brüt olmalı; aksi hâlde fiş kaydedilmez ve hangi kuralın ihlal edildiği gösterilir. Dara **toplam kg** olarak girilir (çuval sayısı × birim dara hesabı yok). | VARSAYIM (DOĞRULANMALI) | S4, K22 |
 | Gİ-05 | Sistem fişe girilen nem ve yabancı madde oranlarına göre net ağırlığı hesaplayıp fişte saklamalıdır. | Brüt 1.250,500 kg, dara 15,933 kg, nem %12,50, yabancı madde %2 → nem düşümü 154,321 kg, yabancı madde düşümü 24,691 kg, **net 1.055,555 kg**. Düşümler (brüt − dara) üzerinden, zincirleme değil; her düşüm grama yuvarlanır; net ağırlık ödeme sırasında yeniden hesaplanmaz. | VARSAYIM (DOĞRULANMALI) | S4, S5, S17, K16 |
 | Gİ-06 | Aynı üreticinin aynı gün yaptığı birden fazla teslimatın nasıl kaydedileceği. | Ayrı fiş mi, tek fiş mi? bilinmiyor. | VARSAYIM (DOĞRULANMALI): her tartım ayrı fiş; ekranda "müşteri onayına tabi" notu (K35) | S15 |
 
@@ -149,7 +149,9 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 
 Aşağıdaki tablo her gereksinimi onu kanıtlayan teste bağlar. **Tam** yazan
 satırlarda kabul ölçütünün tamamı testle doğrulanır; diğerlerinde yalnızca
-yazılı kısım. Testlerin hepsi `.\mvnw.cmd verify` ile çalışır. Hiç kodlanmamış
+yazılı kısım. Testlerin hepsi `.\mvnw.cmd verify` ile çalışır. Kriter kriter, somut
+değerlerle Verilen/Olduğunda/O zaman biçimi ve sınır örnekleri:
+[KABUL_KRITERLERI.md](KABUL_KRITERLERI.md). Hiç kodlanmamış
 gereksinimler (Gİ-18, Gİ-20) AÇIK kayıtlara bağlıdır; bilerek yazılmadı:
 
 | Gereksinim | Kanıtlanan kısım | Test |
