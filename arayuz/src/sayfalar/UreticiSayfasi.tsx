@@ -11,7 +11,7 @@ import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { Etiket } from '../bilesenler/Etiket';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
-import type { FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
+import type { AvansDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiIstegi } from '../tipler';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
   { deger: 'URETICI', ad: 'Üretici' },
@@ -173,6 +173,23 @@ function GecmisTeslimatlar({ ureticiId }: { ureticiId: number }) {
   );
 }
 
+/** Üreticinin açık avans toplamı, API'den (K32). Mahsup Ödeme modülünde. */
+function AcikAvans({ ureticiId }: { ureticiId: number }) {
+  const [d, setD] = useState<AvansDurumu | null>(null);
+  useEffect(() => {
+    setD(null);
+    apiGet<AvansDurumu>(`/api/ureticiler/${ureticiId}/avans-durumu`).then(setD).catch(() => setD(null));
+  }, [ureticiId]);
+  if (!d) return <span className="text-slate-500">—</span>;
+  return (
+    <span>
+      <span className="font-medium">{tlGoster(d.acikAvansToplami)}</span>
+      <span className="text-slate-500"> ({d.avansSayisi} avans) · </span>
+      <Link to="/avans-kesinti" className="text-emerald-700 hover:underline">Avanslar</Link>
+    </span>
+  );
+}
+
 function DetayKarti({ u }: { u: Uretici }) {
   const satirlar: [string, React.ReactNode][] = [
     ['Kimlik', `${u.kimlikTuru} ${u.kimlikNoMaskeli}`],
@@ -203,10 +220,10 @@ function DetayKarti({ u }: { u: Uretici }) {
       <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
         <dt className="text-slate-500">Geçmiş teslimatlar</dt>
         <dd><GecmisTeslimatlar ureticiId={u.id} /></dd>
-        <dt className="text-slate-500">Toplam avans borcu</dt>
-        <dd><Etiket tur="ACIK" /> Avans modülü yazılınca; mahsup sırası S10.</dd>
+        <dt className="text-slate-500">Açık avans</dt>
+        <dd><AcikAvans ureticiId={u.id} /></dd>
         <dt className="text-slate-500">Net alacak</dt>
-        <dd><Etiket tur="ACIK" /> Fiyat, kesinti ve ödeme hesapları yazılınca.</dd>
+        <dd><Etiket tur="ACIK" /> Ödeme modülünde: fiş tutarları − kesintiler − avans mahsubu (S10).</dd>
       </dl>
     </section>
   );

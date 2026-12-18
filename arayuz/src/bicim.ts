@@ -29,6 +29,13 @@ export function tlKgGoster(metin: string): string {
   return `${sayiGoster(metin)} TL/kg`;
 }
 
+/** Tarayıcının bugünü "2026-12-18" — yalnızca formlardaki varsayılan değer için, hesapta kullanılmaz. */
+export function bugunMetni(): string {
+  const d = new Date();
+  const iki = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`;
+}
+
 /** "2026-09-10" → "10.09.2026". */
 export function tarihGoster(metin: string): string {
   const [y, a, g] = metin.split('-');

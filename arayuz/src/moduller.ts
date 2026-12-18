@@ -21,7 +21,7 @@ export const MODULLER: readonly Modul[] = [
   { yol: '/kantar', baslik: 'Kantar Tartımı', aciklama: 'Brüt ve dara ile tartım neti; fişin durum akışı.' },
   { yol: '/kalite', baslik: 'Kalite Sınıflandırması', aciklama: 'Bekleyen fişlere sınıf, nem ve yabancı madde; kesin net ağırlık.' },
   { yol: '/fiyat', baslik: 'Günlük Fiyat', aciklama: 'Gün ve sınıfa göre TL/kg; fişe teslim gününün fiyatı, fiş tutarı.' },
-  { yol: '/avans-kesinti', baslik: 'Avans ve Kesintiler', aciklama: 'Üreticiye verilen avanslar ve yasal kesinti oranları.' },
+  { yol: '/avans-kesinti', baslik: 'Avans ve Kesintiler', aciklama: 'Nakit avanslar, tarihli kesinti oranları ve kesinti önizlemesi.' },
   { yol: '/odeme', baslik: 'Ödeme', aciklama: 'Fiş tutarları, kesintiler, avans mahsubu ve net ödeme.' },
   { yol: '/depo', baslik: 'Depo Stoku', aciklama: 'Teslim alınan fıstığın ambardaki miktarı.' },
   { yol: '/rapor', baslik: 'Raporlama', aciklama: 'Üretici dökümü, günlük alım ve kesinti özetleri.' },

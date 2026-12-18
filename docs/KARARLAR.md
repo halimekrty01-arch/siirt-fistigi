@@ -49,8 +49,9 @@ açıklayıp canlı değiştirebilmek).
 | K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Geçerli |
 | K34 | Üretici kimlik ve iletişim bilgileri değer tipleriyle: `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo` 10 hane), `Iban` (mod-97), `Telefon` (cep); dışarıya maskeli | Karmaşıklık, Uyum | 2026-12-16 | Geçerli |
 | K35 | Net ağırlık iki aşamalı: kantarda `KantarFisi` (brüt, dara, tartım neti), kalitede ayrı kayıt (nem, yabancı madde, sınıf, kesin net). Fişin durum geçmişi var; durum yalnızca bir sonrakine ilerler (`FisDurumGecisi`). "Otomatik net" api önizlemesinden | Değişkenlik, Görünmezlik, Karmaşıklık | 2026-12-18 | Geçerli |
-| K37 | Fiyat: `GunlukFiyat` (gün + sınıf → TL/kg, günde tek); `FiyatBelirlemeKurali` (teslim günü, sınıfın fiyatı; yoksa hesap yok); `FisFiyati` ayrı kayıt (tutar = net × fiyat, bir kez yuvarlanır); fiyatlandırma fiş başına kullanıcı düğmesiyle, fiş "Fiyatlandı" | Uyum, Değişkenlik, Görünmezlik | 2026-12-18 | Geçerli |
 | K36 | Kalite: `KaliteAnalizi` kaydı (fiş başına bir, tek sınıf); sınıf listesi parametre kaydı (`KaliteSinifi` kod/ad/aktif), koda yazılmaz; fiyat çarpanı ve sınıf firesi modele eklenmez, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI` | Değişkenlik, Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
+| K37 | Fiyat: `GunlukFiyat` (gün + sınıf → TL/kg, günde tek); `FiyatBelirlemeKurali` (teslim günü, sınıfın fiyatı; yoksa hesap yok); `FisFiyati` ayrı kayıt (tutar = net × fiyat, bir kez yuvarlanır); fiyatlandırma fiş başına kullanıcı düğmesiyle, fiş "Fiyatlandı" | Uyum, Değişkenlik, Görünmezlik | 2026-12-18 | Geçerli |
+| K38 | Avans ve kesinti: avans yalnızca nakit TL (`AvansKaydi`; tutar > 0, gelecek tarih yok); açık avans `AvansDurumu`'nda; kesinti oranları `KesintiParametresiGirisi` (aynı tür çakışamaz, "Bitir" ile kapatılır, kendiliğinden kapanma yok); `KesintiHesaplayici` (brüt üzerinden, tür başına bir kez, ödeme günü oranı) | Değişkenlik, Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -722,6 +723,32 @@ açıklayıp canlı değiştirebilmek).
 - **Brooks:** Uyum, Değişkenlik, Görünmezlik.
 - **Tarih:** 2026-12-18
 
+### K38 — Avans kaydı, kesinti parametreleri ve kesinti hesaplayıcısı
+- **Karar:**
+  - Avans yalnızca nakit TL tutarıdır (S18, kullanıcı kararı 2026-12-18).
+    `isakislari/AvansKaydi`: üretici var mı → tutar &gt; 0 mı → tarih bugünden
+    sonra mı. `AvansDurumu` açık avans toplamını verir; mahsup Ödeme modülünde
+    gelince yalnızca bu sınıf değişir.
+  - `isakislari/KesintiParametresiGirisi`: tür boş değil; bitiş ≥ başlangıç;
+    aynı tür için tarih aralıkları çakışamaz (uç günler dahil, bitiş boşsa
+    süresiz; tür karşılaştırması büyük/küçük harfe duyarsız). `bitir(id, tarih)`
+    yalnızca süresiz kayda bir kez uygulanır.
+  - Oran değişince kullanıcı eski kaydı "Bitir" ile kapatır, sonra yenisini
+    girer; hiçbir kayıt kendiliğinden kapanmaz (kullanıcı kararı 2026-12-18).
+  - `hesaplayicilar/KesintiHesaplayici` (saf): her tür ödeme brütü üzerinden,
+    tür başına bir kez yuvarlanır; ödeme günü geçerli oran; toplam brütü aşarsa
+    `KESINTI_TOPLAMI_BRUTU_ASIYOR`. Sonuç `KesintiSonucu` (satırlar `Odeme.KesintiSatiri`).
+  - api: `/api/avanslar`, `/api/ureticiler/{id}/avans-durumu`,
+    `/api/parametreler/kesintiler` (+ `/{id}/bitir`), `/api/kesintiler/onizleme`.
+- **Gerekçe:** AÇIK bir konuya dayanan kod yazılmaz (K26); avansın en dar
+  yorumu (nakit) seçildi, genişletmesi modele alan eklemekle olur. Kendiliğinden
+  kapanan bir oran kaydı, parametrenin sessizce değişmesi demektir; "Bitir"
+  her değişikliği işlem özetinde görünür kılar (Görünmezlik). Kesinti hesabı
+  Ödeme'den önce, tek başına testlendi: Ödeme modülü onu yalnızca çağıracak.
+- **VARSAYIM (DOĞRULANMALI):** S8, S9, S10, S14, S18, S27.
+- **Brooks:** Değişkenlik, Uyum, Görünmezlik.
+- **Tarih:** 2026-12-18
+
 ## Bekleyen VARSAYIMlar (kodda tek yerde)
 
 | Konu | VARSAYIM (DOĞRULANMALI) | Kodda yeri | Kayıt |
@@ -741,6 +768,13 @@ açıklayıp canlı değiştirebilmek).
 | Avans > net alacak | Net ödeme 0; kalan avans açık kalır, sonraki ödemede mahsup edilir | `OdemeHesaplayici` | S10 |
 | Avans mahsup sırası | En eski avanstan başlanır; kısmen mahsup edilen avansın kalanı açık kalır | `OdemeHesaplayici` | S10 |
 | Kesinti matrahı | Kesintiler avanstan önce, ödeme brütü üzerinden; avans kesinti tutarını azaltmaz | `KesintiHesaplayici` | S8, S10 |
+| Nakit avans | Avans yalnızca nakit TL tutarı; ayni avans yok | `YeniAvans`, `AvansKaydi` | S18 |
+| Avans tarihi | Veriliş tarihi bugünden sonra olamaz; geçmişe sınır yok | `AvansKaydi` | S27 |
+| Kesinti türü eşitliği | Tür serbest metin; büyük/küçük harf ve kenar boşluğu farkı yok sayılır | `KesintiParametresiGirisi` | S8 |
+| Kesinti düzeltme | Kayıt düzeltilemez; yalnızca süresiz kayda bir kez "Bitir" | `KesintiParametresiGirisi` | S27 |
+| Kesintiler herkese aynı | Kesinti oranı üreticinin durumuna (ÇKS, borsa kaydı) göre değişmez | `KesintiHesaplayici` | S8 |
+| Kesinti > brüt | Kesintiler toplamı brütü aşarsa hesap yapılmaz | `KesintiHesaplayici` | S8 |
+| Para girişi | Ondalık ayırıcı "," ya da "."; binlik ayırıcı yok; en fazla 2 ondalık | `MetinCevirici.para` | S1 |
 | Ödeme kapsamı | Üreticinin ödenmemiş fişlerinin hepsi tek seferde ödenir; net ödeme 0 olsa da ödeme kaydı oluşur ve fişler kapanır | `OdemeServisi` | S10, S11 |
 | HTTPS yönlendirmesi | Yok; API düz HTTP ile de çağrılabilir | `api/.../ApiUygulamasi.java` (K29) | S2 |
 | Dara girişi | Dara toplam kg olarak girilir (çuval sayısı × birim dara hesabı yok) | `NetAgirlikHesaplayici` (girdi) | S4 |

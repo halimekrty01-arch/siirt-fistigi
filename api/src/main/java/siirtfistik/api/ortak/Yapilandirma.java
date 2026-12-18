@@ -4,18 +4,25 @@ import java.time.Clock;
 import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import siirtfistik.cekirdek.isakislari.AvansDurumu;
+import siirtfistik.cekirdek.isakislari.AvansKaydi;
 import siirtfistik.cekirdek.isakislari.FisFiyatlandirma;
+import siirtfistik.cekirdek.isakislari.KesintiParametresiGirisi;
 import siirtfistik.cekirdek.isakislari.FiyatGirisi;
 import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
+import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
 import siirtfistik.cekirdek.kayitlar.IFisFiyatiKayitlari;
+import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IGunlukFiyatKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKaliteSinifiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
+import siirtfistik.veri.bellek.BellekAvansKayitlari;
 import siirtfistik.veri.bellek.BellekFisFiyatiKayitlari;
+import siirtfistik.veri.bellek.BellekKesintiParametresiKayitlari;
 import siirtfistik.veri.bellek.BellekGunlukFiyatKayitlari;
 import siirtfistik.veri.bellek.BellekKaliteAnaliziKayitlari;
 import siirtfistik.veri.bellek.BellekKaliteSinifiKayitlari;
@@ -93,5 +100,30 @@ class Yapilandirma {
     FisFiyatlandirma fisFiyatlandirma(IKantarFisiKayitlari fisler, IKaliteAnaliziKayitlari analizler,
             IGunlukFiyatKayitlari gunlukFiyatlar, IFisFiyatiKayitlari fisFiyatlari, Clock saat) {
         return new FisFiyatlandirma(fisler, analizler, gunlukFiyatlar, fisFiyatlari, saat);
+    }
+
+    @Bean
+    IAvansKayitlari avansKayitlari() {
+        return new BellekAvansKayitlari();
+    }
+
+    @Bean
+    AvansKaydi avansKaydi(IUreticiKayitlari ureticiler, IAvansKayitlari avanslar, Clock saat) {
+        return new AvansKaydi(ureticiler, avanslar, saat);
+    }
+
+    @Bean
+    AvansDurumu avansDurumu(IAvansKayitlari avanslar) {
+        return new AvansDurumu(avanslar);
+    }
+
+    @Bean
+    IKesintiParametresiKayitlari kesintiParametresiKayitlari() {
+        return new BellekKesintiParametresiKayitlari();
+    }
+
+    @Bean
+    KesintiParametresiGirisi kesintiParametresiGirisi(IKesintiParametresiKayitlari kayitlar) {
+        return new KesintiParametresiGirisi(kayitlar);
     }
 }

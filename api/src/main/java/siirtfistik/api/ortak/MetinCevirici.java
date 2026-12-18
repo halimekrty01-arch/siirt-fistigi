@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import siirtfistik.cekirdek.degerler.Agirlik;
 import siirtfistik.cekirdek.degerler.BirimFiyat;
+import siirtfistik.cekirdek.degerler.Para;
 import siirtfistik.cekirdek.degerler.Oran;
 
 /**
@@ -62,6 +63,22 @@ public final class MetinCevirici {
             return BirimFiyat.tlKg(new BigDecimal(s));
         } catch (IllegalArgumentException e) {
             throw new GecersizIstek(alan, ad + " sıfırdan büyük, en fazla 2 ondalık (kuruş) olmalıdır.");
+        }
+    }
+
+    /** TL metni ("4000,50"); en fazla 2 ondalık (K20). İşaret kuralı iş akışındadır. */
+    public static Para para(String metin, String alan, String ad) {
+        if (metin == null || metin.isBlank()) {
+            throw new GecersizIstek(alan, ad + " girilmelidir.");
+        }
+        String s = metin.strip().replace(',', '.');
+        if (!s.matches("-?\\d+(\\.\\d+)?")) {
+            throw new GecersizIstek(alan, ad + " bir sayı olmalıdır (ör. 4000,50); binlik ayırıcı kullanmayın.");
+        }
+        try {
+            return Para.tl(new BigDecimal(s));
+        } catch (IllegalArgumentException e) {
+            throw new GecersizIstek(alan, ad + " en fazla 2 ondalık (kuruş) olabilir.");
         }
     }
 

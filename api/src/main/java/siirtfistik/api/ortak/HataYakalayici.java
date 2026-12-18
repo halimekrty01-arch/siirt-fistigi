@@ -54,6 +54,13 @@ class HataYakalayici {
             case KALITE_SINIFI_BULUNAMADI -> "kaliteSinifiKodu";
             case FIYAT_ZATEN_GIRILMIS -> "tarih";
             case FIS_FIYAT_BEKLEMIYOR, FIYAT_BULUNAMADI -> "fisId";
+            case KESINTI_TURU_BOS -> "tur";
+            case KESINTI_TARIHLERI_GECERSIZ, KESINTI_ZATEN_BITMIS -> "bitis";
+            case KESINTI_TARIH_CAKISMASI -> "baslangic";
+            case KESINTI_PARAMETRESI_BULUNAMADI -> null;
+            case KESINTI_TOPLAMI_BRUTU_ASIYOR -> "brut";
+            case AVANS_TUTARI_GECERSIZ -> "tutar";
+            case AVANS_TARIHI_GELECEKTE -> "verilisTarihi";
         };
     }
 }

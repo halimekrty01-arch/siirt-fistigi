@@ -8,20 +8,13 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiHatasi, apiGet, apiPost } from '../api';
-import { kgGoster, tarihGoster, tlGoster, tlKgGoster, zamanGoster } from '../bicim';
+import { bugunMetni, kgGoster, tarihGoster, tlGoster, tlKgGoster, zamanGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { BekleyenFis, FisFiyati, FiyatIstegi, GunlukFiyat, IslemOzeti, KaliteSinifi, Uretici } from '../tipler';
 
 type Hatalar = Partial<Record<'tarih' | 'kaliteSinifiKodu' | 'birimFiyat' | 'genel', string>>;
-
-/** Tarayıcının bugünü, yalnızca formdaki varsayılan değer için (hesapta kullanılmaz). */
-function bugunMetni(): string {
-  const d = new Date();
-  const iki = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`;
-}
 
 // ---------------------------------------------------------------- fiyat girişi
 

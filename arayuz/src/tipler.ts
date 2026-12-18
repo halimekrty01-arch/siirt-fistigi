@@ -199,6 +199,38 @@ export interface KesintiSatiri {
   tutar: ParaMetni;
 }
 
+/** Üreticinin açık avansı (K38); mahsup Ödeme modülünde, şimdilik hep "0.00". */
+export interface AvansDurumu {
+  ureticiId: number;
+  avansSayisi: number;
+  acikAvansToplami: ParaMetni;
+  mahsupEdilen: ParaMetni;
+}
+
+/** "Avans ver" formu; alanlar metin, API çevirir. */
+export interface AvansIstegi {
+  ureticiId: number | null;
+  verilisTarihi: TarihMetni;
+  tutar: string;
+}
+
+/** "Kesinti oranı gir" formu; bitis boş = süresiz. */
+export interface KesintiIstegi {
+  tur: string;
+  oran: string;
+  baslangic: TarihMetni;
+  bitis: string;
+}
+
+/** Kesinti önizlemesi: tutarları API (KesintiHesaplayici) hesaplar. */
+export interface KesintiOnizlemesi {
+  brut: ParaMetni;
+  tarih: TarihMetni;
+  satirlar: KesintiSatiri[];
+  toplam: ParaMetni;
+  kalan: ParaMetni;
+}
+
 export interface AvansMahsubu {
   avansId: number;
   tutar: ParaMetni;

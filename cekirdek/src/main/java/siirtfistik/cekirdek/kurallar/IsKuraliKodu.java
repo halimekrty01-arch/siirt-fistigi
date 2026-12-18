@@ -75,4 +75,30 @@ public enum IsKuraliKodu {
 
     /** Fişin teslim günü için sınıfının fiyatı girilmemiş (Gİ-10, VARSAYIM S7). */
     FIYAT_BULUNAMADI,
+
+    // --- Avans ve kesintiler (Gİ-12, Gİ-13, Gİ-14; K38) ---
+
+    /** Kesinti türü boş. */
+    KESINTI_TURU_BOS,
+
+    /** Kesinti parametresinin bitişi başlangıcından önce. */
+    KESINTI_TARIHLERI_GECERSIZ,
+
+    /** Aynı tür için tarih aralıkları çakışıyor (uç günler dahil, Gİ-13). */
+    KESINTI_TARIH_CAKISMASI,
+
+    /** Bitirilmek istenen kesinti parametresi yok. */
+    KESINTI_PARAMETRESI_BULUNAMADI,
+
+    /** Kesinti parametresinin zaten bir bitiş tarihi var. */
+    KESINTI_ZATEN_BITMIS,
+
+    /** Kesintiler toplamı ödeme brütünü aşıyor. */
+    KESINTI_TOPLAMI_BRUTU_ASIYOR,
+
+    /** Avans tutarı sıfır ya da eksi. */
+    AVANS_TUTARI_GECERSIZ,
+
+    /** Avans veriliş tarihi bugünden sonra (VARSAYIM). */
+    AVANS_TARIHI_GELECEKTE,
 }

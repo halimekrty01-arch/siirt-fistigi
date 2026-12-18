@@ -74,7 +74,7 @@ Numaralar kalıcıdır: bir gereksinim kaldırılırsa numarası başkasına ver
 
 | ID | Gereksinim | Kabul ölçütü | Durum | Bağlantı |
 |----|-----------|--------------|-------|----------|
-| Gİ-12 | Sistem bir üreticiye verilen avansı (tarih, tutar) kaydedebilmelidir. | Kaydedilen avans üreticinin açık avansları arasında görünür ve sonraki ödemede mahsup edilir. Ayni avansın (gübre, ilaç) olup olmadığı bilinmiyor. | AÇIK | S18 |
+| Gİ-12 | Sistem bir üreticiye verilen avansı (tarih, tutar) kaydedebilmelidir. | Kaydedilen avans üreticinin açık avansları arasında görünür ve sonraki ödemede mahsup edilir. Ayni avansın (gübre, ilaç) olup olmadığı bilinmiyor. | VARSAYIM (DOĞRULANMALI): yalnızca nakit TL; mahsup Ödeme modülünde (K38) | S18 |
 | Gİ-13 | Sistem kesinti türlerini ve oranlarını geçerlilik tarihli parametre olarak tutmalıdır (tür, oran, başlangıç, bitiş). | Yeni bir oran kod değiştirmeden girilir. Aynı tür için tarih aralıkları çakışırsa kayıt reddedilir. Başlangıç ve bitiş günleri dahildir; bitiş boşsa süresizdir. Hangi kesinti türlerinin olduğu bilinmiyor. | VARSAYIM (DOĞRULANMALI) | S8, K14 |
 | Gİ-14 | Sistem kesintileri ödeme brütü üzerinden, her tür için bir kez, ödeme günündeki oranla hesaplamalıdır. | 10,25 + 10,25 TL'lik iki fiş, %2 kesinti → 20,50 × %2 = **0,41 TL** (fiş başına hesaplansaydı 0,42 olurdu). Oran 1 Ocak'ta %0,20'den %0,30'a çıktıysa 5 Ocak'taki ödemede %0,30 uygulanır. | VARSAYIM (DOĞRULANMALI) | S8, S9, S14 |
 
@@ -148,7 +148,7 @@ değerler VARSAYIM (DOĞRULANMALI) olarak işaretlidir.
 ## 4. Şu an testle karşılanan kısımlar
 
 Gereksinimlerin çoğu henüz kodlanmadı. Bugün çalışan kod (`cekirdek` değer
-tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`; 182 cekirdek + 23 api testi) aşağıdaki kabul ölçütlerini ya da
+tipleri, `NetAgirlikHesaplayici`, `UreticiKaydi`, `KantarTartimi`, `KaliteSiniflandirma`, `FiyatGirisi`, `FisFiyatlandirma`, `KesintiHesaplayici`, `AvansKaydi`, `KesintiParametresiGirisi`; 198 cekirdek + 26 api testi) aşağıdaki kabul ölçütlerini ya da
 yapı taşlarını kanıtlıyor:
 
 | Gereksinim | Kanıtlanan kısım | Test |
@@ -163,7 +163,9 @@ yapı taşlarını kanıtlıyor:
 | Gİ-11 | **Tam, uçtan uca:** 123,456 × 285,50 → 35.246,69 TL; fişe yazılır, fiş "Fiyatlandı" | `BirimFiyatTest.tutar_fisTutariniKurusaBirKezYuvarlar`, `FisFiyatlandirmaTest.kabulOrnegi_gi11_…`, `FiyatControllerTest.fiyatlandir_ucundanUca_…` |
 | Gİ-10 | **Tam:** 10 Eylül teslim (280), 20 Eylül fiyatı (300) → 280 TL/kg; teslim günü fiyat yoksa hesap yok, önceki güne bakılmaz | `FiyatBelirlemeKuraliTest`, `FisFiyatlandirmaTest.kabulOrnegi_gi10_…`, `fiyatYoksa_hicbirSeyYazilmaz` |
 | Gİ-09 | 285,50 kabul; 0, −0,01, 285,505 reddedilir (HTTP 400, alanına); gün + sınıf başına tek fiyat | `FiyatControllerTest.gi09_…`, `FiyatGirisiTest` |
-| Gİ-14 | 20,50 × %2 → 0,41 TL | `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar` |
+| Gİ-14 | **Tam (hesaplayıcı):** 20,50 × %2 → 0,41 TL, brüt üzerinden, tür başına bir kez; 28 Aralık %0,20 / 5 Ocak %0,30 → 200 / 300 TL | `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar`, `KesintiHesaplayiciTest`, `AvansKesintiControllerTest.kabulOrnegi_gi14_…` |
+| Gİ-13 | **Tam:** aynı tür çakışan aralık reddedilir (uç günler dahil, süresiz = sonsuz); "Bitir" sonra yeni oran | `KesintiParametresiGirisiTest`, `AvansKesintiControllerTest.kabulOrnegi_gi13_…` |
+| Gİ-12 | Avans kaydedilir, açık avans toplamında görünür; tutar > 0, gelecek tarih yok. Mahsup M6'da | `AvansKaydiTest`, `AvansKesintiControllerTest.avans_…` |
 | GİO-01 | 0,10 + 0,20 = 0,30 (kayan nokta hatası yok) | `ParaTest.toplamaKayanNoktaHatasiYapmaz` |
 | GİO-06 | `tr-TR` yerel ayarında aynı çıktı | `ParaTest`, `AgirlikTest`, `BirimFiyatTest` (`toString_…`) |
 | GİO-07 | Yuvarlama kuralı tek sabitte; değiştirilince testler kırılıyor | J2/J3 kural bozma denemeleri (K20, K21) |

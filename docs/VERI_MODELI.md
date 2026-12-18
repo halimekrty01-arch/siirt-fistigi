@@ -126,7 +126,8 @@ Fişe uygulanan fiyat ve fiş tutarı (K37); fiş başına bir kayıt.
 | `tutar` | `Para` | |
 
 Mahsup edilen kısım burada değil, `Odeme.avansMahsuplari`'ndan çıkar.
-**Bilerek eksik (AÇIK):** nakit mi ayni mi (S18).
+Yalnızca nakit TL — VARSAYIM (S18, K38); ayni avans (tür, miktar) alanı yok.
+Tutar &gt; 0, tarih bugünden sonra olamaz; düzeltme AÇIK (S27).
 
 ### `KesintiParametresi` — Gİ-13, K14
 | Alan | Tip | Açıklama |
@@ -135,7 +136,9 @@ Mahsup edilen kısım burada değil, `Odeme.avansMahsuplari`'ndan çıkar.
 | `tur` | `String` | Enum değil: türler AÇIK (S8) |
 | `oran` | `Oran` | |
 | `baslangic` | `LocalDate` | Dahil |
-| `bitis` | `Optional<LocalDate>` | Dahil; boşsa süresiz — VARSAYIM (K14) |
+| `bitis` | `Optional<LocalDate>` | Dahil; boşsa süresiz — VARSAYIM (K14). Yalnızca süresizken bir kez verilebilir ("Bitir", K38) |
+
+Aynı tür (büyük/küçük harf farkı yok sayılarak) için aralıklar çakışamaz (Gİ-13).
 
 ### `Odeme` — Gİ-15, Gİ-16, Gİ-17
 | Alan | Tip | Açıklama |

@@ -220,7 +220,9 @@ kural değiştirilir ve testi güncellenir.
   mi, 300 TL mi kesilir?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — K14: ödeme günündeki oran;
-  başlangıç ve bitiş tarihleri dahil.
+  başlangıç ve bitiş tarihleri dahil. M5 (K38): `KesintiHesaplayici.gecerliMi`;
+  oran değişince eski kayıt kullanıcı tarafından "Bitir" ile kapatılır, yenisi
+  girilir; aynı tür için aralıklar çakışamaz.
 - **Etkilediği yer:** `KesintiHesaplayici`.
 
 ### S16 — Gün içinde fiyat değişimi ve tartım anı (→ S7)
@@ -257,7 +259,10 @@ kural değiştirilir ve testi güncellenir.
 - **Durum:** AÇIK
 - **Karar / Kaynak:** Oranlar koda yazılmıyor, geçerlilik tarihli parametre
   kayıtlarından okunuyor (K14). VARSAYIM (DOĞRULANMALI): oran 2 ondalıklı yüzde
-  (K13); kesintiler ödeme brütü üzerinden, avanstan önce.
+  (K13); kesintiler ödeme brütü üzerinden, avanstan önce. M5 (K38): tür serbest
+  metin (büyük/küçük harf farkı yok sayılarak karşılaştırılır); kesintiler her
+  üreticiye aynı uygulanır (yorum 3 — ÇKS/borsa kaydına göre fark — AÇIK);
+  TASLAK türler ve oranlar kurgusaldır.
 - **Etkilediği yer:** `KesintiHesaplayici`, `Oran`, kesinti ekranı.
 
 ### S9 — Yuvarlama kuralı ve seviyesi
@@ -325,7 +330,10 @@ kural değiştirilir ve testi güncellenir.
 - **Senaryo sorusu:** "Nisan'da bir üreticiye 20 torba gübre verdiniz. Bu,
   sistemde kaç TL'lik avans olarak görünür ve bu tutarı kim, hangi fiyatla belirler?"
 - **Durum:** AÇIK
-- **Karar / Kaynak:** —
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M5 (K38, kullanıcı kararı
+  2026-12-18): yorum 1 — avans yalnızca nakit TL tutarı olarak kaydedilir; ayni
+  avans (gübre, ilaç, çuval) desteklenmez, ekranda not olarak görünür. Ayni
+  avans gelirse `Avans` modeline tür ve miktar alanları eklenecek.
 - **Etkilediği yer:** Avans modeli, avans ekranı.
 
 ## G. Ödeme
@@ -546,3 +554,24 @@ kural değiştirilir ve testi güncellenir.
   `FisFiyati`'na sabitlenir, fiyat değişse bile değişmez; geçmiş ve gelecek
   güne fiyat girmek serbest. Düzeltme akışı AÇIK.
 - **Etkilediği yer:** `FiyatGirisi`, `FisFiyati`, fiyat ekranı, ödeme.
+
+## O. Avans ve kesintiler (M5'ten)
+
+### S27 — Avansın ve kesinti oranının düzeltilmesi / iptali (→ S20, S26)
+- **İlgili ifade / kural:** "Avans ve kesintiler"; Gİ-12, Gİ-13.
+- **Tür:** Eksiklik (yanlış kaydın akışı tanımlı değil).
+- **Olası yorumlar:**
+  1. Kayıt silinmez; ters kayıt (eksi avans / iptal kaydı) girilir, iz kalır.
+  2. Henüz mahsup edilmemiş avans silinebilir; mahsup edilmiş olan değiştirilemez.
+  3. Kesinti oranı yanlış girildiyse kayıt düzeltilir; o oranla yapılmış ödemeler yeniden hesaplanır / hesaplanmaz.
+  4. Avans tarihi geriye dönük girilebilir mi, kaç gün?
+- **Senaryo sorusu:** "Kasada 4.000 TL yerine yanlışlıkla 40.000 TL avans
+  yazıldı ve fark edilmeden bir hafta geçti. Nasıl düzeltiyorsunuz, eski kayıt
+  bir yerde görünmeli mi? Borsa tescil oranı %0,30 yerine %3,00 girildi ve
+  iki ödeme bu oranla yapıldıysa ne olur?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI), M5 (K38): avans ve kesinti
+  kaydı düzeltilemez, silinemez; kesinti kaydına yalnızca süresizken bir kez
+  bitiş tarihi verilebilir ("Bitir"). Avans tarihi geçmişe serbest, geleceğe
+  yasak. Düzeltme/iptal akışı AÇIK.
+- **Etkilediği yer:** `AvansKaydi`, `KesintiParametresiGirisi`, ödeme.
