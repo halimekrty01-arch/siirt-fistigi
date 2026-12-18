@@ -1,0 +1,243 @@
+# Sözlü Savunma Rehberi
+
+Bu belge ezberlenecek bir metin değildir; bir **harita**dır. Her kuralın kodda
+nerede durduğunu, onu hangi testin koruduğunu ve değişirse nelerin
+etkileneceğini gösterir. Cevapları kendi cümlelerinizle kurun; bu rehber
+yalnızca nereye bakacağınızı söyler (Naur: programın "teorisi" kodu yazanın
+kafasındadır, belge ona giden yoldur).
+
+Kod konumları satır numarasıyla değil **sınıf + metot adıyla** verilir; satır
+numarası her değişiklikte kayar, metot adı kaymaz. Kısaltmalar: `cekirdek/…` =
+`cekirdek/src/main/java/siirtfistik/cekirdek/…`.
+
+İçindekiler:
+
+1. [Bir isteğin yolculuğu](#1-bir-isteğin-yolculuğu)
+2. [Kural haritası](#2-kural-haritası)
+3. [Değişiklik provaları](#3-değişiklik-provaları)
+4. [Brooks'un beş zorluğu: kanıt nerede?](#4-brooksun-beş-zorluğu-kanıt-nerede)
+5. [Komut kartı](#5-komut-kartı)
+6. [Kendini sınama soruları](#6-kendini-sınama-soruları)
+
+---
+
+## 1. Bir isteğin yolculuğu
+
+Örnek: Ödeme ekranında "Ödemeyi kaydet" düğmesine basıldı.
+
+| Durak | Dosya | Ne yapar | Ne **yapmaz** |
+|---|---|---|---|
+| 1. Arayüz | `arayuz/src/sayfalar/OdemeSayfasi.tsx` → `src/api.ts` | Üretici numarasını `POST /api/odemeler` ile gönderir, dönen dökümü gösterir | Hiçbir tutarı hesaplamaz ([K32](KARARLAR.md#k32)) |
+| 2. Uç nokta | `api/…/odeme/OdemeController` | JSON'u okur, iş akışını çağırır, sonucu ve `IslemOzeti`'ni döner; hatayı `{kod, mesaj, alan}` yapar | İş kararı vermez ([K9](KARARLAR.md#k9), [K29](KARARLAR.md#k29)) |
+| 3. İş akışı | `cekirdek/…/isakislari/UreticiOdemesi.kaydet` | Tek işlem açar (`ICalismaBirimi.tekIslemde`), fişleri ve avansları okur, hesaplayıcıyı çağırır, ödemeyi yazar, fişleri "Ödemeye Hazır"a geçirir | SQL bilmez; yalnızca `I...Kayitlari` arayüzlerini tanır ([K12](KARARLAR.md#k12)) |
+| 4. Hesaplayıcı | `cekirdek/…/hesaplayicilar/OdemeHesaplayici.hesapla` | Brüt → kesinti → avans mahsubu → net ödeme ([K16](KARARLAR.md#k16)) | Okuma/yazma yapmaz, saat okumaz ([K23](KARARLAR.md#k23)) |
+| 5. Kayıtlar | `veri/…/sqlite/SqliteOdemeKayitlari` | Ödemeyi, fişlerini, kesinti ve mahsup satırlarını tam sayı sütunlara yazar | Hesap yapmaz; değerleri `Para.kurus()` ile çevirir ([K43](KARARLAR.md#k43)) |
+| 6. Veritabanı | `siirtfistik.db`, şema `veri/src/main/resources/siirtfistik/veri/sema.sql` | `odeme_fisi.fis_id UNIQUE`: bir fiş iki ödemeye giremez | — |
+
+Bağımlılık yönü tek yönlüdür: `arayuz ──HTTP──▶ api → veri → cekirdek`.
+`cekirdek` Spring'i, SQLite'ı ve HTTP'yi tanımaz; bu yüzden bütün iş kuralları
+veritabanı ve sunucu olmadan, saniyeler içinde test edilebilir.
+
+Birleştirme noktası: `api/…/ortak/Yapilandirma`. Hangi kayıt sınıfının
+kullanılacağı, veritabanının yeri ve saat (`Clock`, [K7](KARARLAR.md#k7)) yalnızca
+burada seçilir.
+
+---
+
+## 2. Kural haritası
+
+"Etki" sütunu, kural değişirse dokunulacak başka yerleri gösterir.
+
+| Kural | Kaynak | Kodda tek yeri | Koruyan test | Etki |
+|---|---|---|---|---|
+| Para `double` değil, `BigDecimal`; en fazla 2 ondalık | [K1](KARARLAR.md#k1), [K20](KARARLAR.md#k20) | `degerler/Para` (yapıcı, `tl`) | `ParaTest.toplamaKayanNoktaHatasiYapmaz`, `tl_ikidenFazlaOndalikliTutardaHataVerir` | Yok — tüm para bu tipten geçer |
+| Yuvarlama yarım kuruşta yukarı (`HALF_UP`), tek yerde | [S9](BELIRSIZLIK_KAYDI.md#s9) | `Para.YUVARLAMA_KURALI`, `Para.yuvarla` | `ParaTest.yuvarla_yarimKurusuSifirdanUzagaYuvarlar` | Fiş tutarı, kesinti satırları (bkz. Prova 2) |
+| Net ağırlık: düşümler aynı tabandan, zincirleme değil | [K16](KARARLAR.md#k16), [S4](BELIRSIZLIK_KAYDI.md#s4) | `NetAgirlikHesaplayici.hesapla` | `NetAgirlikHesaplayiciTest.dusumlerAyniTabandan_zincirlemeDegil`, `kabulOrnegi_gi05` | Kalite ekranı, depo girişi |
+| Düşüm (kg) ≠ kesinti (TL) | Sözlük, [K16](KARARLAR.md#k16) | `Agirlik` / `Para` ayrı tipler | Derleyici: `Agirlik` ile `Para` toplanamaz | — |
+| Dara brütten büyükse fiş yok | Gİ-22 | `NetAgirlikHesaplayici.tartimNeti` | `KantarTartimiTest.gi22_daraBruttenBuyukseFisKaydedilmez` | — |
+| Fiyat: teslim (tartım) gününün, sınıfın fiyatı; yoksa hesap yok | [S7](BELIRSIZLIK_KAYDI.md#s7), Gİ-10 | `FiyatBelirlemeKurali.fiyatGunu`, `sec` | `FiyatBelirlemeKuraliTest.kabulOrnegi_gi10_…`, `teslimGunuFiyatYoksa_hesapYapilmaz_oncekiGuneBakilmaz` | TASLAK VERİ de bu kurala göre (bkz. Prova 3) |
+| Fiş tutarı bir kez yuvarlanır, sonra sabit | [K37](KARARLAR.md#k37), Gİ-11 | `BirimFiyat.tutar`, `FisFiyatlandirma` | `FisFiyatlandirmaTest.kabulOrnegi_gi11_…` | — |
+| Kesinti brüt üzerinden, tür başına bir kez, ödeme gününün oranı | [S8](BELIRSIZLIK_KAYDI.md#s8), [S14](BELIRSIZLIK_KAYDI.md#s14), Gİ-14 | `KesintiHesaplayici.hesapla` | `KesintiHesaplayiciTest.kabulOrnegi_gi14_…`, `herKesintiBruttenHesaplanir_zincirlemeDegil` | Ödeme, kesinti özeti raporu |
+| Kesinti türü/oranı koda yazılmaz | [K14](KARARLAR.md#k14) | `KesintiParametresiGirisi` (kayıttan okunur) | `AvansKesintiControllerTest.kabulOrnegi_gi13_…` | Bkz. Prova 4 |
+| Kesinti avanstan **önce** | [S10](BELIRSIZLIK_KAYDI.md#s10) | `OdemeHesaplayici.hesapla` (sıra) | `OdemeHesaplayiciTest.kesintiAvanstanOnce_brutUzerinden` | Bkz. Prova 1 |
+| Avans en eskisinden mahsup; aynı gün küçük numara önce | [S10](BELIRSIZLIK_KAYDI.md#s10) | `OdemeHesaplayici.hesapla` (sıralama) | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, `ayniGunAvanslar_kucukNumaraOnce` | — |
+| Net ödeme eksi olmaz; kalan avans sonraki ödemeye kalır | [S10](BELIRSIZLIK_KAYDI.md#s10), Gİ-16 | `OdemeHesaplayici.hesapla` | `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_…` | — |
+| Bir fiş iki kez ödenmez | Gİ-17 | `UreticiOdemesi` + `odeme_fisi.fis_id UNIQUE` | `UreticiOdemesiTest.kabulOrnegi_gi17_…`, `KayitlarSozlesmeTest` | — |
+| Fiş durumları yalnızca bir sonrakine | [K35](KARARLAR.md#k35), [S24](BELIRSIZLIK_KAYDI.md#s24) | `FisDurumGecisi.gecir` | `FisDurumGecisiTest.gecersizGecisReddedilir` | Bkz. Prova 5 |
+| Depoya giriş: kalite kaydında, kesin net, tarih = teslim günü | [K40](KARARLAR.md#k40), [S4](BELIRSIZLIK_KAYDI.md#s4) | `KaliteSiniflandirma.kaydet` | `KaliteSiniflandirmaTest.depoGirisTarihi_analizGunuDegilTeslimGunu` | Stok ekranı, günlük alım raporu |
+| Çok kayda yazan iş tek işlemde | [K43](KARARLAR.md#k43) | `ICalismaBirimi.tekIslemde` (3 iş akışı) | `IslemSayaci` kontrolleri, `KayitlarSozlesmeTest` (yarım ödeme geri alınır) | — |
+| Rapor: kayıt kendi günüyle döneme girer; "yok" ≠ 0 | [S30](BELIRSIZLIK_KAYDI.md#s30), [K41](KARARLAR.md#k41) | `Donem`, `…Hesaplayici` (rapor) | `RaporHesaplayicilariTest.alimToplami_olmayanDegerSifirSayilmaz_ayriSayilir` | — |
+| TC kimlik no kontrol haneleri, IBAN mod-97 | [K34](KARARLAR.md#k34), [S21](BELIRSIZLIK_KAYDI.md#s21) | `KimlikNo.ayristir`, `Iban.ayristir` | `KimlikNoTest`, `IbanTest` | Dışarıya maskeli (`UreticiYaniti`) |
+| Saat tek yerden (Türkiye saati) | [K7](KARARLAR.md#k7), [S16](BELIRSIZLIK_KAYDI.md#s16) | `Yapilandirma.saat` | Testler sabit `Clock` verir | — |
+| Örnek veri yalnızca boş veritabanına | [K43](KARARLAR.md#k43) | `api/…/ortak/TaslakVeriKarari` | `KaliciVeritabaniTest` | — |
+
+Bütün bekleyen varsayımlar ve tek yerleri:
+[Kararlar → Bekleyen VARSAYIMlar](KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde).
+
+---
+
+## 3. Değişiklik provaları
+
+Her prova **gerçekten uygulandı**, tüm testler (`mvnw verify`) çalıştırıldı,
+kırılanlar aşağıya yazıldı ve değişiklik geri alındı (2026-12-18). Bu yüzden
+"hangi testler kırılır?" sorusunun cevabı tahmin değil, ölçümdür.
+
+**Önemli fikir:** Bir değişiklikten sonra kırılan test bir hata değildir; eski
+kararın yazılı kanıtıdır. Kural değişince o test, karar kaydı (K) ve
+belirsizlik kaydı (S) **birlikte** güncellenir. Hiçbir testin kırılmaması ise
+bazen iyi değil, tehlikeli bir işarettir (bkz. Prova 5).
+
+Her provada izlenecek sıra:
+
+1. Talebi Belirsizlik Kaydı'ndaki ilgili S kaydıyla eşleştir (hangi VARSAYIM değişiyor?).
+2. Karar haritasından tek yeri bul, yalnızca orayı değiştir.
+3. `mvnw verify` çalıştır; kırılan testleri oku, yeni kurala göre güncelle (kabul örneğini değiştirmek için müşteriden yeni örnek iste).
+4. `KARARLAR.md` (yeni K ya da eskisine not) ve S kaydının durumunu güncelle.
+
+### Prova 1 — "Kesinti, avans düşüldükten sonraki tutardan alınsın"
+
+- **Değişen VARSAYIM:** [S10](BELIRSIZLIK_KAYDI.md#s10) (kesinti matrahı ve sıra).
+- **Dokunulan yer:** yalnızca `OdemeHesaplayici.hesapla`. `KesintiHesaplayici.hesapla(brut, …)` çağrısı mahsuptan sonraya taşınır ve `kalanAlacak` ile çağrılır.
+- **Kırılan testler (2):**
+  - `OdemeHesaplayiciTest.kesintiAvanstanOnce_brutUzerinden`
+  - `OdemeHesaplayiciTest.kabulOrnegi_gi15_zincir_satirlarToplamiNetOdemeyeKurusuKurusunaEsit`
+- **Kırılmayan ama dikkat:** `KesintiHesaplayiciTest` kırılmaz, çünkü hesaplayıcının kendisi değişmedi, yalnızca ona verilen taban değişti. Kesinti özeti raporu yeni tabanı kendiliğinden kullanır.
+- **Sorulacak:** Avans net alacaktan büyükse kesinti sıfır mı olur? (Stopaj yasal olarak brütten olabilir — müşteriye/mali müşavire danışılmalı.)
+
+### Prova 2 — "Yuvarlama aşağı (kuruş kesilerek) yapılsın"
+
+- **Değişen VARSAYIM:** [S9](BELIRSIZLIK_KAYDI.md#s9).
+- **Dokunulan yer:** tek satır: `Para.YUVARLAMA_KURALI = RoundingMode.DOWN`.
+- **Kırılan testler (9 durum, 4 test):**
+  - `ParaTest.yuvarla_yarimKurusuSifirdanUzagaYuvarlar` (4 örnek)
+  - `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar` (2 örnek)
+  - `BirimFiyatTest.tutar_fisTutariniKurusaBirKezYuvarlar` (2 örnek; örn. 35246,69 → 35246,68)
+  - `FisFiyatlandirmaTest.kabulOrnegi_gi11_…`
+- **Neden bu kadar kolay:** Yuvarlama tek yerde ([K5](KARARLAR.md#k5), [K20](KARARLAR.md#k20)). Parayı yuvarlayan başka satır yok. (`Agirlik`'ın kilogram için kendi yuvarlaması var: `Agirlik.YUVARLAMA_KURALI`, [S5](BELIRSIZLIK_KAYDI.md#s5); para kuralı değişse de o etkilenmez.)
+
+### Prova 3 — "Fiyat teslim gününe değil, fiyatlandırma gününe göre alınsın"
+
+- **Değişen VARSAYIM:** [S7](BELIRSIZLIK_KAYDI.md#s7) (Gİ-10'u tersine çevirir).
+- **Dokunulan yerler:** `FiyatBelirlemeKurali.fiyatGunu`/`sec` ve `FisFiyatlandirma` (hangi günün fiyatlarının okunacağı).
+- **Kırılan testler:** cekirdek'te 7 (`FiyatBelirlemeKuraliTest` 3, `FisFiyatlandirmaTest` 4) ve **API'nin 37 testinin tamamı**.
+- **Neden API'nin hepsi?** Uygulama açılırken `api/…/fiyat/TaslakFiyatlar` örnek fişleri geçmiş günlerin fiyatlarıyla fiyatlandırıyor. Yeni kuralda bugünün fiyatı aranır, bulunamaz, açılış durur. Ders: **örnek veri de iş kuralına bağlıdır**; kural değişince TASLAK VERİ de güncellenir.
+- **Sorulacak:** Fiyatı girilmemiş günde fiyatlandırma yapılırsa ne olur? Daha önce fiyatlanmış fişler yeniden hesaplanır mı? ([S26](BELIRSIZLIK_KAYDI.md#s26): fiyat sabitlenir.)
+
+### Prova 4 — "Yeni bir kesinti türü eklensin (örn. Bağ-Kur %1,5)"
+
+- **Kod değişikliği: yok.** Kesinti türleri parametre kayıtlarıdır ([K14](KARARLAR.md#k14)). Avans ve Kesinti ekranındaki "Kesinti oranları" formundan tür, oran ve başlangıç tarihi girilir.
+- **Kanıt:** `AvansKesintiControllerTest.kabulOrnegi_gi13_cakismaReddedilir_bitirSonraYeniOran` tam olarak bunu yapar: Bağ-Kur'u ekler, 1000 TL'lik önizlemede toplam kesintinin 38,00 TL olduğunu görür.
+- **Savunmada söylenecek:** Değişkenlik zorluğu için tasarımın kazancı budur; en sık değişecek şey (oranlar) koddan çıkarıldı.
+
+### Prova 5 — "Fiş iptal edilebilsin"
+
+- **Denenen:** `FisDurumu` sonuna `IPTAL` eklendi.
+- **Kırılan test: hiçbiri** (224 + 18 + 37 geçti). Bu iyi haber değil:
+  - `FisDurumGecisi.gecir` "yalnızca bir sonraki durum" kuralını sıra numarasıyla (`ordinal() + 1`) uygular. `IPTAL` sona eklenince **"Ödemeye Hazır" → "İptal" geçişi kendiliğinden geçerli olur**; ödenmiş bir fiş iptal edilebilir hâle gelir. Başka durumlardan iptal ise mümkün olmaz.
+  - `UreticiOdemesi.odemeyeGirmeyenFisler` ve `StokHesaplayici` durumları sırayla karşılaştırır (`compareTo`); iptal fişi "Fiyatlandı"dan ileride sayılır.
+  - Depoya girmiş fıstık stoktan düşmez.
+  - Arayüzde `arayuz/src/tipler.ts` (`FisDurumu`) ve `bilesenler/FisDurumAkisi.tsx` (`SIRA`) bu durumu bilmez.
+  - Veritabanında `fis_durum_kaydi.durum` serbest metindir; kısıt yok, sorun çıkmaz.
+- **Yapılması gereken:** Önce sorular (yeni S kaydı): Hangi durumlardan iptal edilebilir? Ödenmiş fiş iptal edilirse ödeme ne olur? Depo girişi geri alınır mı? Sonra `FisDurumGecisi`'ne iptal için ayrı bir kural, ona test, stok ve ödeme süzgeçleri, arayüz tipleri.
+- **Savunmada söylenecek:** "Testler geçti" değişikliğin doğru olduğunu göstermez; yeni davranışı kimse test etmiyordur. Görünmezlik zorluğunun canlı örneği.
+
+---
+
+## 4. Brooks'un beş zorluğu: kanıt nerede?
+
+Kendi cümlelerinizle anlatmak için işaretler:
+
+- **Karmaşıklık** (gereksinim çıkarma)
+  - [Gereksinimler](GEREKSINIMLER.md): Gİ kabul örnekleri, her biri bir testin adında (`kabulOrnegi_gi…`).
+  - [Belirsizlik Kaydı](BELIRSIZLIK_KAYDI.md): 6 türde S kayıtları, senaryo soruları.
+  - Hesap zinciri tek akışa bölündü ([K16](KARARLAR.md#k16)); her halka ayrı hesaplayıcı.
+- **Uyum** (dış kurallar, sabit sözleşme)
+  - Değer tipleri dış kuralları içine alır: `KimlikNo` (TC kontrol haneleri), `Iban` (mod-97), `Telefon`.
+  - Hata sözleşmesi tek biçim: `{kod, mesaj, alan}`, 422/400 ([K33](KARARLAR.md#k33)); kodlar sabit `IsKuraliKodu`.
+  - `KayitlarSozlesmeTest`: arayüz sözleşmesini her uygulamaya dayatır.
+- **Değişkenlik** (Hafta 11)
+  - Varsayımlar tek yerde: [Bekleyen VARSAYIMlar](KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde).
+  - Parametreler koddan dışarıda: kesinti oranları, kalite sınıfları, günlük fiyat.
+  - Bölüm 3'teki provalar: tek satırdan (Prova 2) sıfır satıra (Prova 4).
+  - Bellekten SQLite'a geçişte `cekirdek`'in iş kuralları hiç değişmedi ([K43](KARARLAR.md#k43)).
+- **Görünmezlik** (gizli kabul testleri)
+  - Her ekranın "Kurallar / Parametreler" paneli: uygulanan kuralı ve VARSAYIM/AÇIK etiketini gösterir.
+  - Kayıt yapan her işlem `IslemOzeti` döner, İşlem Günlüğü'ne düşer.
+  - "Yok" ≠ 0 kuralı: veri olmayan yerde "—", sıfır değil.
+  - Fiş durum akışı (`FisDurumAkisi`) ve bu belgeler uygulamanın içinde.
+- **Sorumluluk** (Naur, canlı değişiklik)
+  - Her karar gerekçesiyle ve tarihiyle [Kararlar](KARARLAR.md)'da.
+  - Kural bozma denemeleri: her adımda kuralları bilerek bozup testlerin yakaladığı gösterildi.
+  - Bu rehber: canlı değişiklikte nereye dokunulacağı.
+
+---
+
+## 5. Komut kartı
+
+Proje kökünde (PowerShell), Maven kurulu olmasa da çalışır:
+
+Tüm modülleri derle, tüm testleri çalıştır:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+Yalnızca iş kuralları (en hızlısı, canlı değişiklikte bunu kullanın):
+
+```powershell
+.\mvnw.cmd -pl cekirdek test
+```
+
+Tek test sınıfı:
+
+```powershell
+.\mvnw.cmd -pl cekirdek test "-Dtest=OdemeHesaplayiciTest"
+```
+
+API'nin tek test sınıfı (önce `cekirdek` ve `veri` derlenir):
+
+```powershell
+.\mvnw.cmd -pl api -am test "-Dtest=OdemeControllerTest" "-Dsurefire.failIfNoSpecifiedTests=false"
+```
+
+Uygulamayı başlat (api 8080 + arayüz http://localhost:5173):
+
+```powershell
+npm run gelistir
+```
+
+Veritabanını sıfırla (uygulama kapalıyken; açılışta TASLAK VERİ yeniden yüklenir):
+
+```powershell
+Remove-Item siirtfistik.db*
+```
+
+Son değişiklikleri geri al (commit edilmemiş her şeyi siler — dikkat):
+
+```powershell
+git checkout -- .
+```
+
+---
+
+## 6. Kendini sınama soruları
+
+Cevaplar yazılı değil; yalnızca cevabın nerede bulunacağı gösterilir.
+
+| # | Soru | Bakılacak yer |
+|---|---|---|
+| 1 | Para neden `double` değil? Örnek verebilir misiniz? | `ParaTest.toplamaKayanNoktaHatasiYapmaz`, [K1](KARARLAR.md#k1) |
+| 2 | Yuvarlama kaç yerde yapılıyor, neden? | `Para.yuvarla`, [K20](KARARLAR.md#k20), [S9](BELIRSIZLIK_KAYDI.md#s9) |
+| 3 | Düşüm ile kesinti farkı ne? Kodda nasıl karıştırılmaz? | Sözlük (CLAUDE.md), `Agirlik` / `Para` |
+| 4 | Nem ve yabancı madde neden zincirleme düşülmüyor? | `NetAgirlikHesaplayiciTest.dusumlerAyniTabandan_zincirlemeDegil`, [S4](BELIRSIZLIK_KAYDI.md#s4) |
+| 5 | Gece tartılıp ertesi gün analiz edilen fişe hangi günün fiyatı uygulanır? | `FiyatBelirlemeKuraliTest.geceTartilipErtesiGunAnalizEdilen_tartimGunununFiyatiniAlir` |
+| 6 | Avans net alacaktan büyükse ne olur? | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, [S10](BELIRSIZLIK_KAYDI.md#s10) |
+| 7 | Bir fiş iki kez ödenebilir mi? Kaç katmanda engelleniyor? | `UreticiOdemesi`, `sema.sql` (`odeme_fisi`), `KayitlarSozlesmeTest` |
+| 8 | Ödeme kaydı yarıda hata verirse veritabanında ne kalır? | `ICalismaBirimi`, `KayitlarSozlesmeTest` (yarım ödeme), [K43](KARARLAR.md#k43) |
+| 9 | Testler neden `LocalDate.now()` kullanmıyor? | [K7](KARARLAR.md#k7), `Yapilandirma.saat` |
+| 10 | `cekirdek` neden Spring'i tanımıyor? Ne kazandırıyor? | Bölüm 1, [K12](KARARLAR.md#k12) |
+| 11 | Arayüz bir toplamı kendisi hesaplasaydı ne sorun olurdu? | [K32](KARARLAR.md#k32) |
+| 12 | VARSAYIM ile AÇIK farkı ne? Birer örnek gösterin. | [K26](KARARLAR.md#k26), [S12](BELIRSIZLIK_KAYDI.md#s12), [S17](BELIRSIZLIK_KAYDI.md#s17) |
+| 13 | Günlük alım raporunda fiyatı olmayan gün neden "0,00 TL" değil? | [K41](KARARLAR.md#k41), `RaporHesaplayicilariTest.alimToplami_…` |
+| 14 | Yeni kesinti türü için kaç satır kod gerekir? | Prova 4 |
+| 15 | Fiş iptali eklense testler neden yine geçer, neden bu tehlikelidir? | Prova 5 |

@@ -102,6 +102,7 @@ modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 - `veri` — `sqlite/` (`Sqlite...Kayitlari` ×10, `SqliteVeritabani` bağlantı + şema, `SqliteCalismaBirimi`, `SqliteZaman`, `KimlikSayaci`; şema `resources/siirtfistik/veri/sema.sql`; K43)
 - `api` — Spring Boot uygulaması (`ApiUygulamasi`); `ortak/` (yapılandırma ve veritabanı yeri, hata yanıtı, işlem özeti/günlüğü, `TaslakVeriKarari`: örnekler yalnızca boş veritabanına), modül başına paket (`uretici/`, `kantar/`, `kalite/`, `fiyat/`, `avanskesinti/`, `odeme/`, `depo/`, `rapor/`: controller, istek/yanıt DTO'ları, TASLAK veri)
 - `arayuz/` — React + TypeScript + Tailwind (Maven modülü değil): `src/moduller.ts` (sekme listesi), `src/tipler.ts` (model tipleri), `src/api.ts` (API çağrıları, hata biçimi), `src/bicim.ts` (sayı/zaman gösterimi, hesap yok), `src/bilesenler/` (`Etiket`, `FormAlani`, `IslemOzetiPaneli`, `FisDurumAkisi`), `src/sayfalar/` (`UreticiSayfasi`, `KantarSayfasi`, `KaliteSayfasi`, `FiyatSayfasi`, `AvansKesintiSayfasi`, `OdemeSayfasi`, `DepoSayfasi`, `RaporSayfasi`, `KayitSayfasi` (docs/*.md gösterimi, K42) …)
+- `docs/` — gereksinim belgeleri (tek kaynak, K25) ve `SAVUNMA_REHBERI.md` (kural haritası, değişiklik provaları, komut kartı)
 - `araclar/api-baslat.mjs` — `npm run gelistir` için api başlatıcı
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …); `KayitlarSozlesmeTest` kayıt sınıflarının sözleşmesi (SQLite); `KaliciVeritabaniTest` kapat-aç kalıcılığı
 

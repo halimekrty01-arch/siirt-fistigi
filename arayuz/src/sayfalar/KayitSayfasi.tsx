@@ -30,6 +30,7 @@ const SIRA: { ad: string; baslik: string }[] = [
   { ad: 'ONCELIKLENDIRME', baslik: 'Önceliklendirme' },
   { ad: 'PAYDASLAR', baslik: 'Paydaşlar' },
   { ad: 'VERI_MODELI', baslik: 'Veri Modeli' },
+  { ad: 'SAVUNMA_REHBERI', baslik: 'Savunma Rehberi' },
 ];
 
 const BELGELER: { ad: string; baslik: string; metin: string }[] = (() => {
