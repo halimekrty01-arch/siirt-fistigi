@@ -75,6 +75,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar, `RaporHazirlama`, yazma yok); kayıt kendi günüyle döneme girer (S30); "yok" ≠ 0; ekran + yazdırma, CSV/PDF AÇIK. |
 | K42 | Belge ekranı (`KayitSayfasi`): `docs/*.md` Vite ile okunur (kopya yok), `react-markdown` + `remark-gfm`; etiketler rozet, `#s30` gibi kısa adresler. |
 | K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; sütunlar tam sayı (kuruş/gram/baz puan/kuruş-kg) değer tiplerinin dönüşümleriyle; `sema.sql`; `ICalismaBirimi` tek işlem; `kimlik_sayaci`. |
+| K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); iş soruları `FisDurumu`'nda (`kantardaBekliyor`, `fiyatBekliyor`); sıraya (`ordinal`/`compareTo`) dayanan karar yok; bekçi test eksik satırı yakalar. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 

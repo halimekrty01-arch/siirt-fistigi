@@ -208,6 +208,17 @@ class UreticiOdemesiTest {
         assertEquals(IsKuraliKodu.ODENECEK_FIS_YOK, hata(() -> akis.kaydet(1)));
     }
 
+    /** Ekrandaki "bu ödemeye girmeyen fişler" listesi: yalnızca fiyatını bekleyenler (K44). */
+    @Test
+    void odemeyeGirmeyenFisler_yalnizcaFiyatBekleyenler() {
+        fis(1, FisDurumu.FIYATLANDI, "100.00");
+        fis(2, FisDurumu.KALITE_BELIRLENDI, null);
+        fis(3, FisDurumu.TARTILDI, null);
+        fis(4, FisDurumu.ODEMEYE_HAZIR, "50.00");
+
+        assertEquals(List.of(2L, 3L), akis.odemeyeGirmeyenFisler(1).stream().map(KantarFisi::id).toList());
+    }
+
     @Test
     void olmayanUretici() {
         assertEquals(IsKuraliKodu.URETICI_BULUNAMADI, hata(() -> akis.onizle(9)));

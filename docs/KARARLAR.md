@@ -57,6 +57,7 @@ açıklayıp canlı değiştirebilmek).
 | K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
 | K42 | Gereksinim ve Belirsizlik Kaydı ekranı `docs/*.md`'yi Vite ile derlemede okur (kopya yok, API'siz); Markdown `react-markdown` + `remark-gfm`; etiketler rozet, S/K/Gİ başlıkları kısa adres; sayfa ayrı parça | Görünmezlik, Sorumluluk | 2026-12-18 | Geçerli |
 | K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
+| K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); durumların iş soruları (`kantardaBekliyor`, `fiyatBekliyor`) `FisDurumu` yapıcısında; yazılış sırasına (`ordinal`/`compareTo`) dayanan karar yok; bekçi test | Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -910,6 +911,34 @@ açıklayıp canlı değiştirebilmek).
   kurulumu ve yedekleme AÇIK. Şema değişikliği (sürümlü göç) aracı yok; ilk
   şema değişikliğinde karar verilecek.
 - **Brooks:** Görünmezlik, Sorumluluk, Değişkenlik.
+- **Tarih:** 2026-12-18
+
+### K44 — Fiş durum geçişleri açık tablo
+- **Karar:**
+  - Hangi durumdan hangisine geçilebileceği `FisDurumGecisi.GECISLER`
+    tablosunda tek tek yazılır; `gecir` yalnızca bu tabloya bakar. Bugünkü
+    akış değişmedi: Tartıldı → Kalite Bekliyor → Kalite Belirlendi →
+    Fiyatlandı → Ödemeye Hazır (S24).
+  - Durumların iki iş sorusu `FisDurumu`'nun yapıcısında açıkça cevaplanır:
+    `kantardaBekliyor()` (stokta "kantarda bekleyen", `StokHesaplayici`) ve
+    `fiyatBekliyor()` (ödemeye giremez, `UreticiOdemesi.odemeyeGirmeyenFisler`).
+  - Durumların yazılış sırasına (`ordinal`, `compareTo`) dayanan iş kararı
+    yoktur.
+  - Bekçiler: yeni durum eklenip soruları cevaplanmazsa **derleme** durur;
+    geçiş tablosuna satırı yazılmazsa `FisDurumGecisiTest.herDurumunGecisSatiriVar`
+    kırılır.
+- **Gerekçe:** Savunma rehberindeki Prova 5'te `IPTAL` sona eklendiğinde hiçbir
+  test kırılmadı; sıra numarasına dayanan kural yüzünden "Ödemeye Hazır →
+  İptal" geçişi sessizce geçerli oldu, stok ve ödeme süzgeçleri iptal fişini
+  "en ileri durum" saydı. Kural sıradan değil tablodan okununca yeni bir
+  durumun anlamı açıkça yazılmak zorunda kalır. Aynı denemede ödeme
+  süzgecinin içeriğini hiçbir testin denetlemediği görüldü;
+  `UreticiOdemesiTest.odemeyeGirmeyenFisler_yalnizcaFiyatBekleyenler` eklendi.
+- **AÇIK:** İptal ve düzeltmenin kendisi (hangi durumdan, ödeme ve depo
+  girişine etkisi) S24 ve S20'de açık kalır; bu karar yalnızca güvenle
+  eklenebilmesini sağlar.
+- **Brooks:** Görünmezlik (sessiz hata görünür oldu), Değişkenlik (Hafta 11'de
+  durum eklemek güvenli).
 - **Tarih:** 2026-12-18
 
 ## Bekleyen VARSAYIMlar (kodda tek yerde)

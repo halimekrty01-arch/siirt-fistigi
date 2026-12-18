@@ -70,7 +70,7 @@ public final class UreticiOdemesi {
     /** Henüz fiyatlandırılmamış (kalite ya da fiyat bekleyen) fişler: bu ödemeye girmez, bekler. */
     public List<KantarFisi> odemeyeGirmeyenFisler(long ureticiId) {
         return fisler.ureticininFisleri(ureticiId).stream()
-                .filter(f -> f.durum().compareTo(FisDurumu.FIYATLANDI) < 0)
+                .filter(f -> f.durum().fiyatBekliyor())
                 .toList();
     }
 

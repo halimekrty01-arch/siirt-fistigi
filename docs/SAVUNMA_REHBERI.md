@@ -63,7 +63,8 @@ burada seçilir.
 | Avans en eskisinden mahsup; aynı gün küçük numara önce | [S10](BELIRSIZLIK_KAYDI.md#s10) | `OdemeHesaplayici.hesapla` (sıralama) | `OdemeHesaplayiciTest.kabulOrnegi_gi16_…`, `ayniGunAvanslar_kucukNumaraOnce` | — |
 | Net ödeme eksi olmaz; kalan avans sonraki ödemeye kalır | [S10](BELIRSIZLIK_KAYDI.md#s10), Gİ-16 | `OdemeHesaplayici.hesapla` | `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_…` | — |
 | Bir fiş iki kez ödenmez | Gİ-17 | `UreticiOdemesi` + `odeme_fisi.fis_id UNIQUE` | `UreticiOdemesiTest.kabulOrnegi_gi17_…`, `KayitlarSozlesmeTest` | — |
-| Fiş durumları yalnızca bir sonrakine | [K35](KARARLAR.md#k35), [S24](BELIRSIZLIK_KAYDI.md#s24) | `FisDurumGecisi.gecir` | `FisDurumGecisiTest.gecersizGecisReddedilir` | Bkz. Prova 5 |
+| Fiş durumları yalnızca tablodaki geçişler | [K35](KARARLAR.md#k35), [K44](KARARLAR.md#k44), [S24](BELIRSIZLIK_KAYDI.md#s24) | `FisDurumGecisi.GECISLER`, `gecir` | `FisDurumGecisiTest.gecersizGecisReddedilir`, `gecisTablosu`, `herDurumunGecisSatiriVar` | Bkz. Prova 5 |
+| "Kantarda bekliyor mu?", "Fiyat bekliyor mu?" | [K44](KARARLAR.md#k44) | `FisDurumu.kantardaBekliyor`, `fiyatBekliyor` | `FisDurumuTest.durumSorulari`, `UreticiOdemesiTest.odemeyeGirmeyenFisler_yalnizcaFiyatBekleyenler` | Stok ekranı, ödeme ekranı |
 | Depoya giriş: kalite kaydında, kesin net, tarih = teslim günü | [K40](KARARLAR.md#k40), [S4](BELIRSIZLIK_KAYDI.md#s4) | `KaliteSiniflandirma.kaydet` | `KaliteSiniflandirmaTest.depoGirisTarihi_analizGunuDegilTeslimGunu` | Stok ekranı, günlük alım raporu |
 | Çok kayda yazan iş tek işlemde | [K43](KARARLAR.md#k43) | `ICalismaBirimi.tekIslemde` (3 iş akışı) | `IslemSayaci` kontrolleri, `KayitlarSozlesmeTest` (yarım ödeme geri alınır) | — |
 | Rapor: kayıt kendi günüyle döneme girer; "yok" ≠ 0 | [S30](BELIRSIZLIK_KAYDI.md#s30), [K41](KARARLAR.md#k41) | `Donem`, `…Hesaplayici` (rapor) | `RaporHesaplayicilariTest.alimToplami_olmayanDegerSifirSayilmaz_ayriSayilir` | — |
@@ -131,14 +132,24 @@ Her provada izlenecek sıra:
 
 ### Prova 5 — "Fiş iptal edilebilsin"
 
-- **Denenen:** `FisDurumu` sonuna `IPTAL` eklendi.
+> **Giderildi — [K44](KARARLAR.md#k44) (2026-12-18).** Aşağıdaki ilk ölçüm,
+> zayıflığı nasıl bulduğumuzu anlatmak için korunuyor. Prova K44'ten sonra
+> tekrarlandı:
+> - `IPTAL(false, false)` eklenip geçiş tablosuna yazılmayınca
+>   `FisDurumGecisiTest.herDurumunGecisSatiriVar` kırılıyor.
+> - `IPTAL` iki soruyu cevaplamadan (`IPTAL,`) eklenince derleme duruyor.
+>
+> İptalin kendisi (hangi durumdan, ödeme ve depoya etkisi) hâlâ **AÇIK**
+> ([S24](BELIRSIZLIK_KAYDI.md#s24)).
+
+- **Denenen (K44'ten önce):** `FisDurumu` sonuna `IPTAL` eklendi.
 - **Kırılan test: hiçbiri** (224 + 18 + 37 geçti). Bu iyi haber değil:
   - `FisDurumGecisi.gecir` "yalnızca bir sonraki durum" kuralını sıra numarasıyla (`ordinal() + 1`) uygular. `IPTAL` sona eklenince **"Ödemeye Hazır" → "İptal" geçişi kendiliğinden geçerli olur**; ödenmiş bir fiş iptal edilebilir hâle gelir. Başka durumlardan iptal ise mümkün olmaz.
   - `UreticiOdemesi.odemeyeGirmeyenFisler` ve `StokHesaplayici` durumları sırayla karşılaştırır (`compareTo`); iptal fişi "Fiyatlandı"dan ileride sayılır.
   - Depoya girmiş fıstık stoktan düşmez.
   - Arayüzde `arayuz/src/tipler.ts` (`FisDurumu`) ve `bilesenler/FisDurumAkisi.tsx` (`SIRA`) bu durumu bilmez.
   - Veritabanında `fis_durum_kaydi.durum` serbest metindir; kısıt yok, sorun çıkmaz.
-- **Yapılması gereken:** Önce sorular (yeni S kaydı): Hangi durumlardan iptal edilebilir? Ödenmiş fiş iptal edilirse ödeme ne olur? Depo girişi geri alınır mı? Sonra `FisDurumGecisi`'ne iptal için ayrı bir kural, ona test, stok ve ödeme süzgeçleri, arayüz tipleri.
+- **Yapılması gereken (iptal istenirse, K44'ten sonra):** Önce sorular: Hangi durumlardan iptal edilebilir? Ödenmiş fiş iptal edilirse ödeme ne olur? Depo girişi geri alınır mı? Sonra `FisDurumu`'na `IPTAL(…, …)` (iki soru cevaplanır), `FisDurumGecisi.GECISLER`'e iptalin geçiş satırları, testleri, arayüz tipleri (`tipler.ts`, `FisDurumAkisi.tsx`).
 - **Savunmada söylenecek:** "Testler geçti" değişikliğin doğru olduğunu göstermez; yeni davranışı kimse test etmiyordur. Görünmezlik zorluğunun canlı örneği.
 
 ---
@@ -240,4 +251,4 @@ Cevaplar yazılı değil; yalnızca cevabın nerede bulunacağı gösterilir.
 | 12 | VARSAYIM ile AÇIK farkı ne? Birer örnek gösterin. | [K26](KARARLAR.md#k26), [S12](BELIRSIZLIK_KAYDI.md#s12), [S17](BELIRSIZLIK_KAYDI.md#s17) |
 | 13 | Günlük alım raporunda fiyatı olmayan gün neden "0,00 TL" değil? | [K41](KARARLAR.md#k41), `RaporHesaplayicilariTest.alimToplami_…` |
 | 14 | Yeni kesinti türü için kaç satır kod gerekir? | Prova 4 |
-| 15 | Fiş iptali eklense testler neden yine geçer, neden bu tehlikelidir? | Prova 5 |
+| 15 | Fiş iptali eklense K44'ten önce testler neden geçiyordu, şimdi ne durduruyor? | Prova 5, [K44](KARARLAR.md#k44) |

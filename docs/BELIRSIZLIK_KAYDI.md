@@ -536,6 +536,9 @@ kural değiştirilir ve testi güncellenir.
   Belirlendi"** durumu eklendi (Kalite Bekliyor → Kalite Belirlendi →
   Fiyatlandı); kalite analizi girilince fiş bu duruma geçer. Analiz bir kez
   girilir; yanlış girilen analizin düzeltilmesi AÇIK.
+  K44 (2026-12-18): geçişler artık durum sırasından değil açık tablodan
+  okunuyor; yeni bir durum (örn. iptal) eklenirse geçişleri ve stok/ödeme
+  anlamı açıkça yazılmak zorunda. İptal ve düzeltme kuralı hâlâ AÇIK.
 - **Etkilediği yer:** `FisDurumu`, `FisDurumGecisi`, `KantarTartimi`, kantar ve kalite ekranları, GİO-08.
 
 ### S25 — Araç plakası / parti numarası

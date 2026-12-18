@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -15,7 +17,7 @@ import siirtfistik.cekirdek.model.DurumKaydi;
 import siirtfistik.cekirdek.model.FisDurumu;
 import siirtfistik.cekirdek.model.KantarFisi;
 
-/** Fiş yalnızca bir sonraki duruma ilerler (VARSAYIM S24, K35). */
+/** Fiş yalnızca geçiş tablosundaki durumlara ilerler (VARSAYIM S24, K35, K44). */
 class FisDurumGecisiTest {
 
     private static final LocalDateTime T0 = LocalDateTime.of(2026, 9, 10, 9, 0);
@@ -51,5 +53,30 @@ class FisDurumGecisiTest {
         IsKuraliIhlali ihlal = assertThrows(IsKuraliIhlali.class,
                 () -> FisDurumGecisi.gecir(fis(simdiki), hedef, T0));
         assertEquals(IsKuraliKodu.DURUM_GECISI_GECERSIZ, ihlal.kod());
+    }
+
+    /**
+     * Bekçi (K44): {@link FisDurumu}'ndaki her durumun geçiş tablosunda bir
+     * satırı olmalı. Yeni bir durum eklenip geçişleri yazılmazsa bu test kırılır;
+     * durum sessizce "en ileri durum" sayılmaz.
+     */
+    @Test
+    void herDurumunGecisSatiriVar() {
+        assertEquals(EnumSet.allOf(FisDurumu.class), FisDurumGecisi.tanimliDurumlar(),
+                "Geçiş tablosunda satırı olmayan durum var: FisDurumGecisi.GECISLER'e ekleyin.");
+    }
+
+    /** Bugünkü akışın tamamı (S24): her durumdan tam olarak gidilebilecekler. */
+    @ParameterizedTest
+    @CsvSource({
+        "TARTILDI,          KALITE_BEKLIYOR",
+        "KALITE_BEKLIYOR,   KALITE_BELIRLENDI",
+        "KALITE_BELIRLENDI, FIYATLANDI",
+        "FIYATLANDI,        ODEMEYE_HAZIR",
+        "ODEMEYE_HAZIR,     ",
+    })
+    void gecisTablosu(FisDurumu simdiki, FisDurumu hedef) {
+        Set<FisDurumu> beklenen = hedef == null ? Set.of() : Set.of(hedef);
+        assertEquals(beklenen, FisDurumGecisi.gecilebilecekler(simdiki));
     }
 }

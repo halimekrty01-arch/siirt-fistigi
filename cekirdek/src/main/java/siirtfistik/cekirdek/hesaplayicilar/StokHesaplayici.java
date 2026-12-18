@@ -8,7 +8,6 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 import siirtfistik.cekirdek.degerler.Agirlik;
 import siirtfistik.cekirdek.model.DepoGirisi;
-import siirtfistik.cekirdek.model.FisDurumu;
 import siirtfistik.cekirdek.model.KantarFisi;
 
 /**
@@ -42,7 +41,7 @@ public final class StokHesaplayici {
         Agirlik toplam = Agirlik.hepsiniTopla(siniflar.stream().map(SinifStoku::miktar).toList());
 
         List<KantarFisi> bekleyen = fisler.stream()
-                .filter(f -> f.durum().compareTo(FisDurumu.KALITE_BELIRLENDI) < 0)
+                .filter(f -> f.durum().kantardaBekliyor())
                 .filter(f -> !f.tartimZamani().toLocalDate().isAfter(tarih))
                 .toList();
         Agirlik bekleyenToplam = Agirlik.hepsiniTopla(bekleyen.stream().map(KantarFisi::tartimNeti).toList());
