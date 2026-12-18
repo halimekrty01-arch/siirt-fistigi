@@ -58,6 +58,7 @@ açıklayıp canlı değiştirebilmek).
 | K42 | Gereksinim ve Belirsizlik Kaydı ekranı `docs/*.md`'yi Vite ile derlemede okur (kopya yok, API'siz); Markdown `react-markdown` + `remark-gfm`; etiketler rozet, S/K/Gİ başlıkları kısa adres; sayfa ayrı parça | Görünmezlik, Sorumluluk | 2026-12-18 | Geçerli |
 | K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
 | K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); durumların iş soruları (`kantardaBekliyor`, `fiyatBekliyor`) `FisDurumu` yapıcısında; yazılış sırasına (`ordinal`/`compareTo`) dayanan karar yok; bekçi test | Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
+| K45 | API'nin bugünkü hâli `docs/API_SOZLESMESI.md`'de (resmî sözleşme değil, K3); bekçi test `ApiSozlesmesiTest` uç noktaları ve hata kodlarını belgeyle karşılaştırır; ölçülen üç tutarsızlık belgede, düzeltilmedi | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 
 ## Ayrıntılar
 
@@ -85,6 +86,9 @@ açıklayıp canlı değiştirebilmek).
 ### K3 — Arayüz sözleşmesi
 - **Karar:** Sözleşme henüz verilmedi. Sözleşme gelene kadar API katmanı
   ince tutulur; iş kuralları API'ye bağımlı olmaz.
+- **Not (2026-12-18, K45):** API'nin bugünkü hâli `docs/API_SOZLESMESI.md`'de
+  yazılı ve testle kodla eşit tutuluyor. Resmî sözleşme gelince o belgeyle
+  karşılaştırılacak; farklar oradan listelenir.
 - **Gerekçe:** Sözleşmedeki alan adları ve formatlar bilinmediğinden onları
   iş kurallarına sızdırmak, sözleşme gelince geniş çaplı değişiklik demektir.
 - **Brooks:** Uyum.
@@ -939,6 +943,32 @@ açıklayıp canlı değiştirebilmek).
   eklenebilmesini sağlar.
 - **Brooks:** Görünmezlik (sessiz hata görünür oldu), Değişkenlik (Hafta 11'de
   durum eklemek güvenli).
+- **Tarih:** 2026-12-18
+
+### K45 — API sözleşme belgesi ve bekçi testi
+- **Karar:**
+  - API'nin bugünkü hâli `docs/API_SOZLESMESI.md`'de: ortak kurallar (sayı ve
+    tarih biçimi, maskeleme, 201 + işlem özeti, hata biçimi), 35 uç nokta
+    (istek, yanıt, olası hata kodları, kaynak K/S), yanıt tipleri, 28 hata
+    kodu (HTTP durumu, `alan`, anlamı, atıldığı sınıf).
+  - Belge resmî sözleşme değildir (K3); resmî sözleşme gelince karşılaştırma
+    tabanıdır.
+  - `ApiSozlesmesiTest` (api, `ortak` paketi) Spring'e kayıtlı her `/api` uç
+    noktasının ve her `IsKuraliKodu`'nun belgede olduğunu, belgedekilerin de
+    kodda olduğunu ve `alan` sütununun `HataYakalayici.alan` ile aynı olduğunu
+    denetler.
+- **Gerekçe:** 35 uç nokta ve 28 hata kodu yalnızca koddan okunabiliyordu; gizli
+  kabul testleri API'yi çağırır (Görünmezlik). Elle yazılan belge zamanla
+  koddan ayrışır; bekçi test bunu engeller (savunma rehberindeki ilke).
+  Swagger/OpenAPI gibi otomatik üretim seçilmedi: yeni bağımlılık ister,
+  Türkçe açıklamaları ve K/S bağlantılarını taşımaz.
+- **Ölçülen tutarsızlıklar (düzeltilmedi, belgenin 5. bölümü):** eksik ya da
+  biçimsiz sorgu/yol parametresi 400 döner ama `{kod, mesaj, alan}` biçiminde
+  değil; detay uç noktalarında 404 gövdesiz (başka yerlerde olmayan kayıt
+  422); `bekleyen-fisler` olmayan üretici için `200 []`. Düzeltme API
+  davranışını değiştirir, ayrı karar ister.
+- **Brooks:** Uyum (sözleşmeye hazırlık), Görünmezlik (API görünür, belge ile
+  kod ayrışamaz).
 - **Tarih:** 2026-12-18
 
 ## Bekleyen VARSAYIMlar (kodda tek yerde)

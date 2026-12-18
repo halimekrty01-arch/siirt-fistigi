@@ -164,7 +164,8 @@ Kendi cümlelerinizle anlatmak için işaretler:
   - Hesap zinciri tek akışa bölündü ([K16](KARARLAR.md#k16)); her halka ayrı hesaplayıcı.
 - **Uyum** (dış kurallar, sabit sözleşme)
   - Değer tipleri dış kuralları içine alır: `KimlikNo` (TC kontrol haneleri), `Iban` (mod-97), `Telefon`.
-  - Hata sözleşmesi tek biçim: `{kod, mesaj, alan}`, 422/400 ([K33](KARARLAR.md#k33)); kodlar sabit `IsKuraliKodu`.
+  - Hata sözleşmesi: `{kod, mesaj, alan}`, 422/400 ([K33](KARARLAR.md#k33)); kodlar sabit `IsKuraliKodu`. İstisnaları ölçüldü ve yazıldı ([API Sözleşmesi → Bilinen tutarsızlıklar](API_SOZLESMESI.md#5-bilinen-tutarsızlıklar)).
+  - [API Sözleşmesi](API_SOZLESMESI.md): 35 uç nokta ve 28 hata kodu tek yerde; `ApiSozlesmesiTest` belgeyle kodun ayrışmasını engeller ([K45](KARARLAR.md#k45)). Resmî sözleşme gelince karşılaştırma tabanı.
   - `KayitlarSozlesmeTest`: arayüz sözleşmesini her uygulamaya dayatır.
 - **Değişkenlik** (Hafta 11)
   - Varsayımlar tek yerde: [Bekleyen VARSAYIMlar](KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde).
@@ -203,6 +204,12 @@ Tek test sınıfı:
 
 ```powershell
 .\mvnw.cmd -pl cekirdek test "-Dtest=OdemeHesaplayiciTest"
+```
+
+API belgesi kodla aynı mı (yeni uç nokta ya da hata kodu ekledikten sonra):
+
+```powershell
+.\mvnw.cmd -pl api -am test "-Dtest=ApiSozlesmesiTest" "-Dsurefire.failIfNoSpecifiedTests=false"
 ```
 
 API'nin tek test sınıfı (önce `cekirdek` ve `veri` derlenir):

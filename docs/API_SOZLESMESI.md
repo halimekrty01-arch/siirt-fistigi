@@ -1,0 +1,267 @@
+# API Sözleşmesi (bugünkü hâl)
+
+> **Bu belge resmî arayüz sözleşmesi değildir.** Resmî sözleşme henüz
+> verilmedi ([K3](KARARLAR.md#k3)). Burada bizim API'mizin **bugün ne yaptığı**
+> yazılıdır ([K45](KARARLAR.md#k45)). Resmî sözleşme gelince bu belgeyle yan
+> yana konup farklar listelenecek.
+>
+> Belge kodla birlikte tutulur: `ApiSozlesmesiTest` (api modülü) kayıtlı her
+> uç noktanın ve her hata kodunun burada yazılı olduğunu, burada yazılı olanın
+> da kodda bulunduğunu denetler. Tablo satırlarının biçimi o test için
+> önemlidir; satır eklerken mevcut satırları örnek alın.
+
+İçindekiler:
+
+1. [Ortak kurallar](#1-ortak-kurallar)
+2. [Uç noktalar](#2-uç-noktalar)
+3. [Yanıt tipleri](#3-yanıt-tipleri)
+4. [Hata kodları](#4-hata-kodları)
+5. [Bilinen tutarsızlıklar](#5-bilinen-tutarsızlıklar)
+
+---
+
+## 1. Ortak kurallar
+
+**Adres ve biçim.** Tüm uç noktalar `/api` ile başlar. İstek ve yanıt
+gövdeleri JSON'dur (UTF-8). Geliştirmede adres `http://localhost:8080`;
+arayüz aynı adrese Vite üzerinden gider ([K31](KARARLAR.md#k31)).
+
+**İstekte sayılar metin olarak gönderilir** (`"1250,500"`), JSON sayısı olarak
+değil. Böylece kayan nokta hatası gövdeye hiç girmez ([K1](KARARLAR.md#k1)).
+
+| Değer | Örnek | Kural | Kaynak |
+|---|---|---|---|
+| Ağırlık (kg) | `"1250,500"` ya da `"1250.5"` | En fazla 3 ondalık (gram) | [K21](KARARLAR.md#k21) |
+| Oran (%) | `"12,50"` | 0–100, en fazla 2 ondalık | [K21](KARARLAR.md#k21) |
+| Birim fiyat (TL/kg) | `"285,50"` | Sıfırdan büyük, en fazla 2 ondalık | [K21](KARARLAR.md#k21) |
+| Para (TL) | `"4000,50"` | En fazla 2 ondalık | [K20](KARARLAR.md#k20) |
+| Tarih | `"2026-12-18"` | `YYYY-AA-GG` | — |
+
+- Ondalık ayırıcı olarak hem `,` hem `.` kabul edilir. **Binlik ayırıcı kabul
+  edilmez:** `"1.250,5"` reddedilir. VARSAYIM (DOĞRULANMALI),
+  [S1](BELIRSIZLIK_KAYDI.md#s1).
+- Kuralı çiğneyen ya da sayı olmayan değer **400** `GECERSIZ_ISTEK` döner ve
+  `alan` o alanın adıdır.
+
+**Yanıtta sayılar da metindir** ve ayırıcı her zaman noktadır, binlik ayırıcı
+yoktur:
+
+- ağırlık 3 ondalık: `"1055.555"`
+- para 2 ondalık: `"1000.00"`
+- oran 2 ondalık: `"12.50"`
+- birim fiyat 2 ondalık: `"285.50"`
+
+Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
+
+**Zaman** Türkiye saatiyle, saat dilimi eki olmadan ISO biçimindedir:
+`"2026-12-18T15:14:01"`. Saniye sıfırsa yazılmaz: `"2026-09-10T09:00"`
+(Java `LocalDateTime` biçimi). Tartım zamanı saniyeye kırpılır. VARSAYIM
+(DOĞRULANMALI), [S16](BELIRSIZLIK_KAYDI.md#s16).
+
+**Kişisel veri maskelidir.** Kimlik no `"100******46"`, IBAN
+`"TR46 **** 1001"` biçiminde döner; tam değer API'den hiç çıkmaz
+([K34](KARARLAR.md#k34)).
+
+**Kayıt yapan uç noktalar:**
+
+- Başarıda **201** döner (kesinti bitirme **200**).
+- Yanıtta kaydın kendisinin yanında `islem` (İşlem Özeti) bulunur.
+- Aynı özet İşlem Günlüğü'ne (`GET /api/islemler`) yazılır
+  ([K33](KARARLAR.md#k33)).
+- Önizleme uç noktaları hiçbir şey kaydetmez ve **200** döner.
+
+**Hata yanıtı:** `{"kod": "...", "mesaj": "...", "alan": "..." | null}`.
+
+| Durum | Ne zaman | `kod` |
+|---|---|---|
+| 422 | İstek okundu, veri bir iş kuralına uymuyor | Bölüm 4'teki kodlardan biri |
+| 400 | Gövde okunamadı ya da bir alan eksik/biçimsiz | `GECERSIZ_ISTEK` |
+| 404 | Adresteki numarayla kayıt yok (yalnızca detay uç noktaları) | Gövde yok (bkz. Bölüm 5) |
+
+`alan` mesajın ekranda hangi form alanının altında gösterileceğidir; bir
+alana ait olmayan hatalarda `null` gelir. Bir istekte birden çok kural
+çiğnenmişse **yalnızca ilki** bildirilir ([K22](KARARLAR.md#k22),
+[S1](BELIRSIZLIK_KAYDI.md#s1)).
+
+---
+
+## 2. Uç noktalar
+
+Sütunlar: **İstek** (gövde alanları ya da `?sorgu` parametreleri; `?` ile
+bitenler isteğe bağlı), **Yanıt** (Bölüm 3'teki tip), **Hatalar** (422
+kodları; 400 her uç noktada olabilir).
+
+### Genel
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/durum` | — | `{"durum": "calisiyor"}` | — | — |
+| GET | `/api/islemler` | — | `IslemOzeti[]` (bu çalıştırmadaki kayıt işlemleri) | — | [K33](KARARLAR.md#k33) |
+
+### Üretici
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/ureticiler` | — | `UreticiYaniti[]` | — | [K34](KARARLAR.md#k34) |
+| GET | `/api/ureticiler/{id}` | — | `UreticiYaniti`; yoksa 404 | — | [K34](KARARLAR.md#k34) |
+| POST | `/api/ureticiler` | `adSoyad`, `kimlikNo`, `kayitTuru` (`URETICI` / `TUCCAR` / `ORTAK`), `telefon?`, `koyBolge?`, `iban?` | 201 `{uretici: UreticiYaniti, islem}` | `AD_SOYAD_BOS`, `KIMLIK_NO_GECERSIZ`, `TC_KIMLIK_NO_GECERSIZ`, `KIMLIK_NO_ZATEN_KAYITLI`, `TELEFON_GECERSIZ`, `IBAN_GECERSIZ` | [K34](KARARLAR.md#k34), [S3](BELIRSIZLIK_KAYDI.md#s3), [S21](BELIRSIZLIK_KAYDI.md#s21) |
+
+### Kantar
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/kantar-fisleri` | `?ureticiId?` | `KantarFisiYaniti[]`, en yeni başta | — | [K35](KARARLAR.md#k35) |
+| GET | `/api/kantar-fisleri/{id}` | — | `KantarFisiYaniti`; yoksa 404 | — | [K35](KARARLAR.md#k35) |
+| POST | `/api/kantar-fisleri/onizleme` | `ureticiId?`, `brut?`, `dara?`, `plakaVeyaPartiNo?` | `{tartimNeti, bugunkuTartimSayisi}`; brüt ve dara boşsa `tartimNeti: null` | `BRUT_SIFIR_VEYA_EKSI`, `DARA_EKSI`, `DARA_BRUTTEN_BUYUK_VEYA_ESIT` | [K35](KARARLAR.md#k35), [S15](BELIRSIZLIK_KAYDI.md#s15) |
+| POST | `/api/kantar-fisleri` | `ureticiId`, `brut`, `dara`, `plakaVeyaPartiNo?` | 201 `{fis: KantarFisiYaniti, ayniGunOncekiTartimSayisi, islem}` | `URETICI_BULUNAMADI`, `BRUT_SIFIR_VEYA_EKSI`, `DARA_EKSI`, `DARA_BRUTTEN_BUYUK_VEYA_ESIT` | [K35](KARARLAR.md#k35), [S16](BELIRSIZLIK_KAYDI.md#s16), [S24](BELIRSIZLIK_KAYDI.md#s24) |
+
+### Kalite
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/parametreler/kalite-siniflari` | — | `[{kod, ad, aktif, fiyatCarpani, sinifaOzguFire}]`; son ikisi her zaman `"ACIK"` | — | [K36](KARARLAR.md#k36) |
+| GET | `/api/kalite-analizleri` | `?fisId?` | `KaliteAnaliziYaniti[]` | — | [K36](KARARLAR.md#k36) |
+| POST | `/api/kalite-analizleri/onizleme` | `fisId`, `kaliteSinifiKodu`, `nemOrani`, `yabanciMaddeOrani` | `{tartimNeti, nemDusumu, yabanciMaddeDusumu, net}` | `FIS_BULUNAMADI`, `FIS_KALITE_BEKLEMIYOR`, `KALITE_SINIFI_BULUNAMADI`, `NET_AGIRLIK_SIFIR_VEYA_EKSI` | [K36](KARARLAR.md#k36), [S4](BELIRSIZLIK_KAYDI.md#s4) |
+| POST | `/api/kalite-analizleri` | önizlemeyle aynı | 201 `{analiz: KaliteAnaliziYaniti, fisDurumu, islem}`; depo girişi de oluşur | önizlemeyle aynı | [K36](KARARLAR.md#k36), [K40](KARARLAR.md#k40) |
+
+### Fiyat
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/gunluk-fiyatlar` | `?tarih?` | `[{tarih, kaliteSinifiKodu, birimFiyat}]` | — | [K37](KARARLAR.md#k37) |
+| POST | `/api/gunluk-fiyatlar` | `tarih`, `kaliteSinifiKodu`, `birimFiyat` | 201 `{fiyat, islem}` | `FIYAT_ZATEN_GIRILMIS`, `KALITE_SINIFI_BULUNAMADI` | [K37](KARARLAR.md#k37), [S26](BELIRSIZLIK_KAYDI.md#s26) |
+| GET | `/api/fis-fiyatlari` | `?fisId?` | `FisFiyatiYaniti[]` | — | [K37](KARARLAR.md#k37) |
+| GET | `/api/fis-fiyatlari/bekleyenler` | — | `[{fisId, ureticiId, tartimZamani, fiyatTarihi, onizleme: FisFiyatiYaniti \| null, hata: {kod, mesaj} \| null}]` | — (fiyatı yoksa satırın `hata` alanında) | [K37](KARARLAR.md#k37), [S7](BELIRSIZLIK_KAYDI.md#s7) |
+| POST | `/api/fis-fiyatlari` | `fisId` | 201 `{fiyat: FisFiyatiYaniti, fisDurumu, islem}` | `FIS_BULUNAMADI`, `FIS_FIYAT_BEKLEMIYOR`, `FIYAT_BULUNAMADI` | [K37](KARARLAR.md#k37), [S7](BELIRSIZLIK_KAYDI.md#s7) |
+
+### Avans ve kesinti
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/avanslar` | `?ureticiId?` | `[{id, ureticiId, verilisTarihi, tutar}]` | — | [K38](KARARLAR.md#k38) |
+| POST | `/api/avanslar` | `ureticiId`, `verilisTarihi`, `tutar` | 201 `{avans, islem}` | `URETICI_BULUNAMADI`, `AVANS_TUTARI_GECERSIZ`, `AVANS_TARIHI_GELECEKTE` | [K38](KARARLAR.md#k38), [S18](BELIRSIZLIK_KAYDI.md#s18), [S27](BELIRSIZLIK_KAYDI.md#s27) |
+| GET | `/api/ureticiler/{id}/avans-durumu` | — | `{ureticiId, avansSayisi, acikAvansToplami, mahsupEdilen}` | — | [K38](KARARLAR.md#k38) |
+| GET | `/api/parametreler/kesintiler` | — | `KesintiParametresiYaniti[]` | — | [K38](KARARLAR.md#k38), [K14](KARARLAR.md#k14) |
+| POST | `/api/parametreler/kesintiler` | `tur`, `oran`, `baslangic`, `bitis?` (boş = süresiz) | 201 `{parametre, islem}` | `KESINTI_TURU_BOS`, `KESINTI_TARIHLERI_GECERSIZ`, `KESINTI_TARIH_CAKISMASI` | [K38](KARARLAR.md#k38), [S8](BELIRSIZLIK_KAYDI.md#s8) |
+| POST | `/api/parametreler/kesintiler/{id}/bitir` | `bitis` | 200 `{parametre, islem}` (`islem.islem` = `GUNCELLENDI`) | `KESINTI_PARAMETRESI_BULUNAMADI`, `KESINTI_ZATEN_BITMIS`, `KESINTI_TARIHLERI_GECERSIZ` | [K38](KARARLAR.md#k38), [S27](BELIRSIZLIK_KAYDI.md#s27) |
+| POST | `/api/kesintiler/onizleme` | `brut`, `tarih` | `{brut, tarih, satirlar: [{tur, oran, tutar}], toplam, kalan}` | `KESINTI_TOPLAMI_BRUTU_ASIYOR` | [K38](KARARLAR.md#k38), [S14](BELIRSIZLIK_KAYDI.md#s14) |
+
+### Ödeme
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/odemeler` | `?ureticiId?` | `OdemeYaniti[]` | — | [K39](KARARLAR.md#k39) |
+| GET | `/api/odemeler/onizleme` | `?ureticiId` | `OdemeDokumuYaniti` (kaydetmez) | `URETICI_BULUNAMADI`, `ODENECEK_FIS_YOK`, `KESINTI_TOPLAMI_BRUTU_ASIYOR` | [K39](KARARLAR.md#k39), [K16](KARARLAR.md#k16) |
+| GET | `/api/odemeler/bekleyen-fisler` | `?ureticiId` | `[{fisId, tartimZamani, durum, neden}]`: bu ödemeye girmeyen, fiyat bekleyen fişler | — (bkz. Bölüm 5) | [K39](KARARLAR.md#k39), [K44](KARARLAR.md#k44) |
+| POST | `/api/odemeler` | `ureticiId` | 201 `{odeme: OdemeYaniti, islem}`; fişler `ODEMEYE_HAZIR` olur | `URETICI_BULUNAMADI`, `ODENECEK_FIS_YOK`, `KESINTI_TOPLAMI_BRUTU_ASIYOR` | [K39](KARARLAR.md#k39), [S10](BELIRSIZLIK_KAYDI.md#s10), [S20](BELIRSIZLIK_KAYDI.md#s20) |
+| GET | `/api/ureticiler/{id}/hesap-ozeti` | — | `{ureticiId, odenecekFisSayisi, bekleyenFisSayisi, acikAvans, netOdeme \| null, aciklama \| null}`; ödenecek fiş yoksa `netOdeme: null` ve nedeni `aciklama`da | `URETICI_BULUNAMADI` | [K39](KARARLAR.md#k39) |
+
+### Depo
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/depo/stok` | `?tarih?` (boşsa bugün; o günün sonundaki stok) | `StokYaniti` | — | [K40](KARARLAR.md#k40), [S12](BELIRSIZLIK_KAYDI.md#s12) |
+| GET | `/api/depo/girisler` | `?sinif?`, `?fisId?` | `[{id, tarih, fisId, ureticiId, kaliteSinifiKodu, miktar}]`, en yeni başta | — | [K40](KARARLAR.md#k40) |
+
+### Raporlar
+
+Dönem verilmezse **ayın ilk günü – bugün** kullanılır. VARSAYIM
+(DOĞRULANMALI), [S30](BELIRSIZLIK_KAYDI.md#s30). Raporlar hiçbir şey kaydetmez.
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/raporlar/uretici-dokumu` | `?ureticiId`, `?baslangic?`, `?bitis?` | `UreticiDokumuYaniti` | `URETICI_BULUNAMADI`, `RAPOR_TARIHLERI_GECERSIZ` | [K41](KARARLAR.md#k41) |
+| GET | `/api/raporlar/gunluk-alim` | `?baslangic?`, `?bitis?` | `{donem, gunler: [{gun, toplam: AlimToplamiYaniti}], toplam}`; teslimatı olmayan gün listede yok | `RAPOR_TARIHLERI_GECERSIZ` | [K41](KARARLAR.md#k41) |
+| GET | `/api/raporlar/kesinti-ozeti` | `?baslangic?`, `?bitis?` | `{donem, odemeSayisi, odemeBrutuToplami, turler: [{tur, tutar, odemeSayisi}], kesintiToplami}` | `RAPOR_TARIHLERI_GECERSIZ` | [K41](KARARLAR.md#k41) |
+
+---
+
+## 3. Yanıt tipleri
+
+Tüm alan adları kodla birebir aynıdır (`api/.../*Yaniti`, `*Yanitlari`).
+
+| Tip | Alanlar |
+|---|---|
+| `IslemOzeti` | `zaman`, `model` (örn. `"Uretici"`), `islem` (`EKLENDI` / `GUNCELLENDI` …), `kayitId`, `alanlar: [{alan, deger}]`, `kurallar: [metin]` |
+| `UreticiYaniti` | `id`, `adSoyad`, `kimlikTuru` (`TC` / `VKN`), `kimlikNoMaskeli`, `kayitTuru`, `telefon`, `koyBolge`, `ibanMaskeli` |
+| `KantarFisiYaniti` | `id`, `ureticiId`, `tartimZamani`, `plakaVeyaPartiNo`, `brut`, `dara`, `tartimNeti`, `durum`, `durumGecmisi: [{durum, zaman}]` (en eski başta) |
+| `KaliteAnaliziYaniti` | `fisId`, `zaman`, `kaliteSinifiKodu`, `nemOrani`, `yabanciMaddeOrani`, `nemDusumu`, `yabanciMaddeDusumu`, `net` (kesin net) |
+| `FisFiyatiYaniti` | `fisId`, `zaman`, `fiyatTarihi`, `kaliteSinifiKodu`, `net`, `birimFiyat`, `tutar` |
+| `KesintiParametresiYaniti` | `id`, `tur`, `oran`, `baslangic`, `bitis` (süresizse yok/`null`) |
+| `OdemeDokumuYaniti` | `ureticiId`, `odemeTarihi`, `fisler: [{fisId, tutar}]`, `odemeBrutu`, `kesintiler: [{tur, oran, tutar}]`, `kesintiToplami`, `netAlacak`, `avansMahsuplari: [{avansId, tutar}]`, `mahsupToplami`, `netOdeme` |
+| `OdemeYaniti` | `id`, `ureticiId`, `odemeTarihi`, `durum` (tek değer: hesaplandı; [S28](BELIRSIZLIK_KAYDI.md#s28)), `fisler`, `odemeBrutu`, `kesintiler`, `avansMahsuplari`, `netOdeme` |
+| `StokYaniti` | `tarih`, `siniflar: [{kod, ad, miktar, girisSayisi}]`, `toplam`, `girisSayisi`, `kantardaBekleyen`, `bekleyenFisSayisi` |
+| `AlimToplamiYaniti` | `fisSayisi`, `tartimNeti`, `kaliteliFisSayisi`, `kesinNet`, `fiyatliFisSayisi`, `tutar`: değeri olmayan fiş sıfır sayılmaz, ayrıca sayılır; hiç yoksa `null` ([K41](KARARLAR.md#k41)) |
+| `UreticiDokumuYaniti` | `ureticiId`, `donem: {baslangic, bitis}`, `teslimatlar: [{fisId, teslimGunu, durum, tartimNeti, kaliteSinifiKodu, kesinNet, tutar}]`, `teslimatToplami`, `avanslar: [{id, verilisTarihi, tutar}]`, `avansToplami`, `odemeler: [{id, odemeTarihi, fisIdleri, odemeBrutu, kesintiToplami, mahsupToplami, netOdeme}]`, `odemeBrutuToplami`, `kesintiToplami`, `mahsupToplami`, `netOdemeToplami` |
+
+Fiş durumları (`durum`): `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI`,
+`FIYATLANDI`, `ODEMEYE_HAZIR` ([K35](KARARLAR.md#k35),
+[K44](KARARLAR.md#k44)).
+
+---
+
+## 4. Hata kodları
+
+Hepsi **422** döner. `alan` sütunu yanıttaki `alan` değeridir
+(`HataYakalayici.alan`). Bölüm 1'deki 400 kodu `GECERSIZ_ISTEK` bu tabloda
+değildir; o bir iş kuralı değil, okuma hatasıdır.
+
+| Kod | HTTP | Alan | Anlamı | Atıldığı yer |
+|---|---|---|---|---|
+| `BRUT_SIFIR_VEYA_EKSI` | 422 | `brut` | Brüt ağırlık sıfırdan büyük olmalı | `NetAgirlikHesaplayici` |
+| `DARA_EKSI` | 422 | `dara` | Dara eksi olamaz | `NetAgirlikHesaplayici` |
+| `DARA_BRUTTEN_BUYUK_VEYA_ESIT` | 422 | `dara` | Dara brütten küçük olmalı (Gİ-22) | `NetAgirlikHesaplayici` |
+| `NET_AGIRLIK_SIFIR_VEYA_EKSI` | 422 | — | Düşümlerden sonra net kalmıyor ([S4](BELIRSIZLIK_KAYDI.md#s4)) | `NetAgirlikHesaplayici` |
+| `AD_SOYAD_BOS` | 422 | `adSoyad` | Ad-soyad boş | `UreticiKaydi` |
+| `KIMLIK_NO_GECERSIZ` | 422 | `kimlikNo` | Ne 11 haneli TC ne 10 haneli vergi no | `KimlikNo`, `VergiNo` |
+| `TC_KIMLIK_NO_GECERSIZ` | 422 | `kimlikNo` | TC kimlik no kontrol haneleri tutmuyor | `TcKimlikNo` |
+| `KIMLIK_NO_ZATEN_KAYITLI` | 422 | `kimlikNo` | Bu kimlik no ile üretici var ([S3](BELIRSIZLIK_KAYDI.md#s3)) | `UreticiKaydi` |
+| `IBAN_GECERSIZ` | 422 | `iban` | TR IBAN değil ya da mod-97 tutmuyor | `Iban` |
+| `TELEFON_GECERSIZ` | 422 | `telefon` | 10 haneli cep numarası değil ([S21](BELIRSIZLIK_KAYDI.md#s21)) | `Telefon` |
+| `URETICI_BULUNAMADI` | 422 | `ureticiId` | Bu numarayla üretici yok | `KantarTartimi`, `AvansKaydi`, `UreticiOdemesi`, `RaporHazirlama` |
+| `DURUM_GECISI_GECERSIZ` | 422 | — | Fiş bu duruma geçemez; iş akışları önce kendi denetimini yaptığı için API'den beklenmez, son güvenlik ağıdır | `FisDurumGecisi` |
+| `FIS_BULUNAMADI` | 422 | `fisId` | Bu numarayla fiş yok | `KaliteSiniflandirma`, `FisFiyatlandirma` |
+| `FIS_KALITE_BEKLEMIYOR` | 422 | `fisId` | Fiş "Kalite Bekliyor" durumunda değil (analizi zaten var) | `KaliteSiniflandirma` |
+| `KALITE_SINIFI_BULUNAMADI` | 422 | `kaliteSinifiKodu` | Sınıf yok ya da pasif | `KaliteSiniflandirma`, `FiyatGirisi` |
+| `FIYAT_ZATEN_GIRILMIS` | 422 | `tarih` | O gün o sınıfın fiyatı zaten var ([S26](BELIRSIZLIK_KAYDI.md#s26)) | `FiyatGirisi` |
+| `FIS_FIYAT_BEKLEMIYOR` | 422 | `fisId` | Fiş "Kalite Belirlendi" durumunda değil | `FisFiyatlandirma` |
+| `FIYAT_BULUNAMADI` | 422 | `fisId` | Teslim gününde o sınıfın fiyatı girilmemiş ([S7](BELIRSIZLIK_KAYDI.md#s7)) | `FiyatBelirlemeKurali` |
+| `KESINTI_TURU_BOS` | 422 | `tur` | Kesinti türü boş | `KesintiParametresiGirisi` |
+| `KESINTI_TARIHLERI_GECERSIZ` | 422 | `bitis` | Bitiş başlangıçtan önce | `KesintiParametresiGirisi` |
+| `KESINTI_TARIH_CAKISMASI` | 422 | `baslangic` | Aynı tür için tarihleri çakışan oran var | `KesintiParametresiGirisi` |
+| `KESINTI_PARAMETRESI_BULUNAMADI` | 422 | — | Bu numarayla kesinti oranı yok | `KesintiParametresiGirisi` |
+| `KESINTI_ZATEN_BITMIS` | 422 | `bitis` | Oranın bitiş tarihi zaten var | `KesintiParametresiGirisi` |
+| `KESINTI_TOPLAMI_BRUTU_ASIYOR` | 422 | `brut` | Kesintiler toplamı brütten büyük ([S8](BELIRSIZLIK_KAYDI.md#s8)) | `KesintiHesaplayici` |
+| `AVANS_TUTARI_GECERSIZ` | 422 | `tutar` | Avans sıfırdan büyük olmalı | `AvansKaydi` |
+| `AVANS_TARIHI_GELECEKTE` | 422 | `verilisTarihi` | Avans tarihi bugünden sonra olamaz ([S27](BELIRSIZLIK_KAYDI.md#s27)) | `AvansKaydi` |
+| `ODENECEK_FIS_YOK` | 422 | `ureticiId` | Üreticinin "Fiyatlandı" durumunda fişi yok | `UreticiOdemesi` |
+| `RAPOR_TARIHLERI_GECERSIZ` | 422 | `bitis` | Dönemin bitişi başlangıcından önce | `Donem` |
+
+---
+
+## 5. Bilinen tutarsızlıklar
+
+Bu belge yazılırken API'ye istek atılarak **ölçüldü** (2026-12-18). Bilinçli
+olarak düzeltilmedi; düzeltme API'nin davranışını değiştirir, ayrı bir karar
+ister.
+
+1. **Sorgu/yol parametresi hataları ortak hata biçiminde değil.**
+   - Örnekler: `GET /api/odemeler/onizleme` (`ureticiId` yok), `?ureticiId=abc`,
+     `GET /api/ureticiler/abc`.
+   - Durum kodu doğru (400), ama gövde `{kod, mesaj, alan}` değil. Gerçek
+     sunucuda Spring'in kendi gövdesi geliyor:
+     `{"timestamp": "…", "status": 400, "error": "Bad Request", "path": "…"}`.
+     MockMvc testlerinde ise gövde boş.
+   - Sebep: bu hataları Spring, isteğimiz `HataYakalayici`'ya ulaşmadan yakalıyor.
+2. **404 gövdesizdir.** Örnekler: `GET /api/ureticiler/{id}`,
+   `GET /api/kantar-fisleri/{id}`. Başka yerlerde olmayan kayıt
+   `URETICI_BULUNAMADI` / `FIS_BULUNAMADI` ile **422** dönerken, detay uç
+   noktaları **404** döner.
+3. **`GET /api/odemeler/bekleyen-fisler?ureticiId=999`** olmayan üretici için
+   hata vermez, `200 []` döner. Aynı üretici için `onizleme` ise
+   `URETICI_BULUNAMADI` (422) döner.
+
+Resmî sözleşme gelince bu üç maddenin hangi yönde düzeltileceği oradan
+okunacak. Gelmezse ilk öneri: 1. madde için `HataYakalayici`'ya iki işleyici
+(eksik parametre, tür uyuşmazlığı → 400 `GECERSIZ_ISTEK`, `alan` = parametre
+adı).
