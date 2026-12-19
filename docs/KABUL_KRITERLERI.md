@@ -213,7 +213,7 @@ değil; her düşüm grama yuvarlanır ([S4](BELIRSIZLIK_KAYDI.md#s4),
 - **Verilen** aynı ölçüm (1.250,500 / 15,933 / %12,50 / %2)
 - **Olduğunda** net hesaplanır
 - **O zaman** net 1.055,555 kg; "önce nem, kalan üzerinden yabancı madde" yorumunun sonucu olan **1.058,641 kg değil**
-- **Test:** `NetAgirlikHesaplayiciTest.dusumlerAyniTabandan_zincirlemeDegil` (yalnız cekirdek)
+- **Test:** `NetAgirlikHesaplayiciTest.dusumlerAyniTabandan_zincirlemeDegil`; HTTP: `KaraKutuKabulTest.gi05_dusumlerZincirlemeDegil_850kg` (1.000 − 100 − 50 = 850; zincirleme 855 olurdu)
 
 **Kriter Gİ-05.3 · Önizleme kaydetmez**
 - **Verilen** fiş #1 `KALITE_BEKLIYOR`
@@ -307,7 +307,7 @@ başına tek fiyat, girilen fiyat değişmez ([S6](BELIRSIZLIK_KAYDI.md#s6),
 - **Verilen** fiş 10 Eylül'de tartıldı, sınıfı A, durumu `KALITE_BELIRLENDI` **ve** günlük fiyatlar: 10 Eylül A = 280,00 TL/kg, 20 Eylül A = 300,00 TL/kg
 - **Olduğunda** fiş 20 Eylül'de fiyatlandırılır (`POST /api/fis-fiyatlari` `{"fisId":…}`)
 - **O zaman** uygulanan birim fiyat **280,00 TL/kg**, `fiyatTarihi` = 10 Eylül
-- **Test:** `FiyatBelirlemeKuraliTest.kabulOrnegi_gi10_teslimGunununFiyatiUygulanir_odemeGunununDegil`, `FisFiyatlandirmaTest.kabulOrnegi_gi10_teslimGunuFiyati_odemeGunuFiyatiDegil` (bu tarihlerle yalnız cekirdek); api'de TASLAK fiş #3 için `fiyatTarihi` = teslim günü (2 gün önce) doğrulanır: `FiyatControllerTest.fiyatlandir_ucundanUca_sonraFiyatGirilinceFis4`
+- **Test:** `FiyatBelirlemeKuraliTest.kabulOrnegi_gi10_teslimGunununFiyatiUygulanir_odemeGunununDegil`, `FisFiyatlandirmaTest.kabulOrnegi_gi10_teslimGunuFiyati_odemeGunuFiyatiDegil`; HTTP: `ZamanaBagliKabulTest.teslim10Eylul_islemler11Eylul_tarihKurallari` (test saati: teslim 10 Eylül, fiyatlandırma 11 Eylül; 10 Eylül 280,00, 11 Eylül 300,00 → 280.000,00 TL); api'de TASLAK fiş #3 için `fiyatTarihi` = teslim günü (2 gün önce) doğrulanır: `FiyatControllerTest.fiyatlandir_ucundanUca_sonraFiyatGirilinceFis4`
 
 **Kriter Gİ-10.2 · Teslim günü fiyatı yoksa hesap yapılmaz**
 - **Verilen** TASLAK fiş #4 (KAVLAK, dün teslim) **ve** dün için KAVLAK fiyatı girilmemiş
@@ -319,7 +319,7 @@ başına tek fiyat, girilen fiyat değişmez ([S6](BELIRSIZLIK_KAYDI.md#s6),
 - **Verilen** fiş 10 Eylül A sınıfı **ve** fiyatlar yalnızca 9 Eylül A = 275,00 ve 10 Eylül B = 250,00
 - **Olduğunda** fiş fiyatlandırılır
 - **O zaman** `FIYAT_BULUNAMADI`; 275,00 (önceki gün) ya da 250,00 (başka sınıf) uygulanmaz
-- **Test:** `FiyatBelirlemeKuraliTest.teslimGunuFiyatYoksa_hesapYapilmaz_oncekiGuneBakilmaz` (yalnız cekirdek)
+- **Test:** `FiyatBelirlemeKuraliTest.teslimGunuFiyatYoksa_hesapYapilmaz_oncekiGuneBakilmaz`; HTTP: `KaraKutuKabulTest.gi11_ucundanUca_123_456kg_x_285_50_35246_69` (TASLAK'ta dünün ANA_CITLAK_1 fiyatı var, bugününki yok → `FIYAT_BULUNAMADI`)
 
 **Kriter Gİ-10.4 · Bekleyen fişler listesi fiyatı olmayanı gösterir**
 - **Verilen** TASLAK: fiş #3 fiyat bekliyor (teslim gününde fiyat var), fiş #4 bekliyor (fiyat yok)
@@ -423,7 +423,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** kesinti türü "A" kayıtlı değil
 - **Olduğunda** "A" %1, başlangıç 1 Ocak 2027, bitiş 31 Aralık 2026 girilir
 - **O zaman** **422** `KESINTI_TARIHLERI_GECERSIZ` (`alan` = `bitis`) **ve** hiçbir parametre yazılmaz
-- **Test:** `KesintiParametresiGirisiTest.bosTurVeTersTarihler_reddedilir_hicbirSeyYazilmaz` (yalnız cekirdek)
+- **Test:** `KesintiParametresiGirisiTest.bosTurVeTersTarihler_reddedilir_hicbirSeyYazilmaz`; HTTP: `KaraKutuKabulTest.gi13_bitisBaslangictanOnce_422VeEklenmez`
 
 ### Gİ-14 — Kesinti hesabı
 
@@ -440,7 +440,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** "Borsa tescil" %0,20 (1 Ocak 2026 – 31 Aralık 2026) ve %0,30 (1 Ocak 2027'den süresiz) **ve** ödeme brütü 100.000 TL
 - **Olduğunda** ödeme 5 Ocak 2027'de hesaplanır
 - **O zaman** kesinti **300,00 TL** (aynı brüt 28 Aralık 2026'da: **200,00 TL**)
-- **Test:** `KesintiHesaplayiciTest.kabulOrnegi_gi14_odemeGunununOraniUygulanir` (yalnız cekirdek)
+- **Test:** `KesintiHesaplayiciTest.kabulOrnegi_gi14_odemeGunununOraniUygulanir`; HTTP: `ZamanaBagliKabulTest.teslim10Eylul_islemler11Eylul_tarihKurallari` ("Test fonu" 10 Eylül'e kadar %1, 11 Eylül'den %2; 11 Eylül ödemesinde %2 → 5.600,00 TL)
 
 **Kriter Gİ-14.3 · API önizlemesi: tür başına satır, toplam ve kalan**
 - **Verilen** TASLAK oranları bugün: stopaj %2, borsa tescil %0,30 (30 gün önce %0,20'den çıktı), Bağ-Kur %1
@@ -532,7 +532,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** alacak 100 TL; aynı gün (Mart) verilmiş avans #7 = 80 TL ve avans #3 = 80 TL
 - **Olduğunda** ödeme hesaplanır
 - **O zaman** önce #3'ten 80 TL, sonra #7'den 20 TL mahsup edilir
-- **Test:** `OdemeHesaplayiciTest.ayniGunAvanslar_kucukNumaraOnce` (yalnız cekirdek; sıra kuralı VARSAYIM, [S10](BELIRSIZLIK_KAYDI.md#s10))
+- **Test:** `OdemeHesaplayiciTest.ayniGunAvanslar_kucukNumaraOnce`; HTTP: `KaraKutuKabulTest.gi16_ayniGunAvanslar_kucukNumaraOnce` (sıra kuralı VARSAYIM, [S10](BELIRSIZLIK_KAYDI.md#s10))
 
 ### Gİ-17 — Ödenmiş fiş ikinci kez ödenmez
 
@@ -583,7 +583,7 @@ kesin net + sınıf, tarih = teslim günü; tek depo, sınıfa göre stok
 - **Verilen** fiş 9 Eylül 2026 23:50'de tartıldı
 - **Olduğunda** analiz ertesi gün kaydedilir
 - **O zaman** depo girişinin tarihi **9 Eylül 2026**
-- **Test:** `KaliteSiniflandirmaTest.depoGirisTarihi_analizGunuDegilTeslimGunu` (yalnız cekirdek)
+- **Test:** `KaliteSiniflandirmaTest.depoGirisTarihi_analizGunuDegilTeslimGunu`; HTTP: `ZamanaBagliKabulTest.teslim10Eylul_islemler11Eylul_tarihKurallari` (analiz 11 Eylül, depo girişi 2026-09-10)
 
 **Kriter Gİ-19.4 · Fiş depoya bir kez girer**
 - **Verilen** fişin analizi ve depo girişi kayıtlı
@@ -595,7 +595,7 @@ kesin net + sınıf, tarih = teslim günü; tek depo, sınıfa göre stok
 - **Verilen** "Kalite Bekliyor" ve "Tartıldı" durumunda fişler
 - **Olduğunda** stok sorulur
 - **O zaman** bu fişler stok toplamına girmez; tartım netleri "kantarda bekleyen" olarak ayrı gösterilir
-- **Test:** `StokHesaplayiciTest.kalitesiBelirlenmemisFisler_kantardaBekleyen_stokaGirmez` (yalnız cekirdek); api'de `kantardaBekleyen` azalışı 19.2'de
+- **Test:** `StokHesaplayiciTest.kalitesiBelirlenmemisFisler_kantardaBekleyen_stokaGirmez`; HTTP: `KaraKutuKabulTest.gi19_kalitesizFisStokaGirmez_kantardaBekleyenArtar`; azalışı 19.2'de
 
 **Kriter Gİ-19.6 · Geçmiş tarihteki stok ve sınıf süzgeci**
 - **Verilen** TASLAK depo girişleri (3 gün önce 1 giriş, `ANA_CITLAK_1`; KAVLAK girişi fiş #4'ten)
@@ -836,7 +836,7 @@ bir kriter yazılamaz. Kriter uydurmak yerine müşteriye sorulacak soru yazıld
 yalnızca arayüzde olduğu için testi Java'da değil, `arayuz/test/arama.test.ts`
 içinde (Node'un kendi test aracı, ek paket yok). Sınır
 tablolarında testsiz satır kalmadı; 3 müşteri sorusu var ("?": 10.2, 10.4, 10.6).
-Testli kriterlerden 12'sinin test satırında "yalnız cekirdek" notu var (önce 19; ödeme zinciri Gİ-14…17 HTTP'ye taşındı): kural
+Testli kriterlerden 4'ünün test satırında "yalnız cekirdek" notu var (önce 19; ödeme zinciri Gİ-14…17 ve tarihe bağlı kurallar — test saati `AyarlanabilirSaat` ile — HTTP'ye taşındı): kural
 (ya da kriterin bir kısmı) doğrulanmış, ama aynı sayılarla HTTP üzerinden
 denenmemiştir. İlk yazımdaki en önemli adaylar (tartım kuralları, IBAN/telefon,
 Gİ-11 uçtan uca örneği) `KaraKutuKabulTest` ile HTTP'ye taşındı.

@@ -207,4 +207,60 @@ class KaraKutuKabulTest {
                 .andExpect(jsonPath("$.acikAvansToplami").value("0.00"));
         mockMvc.perform(get("/api/odemeler?ureticiId=" + u)).andExpect(jsonPath("$.length()").value(2));
     }
+
+    /** Gİ-05.2: nem ve yabancı madde aynı tabandan (tartım neti) düşülür: 1.000 − 100 − 50 = 850 (zincirleme 855 olurdu). */
+    @Test
+    void gi05_dusumlerZincirlemeDegil_850kg() throws Exception {
+        String y = postJson("/api/kantar-fisleri", fis("1010", "10")).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        int fisId = JsonPath.read(y, "$.fis.id");
+        postJson("/api/kalite-analizleri", "{\"fisId\":" + fisId
+                + ",\"kaliteSinifiKodu\":\"ANA_CITLAK_1\",\"nemOrani\":\"10\",\"yabanciMaddeOrani\":\"5\"}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.analiz.nemDusumu").value("100.000"))
+                .andExpect(jsonPath("$.analiz.yabanciMaddeDusumu").value("50.000"))
+                .andExpect(jsonPath("$.analiz.net").value("850.000"));
+    }
+
+    /** Gİ-13.4: bitiş başlangıçtan önce olamaz; parametre eklenmez. */
+    @Test
+    void gi13_bitisBaslangictanOnce_422VeEklenmez() throws Exception {
+        int once = JsonPath.<Integer>read(getir("/api/parametreler/kesintiler"), "$.length()");
+        postJson("/api/parametreler/kesintiler", "{\"tur\":\"Test fonu\",\"oran\":\"1\",\"baslangic\":\"2026-09-10\",\"bitis\":\"2026-09-09\"}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.kod").value("KESINTI_TARIHLERI_GECERSIZ"));
+        assertEquals(once, JsonPath.<Integer>read(getir("/api/parametreler/kesintiler"), "$.length()"));
+    }
+
+    /**
+     * Gİ-16.4: aynı gün verilen avanslarda küçük numara önce (tutara göre değil).
+     * Net alacak 96.690,33; önce 50.000 (küçük no), sonra 90.000'den 46.690,33.
+     */
+    @Test
+    void gi16_ayniGunAvanslar_kucukNumaraOnce() throws Exception {
+        int u = yeniUretici();
+        String gun = fiyatlanmisFis(u, "1010", "10", "99.99");
+        LocalDate dun = LocalDate.parse(gun).minusDays(1);
+        int kucuk = avans(u, dun, "50000");
+        int buyuk = avans(u, dun, "90000");
+        postJson("/api/odemeler", "{\"ureticiId\":" + u + "}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[0].avansId").value(kucuk))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[0].tutar").value("50000.00"))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[1].avansId").value(buyuk))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[1].tutar").value("46690.33"))
+                .andExpect(jsonPath("$.odeme.netOdeme").value("0.00"));
+    }
+
+    /** Gİ-19.5: kalitesi belirlenmemiş fiş stoka girmez; "kantarda bekleyen" tartım netiyle artar. */
+    @Test
+    void gi19_kalitesizFisStokaGirmez_kantardaBekleyenArtar() throws Exception {
+        String once = getir("/api/depo/stok");
+        postJson("/api/kantar-fisleri", fis("1010", "10")).andExpect(status().isCreated());
+        String sonra = getir("/api/depo/stok");
+        assertEquals(JsonPath.<String>read(once, "$.toplam"), JsonPath.read(sonra, "$.toplam"));
+        assertEquals(JsonPath.<Integer>read(once, "$.girisSayisi"), JsonPath.<Integer>read(sonra, "$.girisSayisi"));
+        assertEquals(new java.math.BigDecimal(JsonPath.<String>read(once, "$.kantardaBekleyen")).add(new java.math.BigDecimal("1000")),
+                new java.math.BigDecimal(JsonPath.<String>read(sonra, "$.kantardaBekleyen")));
+        assertEquals(JsonPath.<Integer>read(once, "$.bekleyenFisSayisi") + 1, JsonPath.<Integer>read(sonra, "$.bekleyenFisSayisi"));
+    }
 }
