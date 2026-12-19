@@ -171,7 +171,7 @@ sistemi yalnızca HTTP ile çağırıyor.
 
 **Kanıt:** `KaraKutuKabulTest.gi11_ucundanUca_123_456kg_x_285_50_35246_69`,
 `FisFiyatlandirmaTest.kabulOrnegi_gi11_tutarKurusaBirKezYuvarlanir_fisFiyatlandiyaGecer`;
-[Kabul Kriterleri](KABUL_KRITERLERI.md) (84 kriter, 83'ü testli).
+[Kabul Kriterleri](KABUL_KRITERLERI.md) (84 kriter, hepsi testli; arama Gİ-03 arayüz testinde).
 
 **Ek soru:** "Neden 123,456 gibi garip bir sayı?" → Bilerek: üç ondalık
 ağırlığın en ince hassasiyeti; çarpım yarım kuruşun üstüne (0,688) düşüyor.

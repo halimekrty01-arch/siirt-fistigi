@@ -156,7 +156,7 @@ pasife alma **AÇIK** ([S3](BELIRSIZLIK_KAYDI.md#s3), [K47](KARARLAR.md#k47)).
 - **Verilen** Üretici ekranında TASLAK üreticiler listeli
 - **Olduğunda** arama kutusuna kayıtlı bir adın bir parçası yazılır
 - **O zaman** listede yalnızca eşleşen üreticiler kalır
-- **Test:** yok — eksik. Arama yalnızca **arayüzde** (`UreticiSayfasi.tsx`; no, ad, köy ya da maskeli kimliğin başı); API'de arama parametresi yok, arayüzün otomatik testi yok. Kara kutu paketi bu kriteri sınayamaz.
+- **Test:** `arayuz/test/arama.test.ts` (Gİ-03.1–03.5: no tam eşleşir, Türkçe harf duyarsız ad/köy, maskeli kimliğin başı, tür süzgeci; `npm run test:arayuz`). Arama yalnızca **arayüzde** (`arayuz/src/arama.ts`, saf fonksiyon); API'de arama parametresi yok, bu yüzden kara kutu (HTTP) paketi bu kriteri sınayamaz.
 
 ---
 
@@ -805,14 +805,14 @@ bir kriter yazılamaz. Kriter uydurmak yerine müşteriye sorulacak soru yazıld
 
 ## 12. Kapsam tablosu
 
-"Testli" = en az bir otomatik testi olan kriter (api ya da cekirdek).
+"Testli" = en az bir otomatik testi olan kriter (api, cekirdek ya da arayüz).
 "Testsiz" = "**Test:** yok — eksik" yazan kriter.
 
 | Gereksinim | Kriter sayısı | Testli | Testsiz |
 |---|---|---|---|
 | Gİ-01 | 5 | 5 | 0 |
 | Gİ-02 | 7 | 7 | 0 |
-| Gİ-03 | 2 | 1 | 1 |
+| Gİ-03 | 2 | 2 | 0 |
 | Gİ-04 | 5 | 5 | 0 |
 | Gİ-05 | 4 | 4 | 0 |
 | Gİ-06 | 1 | 1 | 0 |
@@ -830,10 +830,11 @@ bir kriter yazılamaz. Kriter uydurmak yerine müşteriye sorulacak soru yazıld
 | Gİ-21 | 6 | 6 | 0 |
 | Gİ-22 | 5 | 5 | 0 |
 | Gİ-08, Gİ-18, Gİ-20, Gİ-23 | 0 (bkz. bölüm 11) | — | — |
-| **Toplam** | **84** | **83** | **1** |
+| **Toplam** | **84** | **84** | **0** |
 
-**Toplam:** 19 gereksinim için 84 kriter; 83'ü testli, 1'i testsiz
-(Gİ-03.2: arama yalnızca arayüzde, arayüzün otomatik testi yok). Sınır
+**Toplam:** 19 gereksinim için 84 kriter; hepsi testli. Gİ-03.2 (arama)
+yalnızca arayüzde olduğu için testi Java'da değil, `arayuz/test/arama.test.ts`
+içinde (Node'un kendi test aracı, ek paket yok). Sınır
 tablolarında testsiz satır kalmadı; 3 müşteri sorusu var ("?": 10.2, 10.4, 10.6).
 Testli kriterlerden 19'inin test satırında "yalnız cekirdek" notu var: kural
 (ya da kriterin bir kısmı) doğrulanmış, ama aynı sayılarla HTTP üzerinden

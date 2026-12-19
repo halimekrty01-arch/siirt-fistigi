@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiHatasi, apiGet, apiPost, apiPut } from '../api';
+import { ureticiAra } from '../arama';
 import { kgGoster, tlGoster, zamanGoster } from '../bicim';
 import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { Etiket } from '../bilesenler/Etiket';
@@ -387,19 +388,8 @@ export function UreticiSayfasi() {
       .catch((e: unknown) => setYuklemeHatasi(e instanceof Error ? e.message : String(e)));
   }, []);
 
-  // Arama bir iş kuralı değil, görüntüleme: üretici numarası (#3 ya da 3), ad, köy ya da maskeli kimliğin başı (Gİ-03).
-  const gorunen = useMemo(() => {
-    const q = arama.trim().toLocaleLowerCase('tr');
-    return (ureticiler ?? []).filter(
-      (u) =>
-        (turFiltresi === '' || u.kayitTuru === turFiltresi) &&
-        (q === '' ||
-          String(u.id) === q.replace(/^#/, '') ||
-          u.adSoyad.toLocaleLowerCase('tr').includes(q) ||
-          (u.koyBolge ?? '').toLocaleLowerCase('tr').includes(q) ||
-          u.kimlikNoMaskeli.startsWith(q)),
-    );
-  }, [ureticiler, arama, turFiltresi]);
+  // Arama bir iş kuralı değil, görüntüleme (Gİ-03); kuralı ve testi: src/arama.ts.
+  const gorunen = useMemo(() => ureticiAra(ureticiler ?? [], arama, turFiltresi), [ureticiler, arama, turFiltresi]);
 
   const secili = ureticiler?.find((u) => u.id === seciliId) ?? null;
 

@@ -117,6 +117,7 @@ Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - `.\mvnw.cmd -pl cekirdek test` — yalnızca cekirdek testleri
 - `npm install` (ilk kez), sonra `npm run gelistir` — api (8080) + arayüz (http://localhost:5173); veriler proje kökündeki `siirtfistik.db`'de (silinirse TASLAK VERİ ile yeniden başlar)
 - `npm run derle` — arayüzü tip kontrolüyle derler
+- `npm run test:arayuz` — arayüzün saf fonksiyon testleri (`arayuz/test/`: arama Gİ-03, gösterim biçimi; Node test aracı, ek paket yok)
 
 ## Teknoloji
 

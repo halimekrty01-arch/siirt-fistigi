@@ -7,7 +7,8 @@
     "gelistir": "concurrently --names api,arayuz --prefix-colors blue,green --kill-others \"npm:api\" \"npm:arayuz\"",
     "api": "node araclar/api-baslat.mjs",
     "arayuz": "npm --prefix arayuz run dev",
-    "derle": "npm --prefix arayuz run build"
+    "derle": "npm --prefix arayuz run build",
+    "test:arayuz": "npm --prefix arayuz test"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
