@@ -13,7 +13,8 @@ yerde **VARSAYIM (DOĞRULANMALI)** olarak işaretlenir ve buraya bağlanır.
 ## Nasıl okunur?
 
 **Alanlar:** `ID` · `İlgili ifade / kural` · `Belirsizlik türü` · `Olası yorumlar`
-· `Senaryo sorusu` (müşteriye sorulacak, somut sayılarla) · `Durum`
+· `LLM'in sessiz varsayımı` (soru sorulmazsa bir yapay zekâ ajanının
+kendiliğinden seçebileceği, yanlış olabilecek yorum) · `Senaryo sorusu` (müşteriye sorulacak, somut sayılarla) · `Durum`
 (AÇIK / ÇÖZÜLDÜ) · `Karar / Kaynak` · `Etkilediği yer` (kod, ekran, karar).
 
 Ders şablonundaki sütunlarla eşleşme (Hafta 4): **No** = `ID` · **Cümle** =
@@ -22,6 +23,13 @@ Ders şablonundaki sütunlarla eşleşme (Hafta 4): **No** = `ID` · **Cümle** 
 `Karar / Kaynak` (M1…M8 = kullanıcıyla yapılan karar oturumları; müşteri
 cevabı gelince "Müşteri saati N" yazılır). Cevapsız kalan her kayıt **AÇIK**
 kalır; asla gizli bir varsayıma dönüşmez.
+
+**Neden "LLM'in sessiz varsayımı"?** Hafta 3 ödevi her belirsizlik için bir
+LLM'in sessizce yapabileceği varsayımı ister. Bu satır belirsizliğin neden
+tehlikeli olduğunu gösterir: kod çalışır, testleri geçer, ama müşterinin
+istemediği bir kuralı uygular (Hafta 1: sessiz hata). Bizim cevabımız her
+kayıtta aynıdır: varsayım ya **AÇIK** kalır ya da **VARSAYIM (DOĞRULANMALI)**
+olarak tek yerde durur ve müşteriye sorulur.
 
 **Etiketler (K26):**
 - **AÇIK** — cevap yok ve geçici bir karar da verilmedi; bu konuya dayanan kod
@@ -96,6 +104,7 @@ kural değiştirilir ve testi güncellenir.
   1. REST API: uç noktalar, JSON alan adları, HTTP durum kodları.
   2. Komut satırı ya da dosya biçimi (CSV giriş/çıkış).
   3. Alan adları Türkçe mi İngilizce mi; tutar `125.5` (sayı), `"125.50"` (metin) ya da `12550` (kuruş) mu?
+- **LLM'in sessiz varsayımı:** Uç noktaları İngilizce adlandırır ve tutarları JSON sayısı (`125.5`, kayan nokta) olarak yazar.
 - **Senaryo sorusu:** "Sistem bir ödemenin net tutarını dışarıya bildirirken
   125 lira 50 kuruşu tam olarak nasıl yazmalı: `125.5`, `"125.50"` ya da
   `12550`? Bir hata durumunda (ör. dara brütten büyük) hangi HTTP kodu ve hangi
@@ -113,6 +122,7 @@ kural değiştirilir ve testi güncellenir.
   1. HTTP ile çalışan uygulamaya istek atılır (hangi adres/port?).
   2. Kod derlenip doğrudan çağrılır.
   3. Testler boş veritabanıyla mı başlar, hazır veri mi yüklenir?
+- **LLM'in sessiz varsayımı:** Testlerin kendi örnek verisiyle başladığını varsayar ya da HTTP'yi HTTPS'e yönlendirir; test istemcisi bağlanamaz.
 - **Senaryo sorusu:** "Kabul testleri başladığında sistemde hiç üretici kayıtlı
   olmayacak mı, yoksa sizin verdiğiniz bir başlangıç verisi mi yüklenecek?
   Testler uygulamaya `http://` ile mi `https://` ile mi bağlanacak?"
@@ -129,6 +139,7 @@ kural değiştirilir ve testi güncellenir.
   1. TC kimlik numarası benzersiz anahtardır; kimlik numarası algoritma ile doğrulanır.
   2. Firmanın verdiği üretici numarası anahtardır.
   3. Bir bahçenin birden fazla sahibi (ortak üretim) olabilir; ödeme kime yapılır?
+- **LLM'in sessiz varsayımı:** Kimlik numarasını denetlemez, adı soyadı anahtar sayar; aynı kişi iki kez kaydolur.
 - **Senaryo sorusu:** "İki kardeş aynı bahçeden fıstık getiriyor ve ödemenin
   ikisi arasında yarı yarıya bölünmesini istiyor. Sistemde bir üretici mi, iki
   üretici mi kaydedilir? Bir üretici kaydı silinebilir mi, yoksa yalnızca pasife mi alınır?"
@@ -158,6 +169,7 @@ kural değiştirilir ve testi güncellenir.
   4. Yalnızca bir standardı aşan kısım düşülür (ör. "%7 nemin üstü").
   5. Dara toplam kg olarak mı girilir, "çuval sayısı × çuval darası" olarak mı hesaplanır?
   6. Nem ölçümü tartımla aynı anda mı yapılır, sonradan mı gelir?
+- **LLM'in sessiz varsayımı:** Neti `brüt − dara` alıp nemi ve yabancı maddeyi yok sayar, ya da oranları dara düşülmemiş brüte uygular.
 - **Senaryo sorusu:** "Brüt 1.250,500 kg, dara 15,933 kg, nem %12,50, yabancı
   madde %2 olan bir teslimatta net ağırlık kaç kg'dır?
   Aynı tabandan düşersek **1.055,555 kg**, sırayla düşersek **1.058,641 kg**
@@ -179,6 +191,7 @@ kural değiştirilir ve testi güncellenir.
 - **İlgili ifade / kural:** Ağırlıkların saklanması.
 - **Tür:** Eksiklik.
 - **Olası yorumlar:** Tam kg; 0,1 kg; 0,5 kg (kantar adımı); gram.
+- **LLM'in sessiz varsayımı:** Ağırlığı `double` tutar ya da tam kg'ye yuvarlar.
 - **Senaryo sorusu:** "Kantarınızın göstergesi en küçük kaç kg'lık adımla
   artıyor? Fişte '1.250,5 kg' mı, '1.250 kg' mı, '1.250,500 kg' mı yazıyor?"
 - **Durum:** AÇIK
@@ -196,6 +209,7 @@ kural değiştirilir ve testi güncellenir.
   3. Kalite fiyatı etkilemez, yalnızca stokta ayrılır.
   4. Ölçütler: randıman, nem, iri/ufak, çürük/kurtlu oranı — hangileri, kaç sınıf?
   5. Bir teslimat birden fazla sınıfa bölünebilir mi?
+- **LLM'in sessiz varsayımı:** Tek bir günlük fiyat kullanır; kalite sınıfını fiyata hiç yansıtmaz.
 - **Senaryo sorusu:** "Bir üretici aynı çuvallarda 700 kg A sınıfı ve 300 kg B
   sınıfı fıstık getirdi. Bu iki ayrı fiyatla mı ödenir, yoksa ortalama bir
   sınıf mı verilir? B sınıfının fiyatı A'nın yüzde kaçıdır ve bunu kim belirler?"
@@ -226,6 +240,7 @@ kural değiştirilir ve testi güncellenir.
   2. Ödeme gününün fiyatı.
   3. Üreticinin seçtiği bir "fiyat sabitleme" günü.
   4. O gün fiyat girilmemişse: önceki günün fiyatı geçerli / teslim alınmaz / ödeme bekletilir.
+- **LLM'in sessiz varsayımı:** Fiyatı ödeme günü ("bugün") alır; tartımla ödeme arasında fiyat değişince üretici farklı tutar alır.
 - **Senaryo sorusu:** "Ahmet Bey 10 Eylül'de 1.000 kg net fıstık teslim etti;
   o gün fiyat 280 TL/kg. Ödeme 20 Eylül'de yapılıyor ve o gün fiyat 300 TL/kg.
   Ahmet Bey'in brüt alacağı 280.000 TL mi, 300.000 TL mi? 10 Eylül'de hiç fiyat
@@ -241,6 +256,7 @@ kural değiştirilir ve testi güncellenir.
 - **İlgili ifade / kural:** Kesinti oranlarının geçerlilik tarihli parametreler olması (K14).
 - **Tür:** Gönderim.
 - **Olası yorumlar:** Teslim günündeki oran; ödeme günündeki oran.
+- **LLM'in sessiz varsayımı:** Kesinti oranını koda sabit yazar; oran değişince geçmiş ödemeler de yeni oranla hesaplanır.
 - **Senaryo sorusu:** "Borsa tescil kesintisi 1 Ocak'ta %0,20'den %0,30'a çıktı.
   28 Aralık'ta teslim edilen, 5 Ocak'ta ödenen 100.000 TL'lik fıstıktan 200 TL
   mi, 300 TL mi kesilir?"
@@ -258,6 +274,7 @@ kural değiştirilir ve testi güncellenir.
   1. Fiyat günde bir kez belirlenir, gün içinde değişmez.
   2. Gün içinde değişebilir; tartım anındaki fiyat geçerlidir.
   3. Boşaltma ya da fiş kesim anındaki fiyat geçerlidir.
+- **LLM'in sessiz varsayımı:** Gün içinde en son girilen fiyatı o günün önceki tartımlarına da uygular.
 - **Senaryo sorusu:** "Saat 14:00'te fiyat 280'den 290 TL/kg'a çıktı. Bir kamyon
   13:55'te tartıldı, 14:10'da boşaltıldı, fişi 14:20'de kesildi. Hangi fiyat
   uygulanır?"
@@ -279,6 +296,7 @@ kural değiştirilir ve testi güncellenir.
   2. Firma kesintileri: kooperatif aidatı, nakliye, çuval bedeli.
   3. Oranlar üreticinin durumuna göre değişir (borsaya/ÇKS'ye kayıtlı mı?).
   4. Hepsi brüt tutardan mı, birbirinin ardından mı hesaplanır? Oranın 2'den fazla ondalığı olabilir mi (%0,125)?
+- **LLM'in sessiz varsayımı:** Stopaj ve borsa tescil oranlarını (ör. %2, %0,2) koda yazar ve net tutara uygular.
 - **Senaryo sorusu:** "Brüt alacağı 100.000 TL olan, ÇKS kaydı bulunan bir
   üreticiden hangi kesintiler, hangi oranla ve hangi sırayla yapılır? ÇKS kaydı
   olmayan bir üreticide ne değişir?"
@@ -299,6 +317,7 @@ kural değiştirilir ve testi güncellenir.
   2. Tutar fiş başına yuvarlanır / yalnızca ödeme toplamında.
   3. Kesinti her fişte ayrı / ödeme brütü üzerinden bir kez.
   4. Birim fiyat kaç ondalık olabilir?
+- **LLM'in sessiz varsayımı:** Her satırı ayrı `Math.round` ile yuvarlar ya da hiç yuvarlamaz; kuruş farkları birikir.
 - **Senaryo sorusu:** "%2 kesinti, 10,25 TL ve 10,25 TL'lik iki fiş. Kesintiyi
   fiş başına hesaplarsak 0,205 → 0,21 + 0,21 = **0,42 TL**, toplamdan
   hesaplarsak 20,50 × %2 = **0,41 TL**. Muhasebeniz hangisini bekliyor?"
@@ -317,6 +336,7 @@ kural değiştirilir ve testi güncellenir.
   3. Avansa faiz veya vade farkı uygulanır.
   4. Birden fazla açık avansta önce en eskisi / en büyüğü mahsup edilir.
   5. Kesinti avans düşülmeden önceki tutardan mı hesaplanır?
+- **LLM'in sessiz varsayımı:** Net ödemeyi eksiye düşürür (üreticiyi borçlu yapar) ya da karşılanamayan avansı sessizce siler.
 - **Senaryo sorusu:** "Mehmet Bey'in kesintilerden sonraki alacağı 8.000 TL,
   Mart'ta aldığı 6.000 TL ve Mayıs'ta aldığı 4.000 TL olmak üzere toplam 10.000 TL
   açık avansı var. Bugün eline ne geçer? Kalan 2.000 TL hangi avanstan kalmış sayılır?"
@@ -335,6 +355,7 @@ kural değiştirilir ve testi güncellenir.
   1. Yabancı madde: taş, dal, yaprak, boş kabuk.
   2. Kuruma kaybı: fıstık kurudukça kaybettiği ağırlık (nemle örtüşür).
   3. Depo firesi: stokta bekleme süresince oluşan kayıp (üreticiyi değil firmayı ilgilendirir).
+- **LLM'in sessiz varsayımı:** "Fire"yi depodaki kuruma kaybı sayar ve üreticiden düşmez (ya da tersini yapar).
 - **Senaryo sorusu:** "Bir fişte 'fire %3' yazıyorsa bu neyi ifade eder? Fire
   üreticinin teslim ettiği ağırlıktan mı düşülür, yoksa depoda firmanın kaybı
   olarak mı kaydedilir?"
@@ -356,6 +377,7 @@ kural değiştirilir ve testi güncellenir.
   1. Yalnızca nakit para avansı.
   2. Ayni avans da var: gübre, ilaç, çuval verilir, TL karşılığı mahsup edilir.
   3. Ayni avansın TL karşılığı verildiği günün mü, mahsup gününün fiyatıyla mı hesaplanır?
+- **LLM'in sessiz varsayımı:** Avansı yalnız TL sayar; gübre, ilaç gibi ayni avansın varlığını hiç sormaz.
 - **Senaryo sorusu:** "Nisan'da bir üreticiye 20 torba gübre verdiniz. Bu,
   sistemde kaç TL'lik avans olarak görünür ve bu tutarı kim, hangi fiyatla belirler?"
 - **Durum:** AÇIK
@@ -375,6 +397,7 @@ kural değiştirilir ve testi güncellenir.
   2. Dönemlik (haftalık / sezon sonu) toplu hesap.
   3. Kısmi ödeme: üreticinin bazı fişleri seçilir.
   4. Ödeme yöntemi (nakit / banka) kaydedilir mi; ödeme iptal edilebilir mi?
+- **LLM'in sessiz varsayımı:** Her fişi ayrı ve hemen öder, ya da kendiliğinden bir tarih aralığı (ör. aylık) seçer.
 - **Senaryo sorusu:** "Bir üretici 1, 5 ve 9 Eylül'de üç kez teslimat yaptı.
   Ödemesini ne zaman, kaç kalem hâlinde alır? 9 Eylül'ün fiyatı henüz kesinleşmediyse
   ilk iki teslimat ödenebilir mi?"
@@ -392,6 +415,7 @@ kural değiştirilir ve testi güncellenir.
   1. Durumlar: hesaplandı → onaylandı → ödendi; iptal.
   2. Onayı kim verir (muhasebe, yönetim)? Ödeme yapıldıktan sonra düzeltme nasıl olur (iptal + yeni ödeme mi)?
   3. Banka havalesinin gerçekleştiği sisteme nasıl girilir?
+- **LLM'in sessiz varsayımı:** Ödeme kaydedildiği anda "ödendi" sayar; onay ve iptal adımı yoktur.
 - **Senaryo sorusu:** "Muhasebe 12.450,75 TL'lik bir ödemeyi hesapladı ama
   üretici fişteki nem oranına itiraz etti. Ödeme hangi durumda bekler, kim
   düzeltir, düzeltmenin izi nasıl kalır?"
@@ -412,6 +436,7 @@ kural değiştirilir ve testi güncellenir.
   2. Kalite sınıfına göre ayrı stok.
   3. Birden fazla depo.
   4. Stoktan çıkışlar (satış, depo firesi) da sistemde tutulur; stok eksiye düşebilir mi?
+- **LLM'in sessiz varsayımı:** Stoku fişlerin brütünden toplar; sınıf ayırmaz, çıkış ve depo firesini yok sayar.
 - **Senaryo sorusu:** "Depoda 12 ton A, 5 ton B sınıfı fıstık var. Bir tüccara
   4 ton A satıldı ve kurumadan dolayı 150 kg kayıp oluştu. Bunlar bu sistemde mi
   kaydedilir, yoksa başka bir yazılımda mı?"
@@ -429,6 +454,7 @@ kural değiştirilir ve testi güncellenir.
 - **Tür:** Muğlaklık.
 - **Olası yorumlar:** Üretici hesap dökümü; günlük alım özeti; dönemsel kesinti
   toplamı (vergi beyanı için); depo stok raporu. Biçim: ekran, CSV, PDF.
+- **LLM'in sessiz varsayımı:** Kendi seçtiği raporları uydurur ve CSV/PDF çıktısı ekler.
 - **Senaryo sorusu:** "Ay sonunda yönetim kuruluna hangi üç rakamı
   gösteriyorsunuz? Vergi dairesine stopaj beyanı için hangi listeyi hazırlıyorsunuz?"
 - **Durum:** AÇIK
@@ -448,6 +474,7 @@ kural değiştirilir ve testi güncellenir.
   1. Her tartım ayrı fiştir.
   2. Aynı gün aynı üreticinin tartımları tek fişte birleşir.
   3. Kalite analizi her tartım için ayrı mı yapılır?
+- **LLM'in sessiz varsayımı:** Aynı gün ikinci teslimatı ilk fişe ekler ya da "bugün zaten teslimat var" diye reddeder.
 - **Senaryo sorusu:** "Bir üretici 09:00'da 600 kg, 15:00'te 400 kg getirdi.
   Eline bir fiş mi, iki fiş mi verilir? Öğleden sonraki yükün nemi farklı
   çıkarsa ne olur?"
@@ -467,6 +494,7 @@ kural değiştirilir ve testi güncellenir.
   1. TC kimlik no, IBAN, telefon, adres saklanır; kimlerin görebileceği sınırlıdır.
   2. 6698 sayılı KVKK kapsamında aydınlatma ve saklama süresi gerekir.
   3. IBAN üreticinin kendisine mi ait olmalı, yoksa başkasının hesabına ödeme yapılabilir mi?
+- **LLM'in sessiz varsayımı:** Kimlik no ve IBAN'ı her yanıtta ve her ekranda açık gösterir.
 - **Senaryo sorusu:** "Kantar görevlisi üreticinin IBAN'ını görmeli mi?
   Sezon bittikten kaç yıl sonra üretici bilgileri silinir? Bir üretici ödemesinin
   oğlunun hesabına yatırılmasını isterse ne yapılır?"
@@ -494,6 +522,7 @@ kural değiştirilir ve testi güncellenir.
   | "kullanıcı dostu" | kantar görevlisi eğitimsiz kullanabilsin | Yeni bir görevli 15 dakikalık tanıtımdan sonra fişi yardımsız keser; bir fiş ≤ 5 alan girişi |
   | "güvenilir" | veri kaybolmasın | Kaydedilen fiş elektrik kesintisinde kaybolmaz; günlük yedek; geri yükleme ≤ 1 saat |
 
+- **LLM'in sessiz varsayımı:** "Hızlı", "güvenilir" gibi ifadeleri ölçüsüz bırakır ya da kendi seçtiği sayıları (ör. "2 saniye") gereksinimmiş gibi yazar.
 - **Senaryo sorusu:** "Hasat döneminin en yoğun gününde kantar önünde kaç kamyon
   bekliyor ve bir kamyonun işlemi en fazla kaç dakika sürmeli? Üreticiye 'ödemeniz
   zamanında yapılacak' derken kaç günü kastediyorsunuz?"
@@ -513,6 +542,7 @@ kural değiştirilir ve testi güncellenir.
   1. Ayrı roller: kantar görevlisi, kalite kontrolcü, muhasebe, depo sorumlusu, sistem yöneticisi.
   2. Küçük kooperatif: tek kişi kantarı, kaliteyi ve fiyatı birlikte yürütür.
   3. Günlük fiyatı muhasebe mi, yönetim mi girer? Kesinti oranlarını kim değiştirebilir?
+- **LLM'in sessiz varsayımı:** Tek bir "admin" rolü varsayar; herkes her işlemi yapar.
 - **Senaryo sorusu:** "Hasat sezonunda kantarda bir gün kaç kişi çalışıyor ve
   her biri ne yapıyor? Bugünün fiyatını sisteme kim girer; aynı kişi bir
   üreticiye avans da verebilir mi?"
@@ -529,6 +559,7 @@ kural değiştirilir ve testi güncellenir.
   1. Sistem her ödeme için müstahsil makbuzu (ya da e-Müstahsil Makbuzu) bilgisini üretir.
   2. Makbuz başka bir muhasebe yazılımında düzenlenir; bu sistem yalnızca stopaj tutarını verir.
   3. Makbuz fiş başına mı, ödeme başına mı düzenlenir?
+- **LLM'in sessiz varsayımı:** Makbuzu ya tümüyle yok sayar ya da kendi uydurduğu biçimde üretir.
 - **Senaryo sorusu:** "Ahmet Bey'e 12.450,75 TL ödediğinizde vergi dairesi için
   hangi belgeyi, hangi programda düzenliyorsunuz? Bu belgede hangi rakamlar yer alıyor?"
 - **Durum:** AÇIK
@@ -547,6 +578,7 @@ kural değiştirilir ve testi güncellenir.
   2. Kantar görevlisi fişi elle "kaliteye gönderir" (ör. numune alındıktan sonra).
   3. Yanlış tartılan fiş iptal edilebilir ya da düzeltilebilir; bunun izi tutulur.
   4. "Ödendi" ayrı bir durumdur; yoksa ödeme kaydına bakılır.
+- **LLM'in sessiz varsayımı:** Fişin her alanını sonradan düzenlenebilir yapar; eski değer ve durum geçmişi kalmaz.
 - **Senaryo sorusu:** "Kantar görevlisi brütü 1.250 yerine 12.500 yazdı ve fişi
   kaydetti. Ne olur: fiş silinir mi, iptal edilip yenisi mi kesilir, yoksa
   düzeltilir mi? Bunu kim yapabilir ve eski değer bir yerde görünmeli mi?"
@@ -571,6 +603,7 @@ kural değiştirilir ve testi güncellenir.
   1. Kamyonun plakası; Türkiye plaka biçimi denetlenir.
   2. Firmanın verdiği parti/lot numarası (depoda izlenebilirlik için).
   3. İkisi ayrı alandır; biri ya da ikisi zorunludur.
+- **LLM'in sessiz varsayımı:** Plakayı zorunlu ve tek biçimli (`34 ABC 123`) yapar; traktörle gelen üretici kaydedilemez.
 - **Senaryo sorusu:** "Üretici fıstığı traktörle ya da başkasının kamyonuyla
   getirirse fişe ne yazılır? Depoda bir çuvalın hangi teslimattan geldiğini
   bulmak için hangi numaraya bakıyorsunuz?"
@@ -589,6 +622,7 @@ kural değiştirilir ve testi güncellenir.
   2. Fiyat aynı gün içinde serbestçe değiştirilir; fiyatlanmış fişler etkilenmez.
   3. Fiyat değişirse o güne ait fiyatlanmış fişler de yeniden hesaplanır.
   4. Geçmiş bir güne fiyat sonradan girilebilir / girilemez; gelecek güne önceden girilebilir / girilemez.
+- **LLM'in sessiz varsayımı:** Fiyat düzeltilince o günün daha önce fiyatlanmış fişlerinin tutarını da değiştirir.
 - **Senaryo sorusu:** "Sabah 1. Sınıf için yanlışlıkla 258,50 yerine 285,50
   yazıldı ve öğlene kadar 6 fiş bu fiyatla fiyatlandı. Fark edince ne
   yapıyorsunuz: fiyatı mı düzeltiyorsunuz, 6 fişin tutarı da değişiyor mu?
@@ -610,6 +644,7 @@ kural değiştirilir ve testi güncellenir.
   2. Henüz mahsup edilmemiş avans silinebilir; mahsup edilmiş olan değiştirilemez.
   3. Kesinti oranı yanlış girildiyse kayıt düzeltilir; o oranla yapılmış ödemeler yeniden hesaplanır / hesaplanmaz.
   4. Avans tarihi geriye dönük girilebilir mi, kaç gün?
+- **LLM'in sessiz varsayımı:** Avansı silinebilir yapar; mahsup edilmiş avans silinince ödeme hesabı bozulur.
 - **Senaryo sorusu:** "Kasada 4.000 TL yerine yanlışlıkla 40.000 TL avans
   yazıldı ve fark edilmeden bir hafta geçti. Nasıl düzeltiyorsunuz, eski kayıt
   bir yerde görünmeli mi? Borsa tescil oranı %0,30 yerine %3,00 girildi ve
@@ -631,6 +666,7 @@ kural değiştirilir ve testi güncellenir.
   2. Ödeme silinmez; fark için ayrı bir düzeltme ödemesi (eksi/artı) girilir.
   3. Yalnızca "ödendi" olmamış (havalesi yapılmamış) ödeme iptal edilebilir.
   4. Yanlış fiyat/nem nedeniyle değişen fiş tutarı ödemeye nasıl yansır?
+- **LLM'in sessiz varsayımı:** Ödemeyi silip yeniden hesaplar; avans mahsupları ve fiş durumları tutarsız kalır.
 - **Senaryo sorusu:** "Ahmet Bey'in ödemesi kaydedildi, avansları mahsup
   edildi. Ertesi gün fişlerden birinin fiyatının yanlış girildiği anlaşıldı.
   Ödemeyi geri mi alırsınız, yoksa farkı sonraki ödemede mi düşersiniz? Havale
@@ -649,6 +685,7 @@ kural değiştirilir ve testi güncellenir.
   1. Analiz düzeltilince depo girişi de düzeltilir (stok geriye dönük değişir).
   2. Giriş değişmez; fark için ayrı bir düzeltme hareketi (+/− kg) yazılır.
   3. Fiş ödendiyse analiz hiç düzeltilemez.
+- **LLM'in sessiz varsayımı:** Analiz düzeltilince depo girişini güncellemez; stok yanlış kalır.
 - **Senaryo sorusu:** "Bir partinin nemi %12,50 yerine %21,50 girildi ve
   depoya 950 kg yerine 1.055 kg girdi. Ertesi gün fark edildi. Depo kaydı
   nasıl düzeltilir; eski rakam bir yerde görünmeli mi?"
@@ -666,6 +703,7 @@ kural değiştirilir ve testi güncellenir.
   1. Fiş teslim günüyle, avans veriliş günüyle, ödeme ve kesinti ödeme günüyle döneme girer (her kayıt kendi günüyle).
   2. Her şey ödeme gününe göre (teslim edilip ödenmemiş fiş hiçbir döneme girmez).
   3. Her şey teslim gününe göre (kesintiler teslim edilen fişin ayına yazılır).
+- **LLM'in sessiz varsayımı:** Raporu ödeme tarihine göre süzer; avans, teslimat ve ödeme farklı dönemlere düşer.
 - **Senaryo sorusu:** "Ahmet Bey 31 Mart'ta fıstık getirdi, Şubat'ta avans
   aldı, ödemesi 2 Nisan'da yapıldı ve avansı o ödemeden düşüldü. Mart raporunda
   ne görünmeli, Nisan raporunda ne? Stopaj Mart beyanına mı girer, Nisan'a mı?"
@@ -684,6 +722,7 @@ kural değiştirilir ve testi güncellenir.
   1. Adresteki numarayla kayıt yoksa (`GET /api/ureticiler/999`) 404; istek gövdesindeki ya da sorgudaki numaranın kaydı yoksa (tartımda `ureticiId`) 422. İkisinde de gövde `{kod, mesaj, alan}`.
   2. Olmayan kayıt her yerde 422 ve iş kuralı kodu.
   3. Olmayan kayıt her yerde 404.
+- **LLM'in sessiz varsayımı:** Olmayan kayıt için 200 ve boş gövde ya da 500 döner.
 - **Senaryo sorusu:** "Kabul testiniz olmayan bir üreticinin bilgisini isterse
   hangi HTTP durumunu bekliyor? Olmayan üreticiye kantar fişi kesilmek
   istendiğinde aynı durumu mu bekliyor?"
@@ -704,6 +743,7 @@ kural değiştirilir ve testi güncellenir.
   2. Kantar ve muhasebe ayrı bilgisayarlardan aynı anda çalışır; aynı
      üreticiye iki ödeme ya da aynı türe iki kesinti oranı aynı anda
      girilebilir ("oku → denetle → yaz" arasına başka yazma girer).
+- **LLM'in sessiz varsayımı:** Aynı anda yazmayı düşünmez; bir fiş iki ödemeye girebilir.
 - **Senaryo sorusu:** "Sezonun en yoğun günü, kantarda iki görevli ve
   muhasebede bir kişi aynı anda çalışıyor. Muhasebe Ahmet Bey'in ödemesini
   kaydederken kantar ona yeni bir fiş kesiyor. Bu fiş o ödemeye girmeli mi?
@@ -725,6 +765,7 @@ kural değiştirilir ve testi güncellenir.
      sonradan değişse de eski ödemenin hesabı görünür.
   2. Ödeme yalnızca tutarı saklar; para hangi hesaba gittiği banka dekontundan
      izlenir (sistem dışı).
+- **LLM'in sessiz varsayımı:** Ödeme dökümünde üreticinin güncel IBAN'ını gösterir; ödeme sonrası değişmişse yanlış hesap görünür.
 - **Senaryo sorusu:** "Ahmet Bey'e 10 Kasım'da ödeme yapıldı, 15 Kasım'da IBAN'ı
   değişti. Aralık'ta 'Kasım ödemesi hangi hesaba gitti?' diye sorulursa
   cevabı sistemde mi arayacağız, bankada mı?"
@@ -743,6 +784,7 @@ kural değiştirilir ve testi güncellenir.
   2. Sabit bir üst sınır vardır (ör. borsa tavan fiyatı); üstü reddedilir.
   3. Önceki günün fiyatından çok sapan giriş (ör. %20) reddedilmez ama uyarı
      verilir.
+- **LLM'in sessiz varsayımı:** Fiyata hiç üst sınır koymaz ya da keyfi bir sınır (ör. 1.000 TL/kg) uydurur.
 - **Senaryo sorusu:** "Görevli 285,50 yerine yanlışlıkla 28.550,00 yazarsa
   sistem kaydetsin mi, uyarsın mı, reddetsin mi? Reddedecekse sınırı kim
   belirler?"
