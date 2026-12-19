@@ -77,7 +77,7 @@ denenmemiştir.
 - **Verilen** TASLAK'ta 5 üretici kayıtlı
 - **Olduğunda** aynı gövde `kimlikNo` = `"10000000147"` ile gönderilir
 - **O zaman** yanıt **422** **ve** `kod` = `TC_KIMLIK_NO_GECERSIZ`, `alan` = `kimlikNo` **ve** hiçbir üretici eklenmez
-- **Test:** `UreticiControllerTest.hataliTcAlanAdiyla422Doner` (durum + kod + alan), `UreticiKaydiTest.hataliAlandaHicbirSeyEklenmez` ("eklenmez" kısmı; yalnız cekirdek), `KimlikNoTest.gecersizNumaralarReddedilir`
+- **Test:** `UreticiControllerTest.hataliTcAlanAdiyla422Doner` (durum + kod + alan), `UreticiKaydiTest.hataliAlandaHicbirSeyEklenmez`, HTTP: `KaraKutuKabulTest.gi01_kontrolHanesiTutmayanTc_422VeEklenmez` ("eklenmez" kısmı: liste 5'te kalır), `KimlikNoTest.gecersizNumaralarReddedilir`
 
 **Kriter Gİ-01.3 · Aynı kimlik numarası ikinci kez kaydedilemez**
 - **Verilen** TASLAK üretici "Ahmet Yılmaz" `10000000146` kimlik numarasıyla kayıtlı
@@ -434,7 +434,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** iki fiş 10,25 + 10,25 TL (ödeme brütü 20,50 TL) **ve** Stopaj %2 geçerli
 - **Olduğunda** kesintiler hesaplanır
 - **O zaman** tek Stopaj satırı **0,41 TL** (fiş başına hesaplansaydı 0,21 + 0,21 = 0,42), kalan **20,09 TL**
-- **Test:** `KesintiHesaplayiciTest.kabulOrnegi_gi14_brutUzerindenBirKezYuvarlanir`, `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar` (yalnız cekirdek)
+- **Test:** `KesintiHesaplayiciTest.kabulOrnegi_gi14_brutUzerindenBirKezYuvarlanir`, `ParaTest.yuzdesi_oranKadariniKurusaYuvarlar`; HTTP: `KaraKutuKabulTest.gi14_kabulOrnegi_ikiFis10_25_stopaj0_41` (aynı sayılarla: iki fiş 1 kg × 10,25, ödeme önizlemesinde stopaj 0,41)
 
 **Kriter Gİ-14.2 · Ödeme gününün oranı uygulanır**
 - **Verilen** "Borsa tescil" %0,20 (1 Ocak 2026 – 31 Aralık 2026) ve %0,30 (1 Ocak 2027'den süresiz) **ve** ödeme brütü 100.000 TL
@@ -571,7 +571,7 @@ kesin net + sınıf, tarih = teslim günü; tek depo, sınıfa göre stok
 - **Verilen** depo stoku **0 kg** **ve** fiş #1 bekliyor (tartım neti 1.234,567 kg)
 - **Olduğunda** fiş #1'e `ANA_CITLAK_1`, nem %12,50, yabancı madde %2 analizi kaydedilir
 - **O zaman** stok toplamı **1.055,555 kg**, `ANA_CITLAK_1` sınıfında 1 giriş 1.055,555 kg
-- **Test:** `StokHesaplayiciTest.kabulOrnegi_gi19_bosStoga1055_555kgGirince`, `KaliteSiniflandirmaTest.kabulOrnegi_gi19_stok0iken1055_555kgFisDepoyaGirer` (yalnız cekirdek — api TASLAK'la başladığı için stok 0'dan başlamaz; bkz. 19.2)
+- **Test:** `StokHesaplayiciTest.kabulOrnegi_gi19_bosStoga1055_555kgGirince`, `KaliteSiniflandirmaTest.kabulOrnegi_gi19_stok0iken1055_555kgFisDepoyaGirer`; HTTP: `ZamanaBagliKabulTest.gi19_kabulOrnegi_bosStoga1055_555kgGirer` (test saati TASLAK'tan önceki boş bir güne — 10 Mart 2020 — alınır; o günün stoku 0'dan 1.055,555 kg'ye çıkar)
 
 **Kriter Gİ-19.2 · API: analiz kaydı stoku kesin net kadar artırır**
 - **Verilen** TASLAK: 3 depo girişi, 4 fiş kantarda bekliyor; `GET /api/depo/stok` yanıtı kaydedilmiş
@@ -630,7 +630,7 @@ döneme girer ([S13](BELIRSIZLIK_KAYDI.md#s13), [S30](BELIRSIZLIK_KAYDI.md#s30),
 - **Verilen** aynı gün 3 fiş: (tartım 100,500 kg, kesin 90,250 kg, 2.000,10 TL), (50 kg, 45,001 kg, fiyatsız), (10,001 kg, kalitesiz, fiyatsız)
 - **Olduğunda** alım toplamı hesaplanır
 - **O zaman** fiş 3, tartım neti 160,501 kg; kaliteli fiş 2, kesin net 135,251 kg; fiyatlı fiş 1, tutar 2.000,10 TL
-- **Test:** `RaporHesaplayicilariTest.alimToplami_olmayanDegerSifirSayilmaz_ayriSayilir` (yalnız cekirdek)
+- **Test:** `RaporHesaplayicilariTest.alimToplami_olmayanDegerSifirSayilmaz_ayriSayilir`; HTTP: `ZamanaBagliKabulTest.gi21_degeriOlmayanFisToplamaSifirOlarakGirmez` (kendi sayılarıyla: 3 fiş, 160 kg; kaliteli 2, 135 kg; fiyatlı 1, 1.999,80 TL)
 
 **Kriter Gİ-21.3 · Üretici dökümü ödemeden sonra**
 - **Verilen** üretici 3'ün fiş #3'ü fiyatlandı ve ödendi; 10 gün önce verilmiş 2.500,50 TL avansı mahsup edildi
@@ -836,10 +836,15 @@ bir kriter yazılamaz. Kriter uydurmak yerine müşteriye sorulacak soru yazıld
 yalnızca arayüzde olduğu için testi Java'da değil, `arayuz/test/arama.test.ts`
 içinde (Node'un kendi test aracı, ek paket yok). Sınır
 tablolarında testsiz satır kalmadı; 3 müşteri sorusu var ("?": 10.2, 10.4, 10.6).
-Testli kriterlerden 4'ünün test satırında "yalnız cekirdek" notu var (önce 19; ödeme zinciri Gİ-14…17 ve tarihe bağlı kurallar — test saati `AyarlanabilirSaat` ile — HTTP'ye taşındı): kural
-(ya da kriterin bir kısmı) doğrulanmış, ama aynı sayılarla HTTP üzerinden
-denenmemiştir. İlk yazımdaki en önemli adaylar (tartım kuralları, IBAN/telefon,
-Gİ-11 uçtan uca örneği) `KaraKutuKabulTest` ile HTTP'ye taşındı.
+**"Yalnız cekirdek" kriter kalmadı** (ilk yazımda 19'du). Her kural kriteri en
+az bir kez HTTP üzerinden, yani gizli kabul testlerinin göreceği yoldan
+sınanıyor: `KaraKutuKabulTest` (tartım kuralları, IBAN/telefon, Gİ-11 uçtan
+uca, ödeme zinciri Gİ-14…17) ve `ZamanaBagliKabulTest`. İkincisi
+uygulamanın saatini (K7) elle ileri/geri alan test saatiyle (`AyarlanabilirSaat`)
+çalışır: "teslim 10 Eylül, işlem 11 Eylül" kuralları ve TASLAK verilerinden
+önceki boş bir günde (10 Mart 2020) "stok 0'dan başlar" örneği. Bazı HTTP
+testleri kriterle aynı sayıları değil, aynı kuralı kendi sayılarıyla sınar;
+test satırında belirtilir.
 
 Yeni bir kriter ya da test eklendiğinde bu tablo ve
 [GEREKSINIMLER.md](GEREKSINIMLER.md) bölüm 4 birlikte güncellenir.

@@ -263,4 +263,28 @@ class KaraKutuKabulTest {
                 new java.math.BigDecimal(JsonPath.<String>read(sonra, "$.kantardaBekleyen")));
         assertEquals(JsonPath.<Integer>read(once, "$.bekleyenFisSayisi") + 1, JsonPath.<Integer>read(sonra, "$.bekleyenFisSayisi"));
     }
+
+    /** Gİ-01.2: kontrol hanesi tutmayan TC → 422, alan kimlikNo; hiçbir üretici eklenmez. */
+    @Test
+    void gi01_kontrolHanesiTutmayanTc_422VeEklenmez() throws Exception {
+        postJson("/api/ureticiler", "{\"adSoyad\":\"Test\",\"kimlikNo\":\"10000000147\",\"kayitTuru\":\"URETICI\"}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.kod").value("TC_KIMLIK_NO_GECERSIZ")).andExpect(jsonPath("$.alan").value("kimlikNo"));
+        mockMvc.perform(get("/api/ureticiler")).andExpect(jsonPath("$.length()").value(5));
+    }
+
+    /**
+     * Gİ-14.1 kabul örneği uçtan uca: iki fiş 1 kg × 10,25 = 10,25 TL; ödeme brütü
+     * 20,50; stopaj %2 brütten bir kez → 0,41 TL (fiş başına 0,21 + 0,21 = 0,42 olurdu).
+     */
+    @Test
+    void gi14_kabulOrnegi_ikiFis10_25_stopaj0_41() throws Exception {
+        int u = yeniUretici();
+        fiyatlanmisFis(u, "11", "10", "10.25");
+        fiyatlanmisFis(u, "11", "10", null);
+        String on = getir("/api/odemeler/onizleme?ureticiId=" + u);
+        assertEquals(List.of("10.25", "10.25"), JsonPath.read(on, "$.fisler[*].tutar"));
+        assertEquals("20.50", JsonPath.read(on, "$.odemeBrutu"));
+        assertEquals(List.of("0.41"), JsonPath.read(on, "$.kesintiler[?(@.oran == '2.00')].tutar"));
+    }
 }

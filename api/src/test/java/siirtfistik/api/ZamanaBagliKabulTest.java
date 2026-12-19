@@ -116,4 +116,67 @@ class ZamanaBagliKabulTest {
         assertEquals(List.of("2.00"), JsonPath.read(on, "$.kesintiler[?(@.tur == 'Test fonu')].oran"));
         assertEquals(List.of("5600.00"), JsonPath.read(on, "$.kesintiler[?(@.tur == 'Test fonu')].tutar"));
     }
+
+    // ----------------------------------------------- TASLAK'tan önceki boş bir gün
+
+    /** Saat TASLAK verilerinden yıllar önceye alınır: o günün deposu ve raporu boştur. */
+    private int bosGundeUretici() throws Exception {
+        saat.ayarla(LocalDateTime.of(2020, 3, 10, 9, 0));
+        String y = postJson("/api/ureticiler", "{\"adSoyad\":\"Boş Gün\",\"kimlikNo\":\"23456789138\",\"kayitTuru\":\"URETICI\"}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(y, "$.uretici.id");
+    }
+
+    private int tart(int u, String brut, String dara) throws Exception {
+        String y = postJson("/api/kantar-fisleri", "{\"ureticiId\":" + u + ",\"brut\":\"" + brut + "\",\"dara\":\"" + dara + "\"}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(y, "$.fis.id");
+    }
+
+    private void analiz(int fisId, String nem, String yabanciMadde) throws Exception {
+        postJson("/api/kalite-analizleri", "{\"fisId\":" + fisId + ",\"kaliteSinifiKodu\":\"ANA_CITLAK_1\",\"nemOrani\":\""
+                + nem + "\",\"yabanciMaddeOrani\":\"" + yabanciMadde + "\"}").andExpect(status().isCreated());
+    }
+
+    /**
+     * Gİ-19.1 kabul örneği: stok 0 iken tartım neti 1.234,567 kg, nem %12,50,
+     * yabancı madde %2 → stoka 1.055,555 kg girer (1.234,567 − 154,321 − 24,691).
+     */
+    @Test
+    void gi19_kabulOrnegi_bosStoga1055_555kgGirer() throws Exception {
+        int u = bosGundeUretici();
+        mockMvc.perform(get("/api/depo/stok?tarih=2020-03-10"))
+                .andExpect(jsonPath("$.toplam").value("0.000")).andExpect(jsonPath("$.girisSayisi").value(0));
+        int fisId = tart(u, "1244.567", "10");
+        analiz(fisId, "12.50", "2");
+        mockMvc.perform(get("/api/depo/stok?tarih=2020-03-10"))
+                .andExpect(jsonPath("$.toplam").value("1055.555"))
+                .andExpect(jsonPath("$.girisSayisi").value(1))
+                .andExpect(jsonPath("$.siniflar[?(@.kod == 'ANA_CITLAK_1')].miktar").value("1055.555"));
+    }
+
+    /**
+     * Gİ-21.2: aynı gün 3 fiş — biri fiyatlı, biri yalnız kaliteli, biri kalitesiz.
+     * Değeri olmayan fiş toplama 0 olarak girmez, ayrı sayılır.
+     */
+    @Test
+    void gi21_degeriOlmayanFisToplamaSifirOlarakGirmez() throws Exception {
+        int u = bosGundeUretici();
+        int a = tart(u, "110", "10");     // 100 kg → kesin 90; fiyatlı
+        int b = tart(u, "60", "10");      // 50 kg → kesin 45; fiyatsız
+        tart(u, "20", "10");              // 10 kg; kalitesiz
+        analiz(a, "10", "0");
+        analiz(b, "10", "0");
+        postJson("/api/gunluk-fiyatlar", "{\"tarih\":\"2020-03-10\",\"kaliteSinifiKodu\":\"ANA_CITLAK_1\",\"birimFiyat\":\"22.22\"}")
+                .andExpect(status().isCreated());
+        postJson("/api/fis-fiyatlari", "{\"fisId\":" + a + "}").andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/raporlar/gunluk-alim?baslangic=2020-03-10&bitis=2020-03-10"))
+                .andExpect(jsonPath("$.toplam.fisSayisi").value(3))
+                .andExpect(jsonPath("$.toplam.tartimNeti").value("160.000"))
+                .andExpect(jsonPath("$.toplam.kaliteliFisSayisi").value(2))
+                .andExpect(jsonPath("$.toplam.kesinNet").value("135.000"))
+                .andExpect(jsonPath("$.toplam.fiyatliFisSayisi").value(1))
+                .andExpect(jsonPath("$.toplam.tutar").value("1999.80"));
+    }
 }
