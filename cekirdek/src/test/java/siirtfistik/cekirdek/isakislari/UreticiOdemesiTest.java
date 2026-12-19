@@ -20,6 +20,7 @@ import siirtfistik.cekirdek.degerler.BirimFiyat;
 import siirtfistik.cekirdek.degerler.KimlikNo;
 import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.degerler.Para;
+import siirtfistik.cekirdek.hesaplayicilar.AcikAvans;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
 import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
 import siirtfistik.cekirdek.kayitlar.IOdemeKayitlari;
@@ -143,6 +144,9 @@ class UreticiOdemesiTest {
         assertEquals(FisDurumu.ODEMEYE_HAZIR, fisler.bul(2).orElseThrow().durum());
         assertEquals(FisDurumu.KALITE_BEKLIYOR, fisler.bul(3).orElseThrow().durum());
         assertEquals(tl("2000"), new AvansDurumu(new TekUretici(), avanslar, odemeler).acikAvansToplami(1));
+        // Kapanan Mart avansı listeden çıkar (0 TL ile kalmaz); yalnız Mayıs'ın 2000'i açık.
+        assertEquals(List.of(new AcikAvans(2, LocalDate.of(2026, 5, 15), tl("2000"))),
+                new AvansDurumu(new TekUretici(), avanslar, odemeler).acikAvanslar(1));
 
         // Fiş #3 sonradan fiyatlanır; ikinci ödemede Mayıs avansının kalanı (2000) düşülür.
         fisler.guncelle(ilerlet(3));
@@ -153,6 +157,7 @@ class UreticiOdemesiTest {
         assertEquals(List.of(new AvansMahsubu(2, tl("2000"))), ikinci.avansMahsuplari());
         assertEquals(tl("500"), ikinci.netOdeme());
         assertEquals(Para.SIFIR, new AvansDurumu(new TekUretici(), avanslar, odemeler).acikAvansToplami(1));
+        assertEquals(List.of(), new AvansDurumu(new TekUretici(), avanslar, odemeler).acikAvanslar(1));
     }
 
     private KantarFisi ilerlet(long id) {

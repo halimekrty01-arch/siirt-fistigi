@@ -117,6 +117,7 @@ class OdemeHesaplayiciTest {
         OdemeDokumu d = OdemeHesaplayici.hesapla(List.of(fis(1, "1000")), GUN, List.of(),
                 List.of(new AcikAvans(7, MART, Para.SIFIR)));
         assertEquals(tl("1000"), d.netOdeme());
+        assertEquals(List.of(), d.avansMahsuplari());   // "0 TL mahsup" satırı yazılmaz
     }
 
     @Test

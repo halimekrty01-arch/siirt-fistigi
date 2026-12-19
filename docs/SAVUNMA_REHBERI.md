@@ -161,6 +161,39 @@ Her provada izlenecek sıra:
 - **Değişiklik gerçekten istenirse önce sorulacak:** "En büyük" kalan tutar mı, ilk verilen tutar mı? Eşit tutarlarda hangisi önce? Sonra: sıralama satırı, kırılan 2 test yeni kurala göre güncellenir, S10 ve K39 güncellenir, GEREKSINIMLER Gİ-16 örneği yeniden hesaplanır (8.000 TL örneğinde iki kural aynı sonucu verir).
 - **Savunmada söylenecek:** Bir testin kırılmaması değişikliğin zararsız olduğunu değil, testin o kuralı ayırt etmediğini gösterebilir; ölçmeden "testler korur" denmez.
 
+### Kural bozma taraması (Prova 6'nın sistemli hâli)
+
+Prova 6 tek bir kuralda boşluk bulunca soru genelleşti: **hangi kurallar
+bozulursa testler fark etmez?** Bunu elle tek tek denemek yerine bir araç
+yapıyor: `araclar/kural_bozma_taramasi.py`. Her satırı bir iş kuralını bilerek
+bozar (çekirdek kaynak kodunda tek bir ifadeyi değiştirir), çekirdek testlerini
+çalıştırır ve dosyayı **her durumda** geri yükler. Literatürdeki adı
+*mutasyon testi*dir; burada araç kurmadan, kurallara göre seçilmiş 43 bozmayla.
+
+- **Ne bozuldu?** Para ve ağırlık yuvarlaması; oran, IBAN, TC kimlik ve cep
+  telefonu kuralları; dönem ve kesinti tarihlerinin uç günleri; kesinti =
+  brüt sınırı; dara, brüt ve net sıfır sınırları; avans mahsubu ve tarihleri;
+  stok tarih süzgeçleri; fiyatın gün ve sınıf eşleşmesi; fiş durum
+  denetimleri; pasif sınıf; kesinti aralıklarının çakışması; bir fişin iki
+  kez ödenmesi.
+- **İlk ölçüm (2026-12-18): 43 bozmanın 40'ı yakalandı, 3'ü yakalanmadı.**
+  Üçü de gerçek test boşluğuydu (davranışı değiştiren bozmalardı):
+
+  | # | Bozma | Neden yakalanmadı? | Eklenen denetim |
+  |---|---|---|---|
+  | 6 | TC kimlik no **0 ile başlayabilir** | Testteki `00000000146` kontrol hanelerinden de geçemiyordu; reddediliyordu ama sıfır kuralı yüzünden değil. | `KimlikNoTest.gecersizNumaralarReddedilir`: `01234567840` (kontrol haneleri tutar, yalnız sıfır kuralı reddeder) |
+  | 22 | Kalanı 0 olan avans için **"0 TL mahsup" satırı** yazılır | Test yalnızca net ödemeye bakıyordu. | `OdemeHesaplayiciTest.sinir_kalaniEksiAvansReddedilir_sifirKabul`: mahsup listesi boş |
+  | 30 | **Kapanmış avans** açık avans listesinde 0 TL ile kalır | Testler yalnızca açık avans **toplamına** bakıyordu; 0 eklemek toplamı değiştirmez. | `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_ikinciOdemedeKalanAvansDusulur`: liste önce yalnız Mayıs 2.000, sonra boş |
+
+- **İkinci ölçüm: 43 / 43 yakalanıyor.**
+- **Sınırı (dürüst):** liste elle seçildi, her olası bozmayı kapsamaz;
+  yalnız çekirdek testleri çalışır (api ve veri bozmaları taranmaz). Kod
+  değişip aranan metin bulunamazsa araç "EŞLEŞMEDİ" der ve liste güncellenir.
+- **Savunmada söylenecek:** "Testlerim kaç kuralı koruyor?" sorusuna sayıyla
+  cevap: 43 bilinçli bozmanın hepsini en az bir test yakalıyor; yakalamayan
+  üçü bulunup kapatıldı. Puanlamadaki "hatalı sürüm yakalama" (%20) tam olarak
+  budur.
+
 ---
 
 ## 4. Brooks'un beş zorluğu: kanıt nerede?
@@ -207,6 +240,16 @@ Yalnızca iş kuralları (en hızlısı, canlı değişiklikte bunu kullanın):
 
 ```powershell
 .\mvnw.cmd -pl cekirdek test
+```
+
+Kural bozma taraması (önce `taban`: temiz kodda testler geçmeli; tamamı ~10 dk; JAVA_HOME tanımlı olmalı):
+
+```powershell
+python araclar/kural_bozma_taramasi.py taban
+```
+
+```powershell
+python araclar/kural_bozma_taramasi.py
 ```
 
 Tek test sınıfı:

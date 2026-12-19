@@ -695,7 +695,8 @@ sınırda örnekler, durum tablosu, bekçi testler, belirsizlik kaydı.
 - **İki kat ağır:** kabul testleri gizli → gizli testler %30, hatalı sürüm
   yakalama %20.
 - **Önlemler:** her önemli kural bilerek bozuldu ("testler geçti"ye değil
-  "bozunca kırılıyor"a güven); sınır tabloları kuralın iki yanını sınar;
+  "bozunca kırılıyor"a güven) — sistemli hâli `araclar/kural_bozma_taramasi.py`:
+  43 bozmanın önce 40'ı yakalanıyordu, bulunan 3 boşluk kapatıldı, şimdi 43; sınır tabloları kuralın iki yanını sınar;
   35 hücreli geçiş tablosu düşünülmemiş durumu "?" olarak gösterir; bekçi
   testler (`ApiSozlesmesiTest`, `herDurumunGecisSatiriVar`); 34 belirsizlik,
   her varsayım kodda tek yerde.
@@ -730,6 +731,7 @@ Savunmada sayı söylerken yanılmak, hiç söylememekten kötüdür. Bunlar
 | Yeni kesinti türü | **0 dosya** (parametre kaydı) | Prova 4 |
 | Avans "en büyük önce" | İlk ölçüm **0**, boşluk kapatıldıktan sonra **2** test | Prova 6, Soru 18 |
 | Dara = brüt kabul edilsin | **3 test** (2 çekirdek, 1 HTTP) | Soru 19 |
+| Kural bozma taraması | 43 bozma: önce **40**, boşluklar kapatılınca **43** yakalanıyor | Soru 20, Rehber §3 |
 | Geçiş tablosu | 5 durum × 7 olay = **35** hücre, **11** "?" | Soru 5 |
 | Kabul kriterleri | **84** kriter, **83**'ü testli | Soru 3 |
 | Belirsizlikler | **34** (S1–S34), 6 tür | Soru 2 |

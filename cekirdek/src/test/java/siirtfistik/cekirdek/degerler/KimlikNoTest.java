@@ -27,7 +27,8 @@ class KimlikNoTest {
     @CsvSource({
         "10000000147, TC_KIMLIK_NO_GECERSIZ",   // son hane yanlış
         "10000000157, TC_KIMLIK_NO_GECERSIZ",   // 10. hane yanlış, 11. hane tutuyor
-        "00000000146, TC_KIMLIK_NO_GECERSIZ",   // sıfırla başlayamaz
+        "00000000146, TC_KIMLIK_NO_GECERSIZ",   // sıfırla başlar (kontrol haneleri de tutmuyor)
+        "01234567840, TC_KIMLIK_NO_GECERSIZ",   // sıfırla başlar, kontrol haneleri TUTUYOR: yalnız bu kural reddeder
         "123456789,   KIMLIK_NO_GECERSIZ",      // 9 hane
         "1000000014a, KIMLIK_NO_GECERSIZ",      // harf
         "'',          KIMLIK_NO_GECERSIZ",
