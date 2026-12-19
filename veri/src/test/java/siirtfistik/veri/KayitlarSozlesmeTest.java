@@ -249,6 +249,10 @@ class KayitlarSozlesmeTest {
         assertEquals(Optional.of(g2), o.depoGirisleri().fisinGirisi(1));
         assertEquals(Optional.empty(), o.depoGirisleri().fisinGirisi(3));
         assertEquals(List.of(g1, g2), o.depoGirisleri().hepsi());
+        // Fiş başına bir depo girişi (K40, depo_girisi.fis_id UNIQUE): aynı fişe ikinci giriş reddedilir.
+        assertThrows(RuntimeException.class, () -> o.depoGirisleri().ekle(
+                new DepoGirisi(o.depoGirisleri().yeniId(), GUN, 1, "ANA", Agirlik.kg(s("1")))));
+        assertEquals(List.of(g1, g2), o.depoGirisleri().hepsi());
     }
 
     // ------------------------------------------------ yalnızca SQLite

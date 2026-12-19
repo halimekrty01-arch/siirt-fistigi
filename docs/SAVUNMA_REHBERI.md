@@ -165,10 +165,12 @@ Her provada izlenecek sıra:
 
 Prova 6 tek bir kuralda boşluk bulunca soru genelleşti: **hangi kurallar
 bozulursa testler fark etmez?** Bunu elle tek tek denemek yerine bir araç
-yapıyor: `araclar/kural_bozma_taramasi.py`. Her satırı bir iş kuralını bilerek
-bozar (çekirdek kaynak kodunda tek bir ifadeyi değiştirir), çekirdek testlerini
-çalıştırır ve dosyayı **her durumda** geri yükler. Literatürdeki adı
-*mutasyon testi*dir; burada araç kurmadan, kurallara göre seçilmiş 43 bozmayla.
+yapıyor: `araclar/kural_bozma_taramasi.py`. Her satırı bir kuralı bilerek
+bozar (kaynak kodda ya da şemada tek bir ifadeyi değiştirir), o modülün ve ona
+bağlı modüllerin testlerini çalıştırır (cekirdek → cekirdek; veri → veri + api;
+api → api) ve dosyayı **her durumda** geri yükler. Literatürdeki adı
+*mutasyon testi*dir; burada hazır araç kurmadan, kurallara göre seçilmiş
+**66 bozmayla**: 43 çekirdek, 12 API, 6 veri, 5 şema.
 
 - **Ne bozuldu?** Para ve ağırlık yuvarlaması; oran, IBAN, TC kimlik ve cep
   telefonu kuralları; dönem ve kesinti tarihlerinin uç günleri; kesinti =
@@ -186,13 +188,28 @@ bozar (çekirdek kaynak kodunda tek bir ifadeyi değiştirir), çekirdek testler
   | 30 | **Kapanmış avans** açık avans listesinde 0 TL ile kalır | Testler yalnızca açık avans **toplamına** bakıyordu; 0 eklemek toplamı değiştirmez. | `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_ikinciOdemedeKalanAvansDusulur`: liste önce yalnız Mayıs 2.000, sonra boş |
 
 - **İkinci ölçüm: 43 / 43 yakalanıyor.**
-- **Sınırı (dürüst):** liste elle seçildi, her olası bozmayı kapsamaz;
-  yalnız çekirdek testleri çalışır (api ve veri bozmaları taranmaz). Kod
-  değişip aranan metin bulunamazsa araç "EŞLEŞMEDİ" der ve liste güncellenir.
+- **API, veri ve şema (2026-12-19): 23 bozmanın 20'si yakalandı.** Ne
+  bozuldu: HTTP durum kodları (422, 404, 409, 400), hata `alan`ı, kimlik no
+  ve IBAN maskesi, güncellemede kimlik no ve IBAN kuralları, liste sırası,
+  tek işlem (ya hep ya hiç), sütun okuma/yazma, yabancı anahtar denetimi,
+  şemadaki beş `UNIQUE` kısıtı. Yakalanmayan üçü:
+
+  | # | Bozma | Değerlendirme | Sonuç |
+  |---|---|---|---|
+  | 46 | Bozuk JSON gövdesi 400 yerine 422 | Gerçek boşluk: K33'te yazılı ama HTTP'den sınanmıyordu. | `HataYanitlariTest.bozukJsonGovdesi_400_hicbirSeyKaydedilmez` |
+  | 64 | Şemada `depo_girisi.fis_id UNIQUE` kaldırılır | Gerçek boşluk: analiz, fiyat, ödeme için vardı; depo girişi için yoktu. | `KayitlarSozlesmeTest.depoGirisi_fisinGirisiBulunur_eklenmeSirasi` |
+  | 54 | Ödeme listesi en eski başta | **Bilinçli:** API Sözleşmesi ödeme listesinin sırasını söz vermiyor ([Mimari §10.2](MIMARI.md), Hyrum). Test eklemek belgede olmayan bir sözü sessizce vermek olurdu. | Araçta `BILINCLI` olarak işaretli; sıra kararı verilirse (K kaydı) test eklenir. |
+
+- **Bugün: 66 bozmanın 65'i yakalanıyor; kalan 1'i bilinçli.**
+- **Sınırı (dürüst):** liste elle seçildi, her olası bozmayı kapsamaz; arayüz
+  (`arayuz/`) taranmaz (otomatik testi yok). Kod değişip aranan metin
+  bulunamazsa araç "EŞLEŞMEDİ" der ve liste güncellenir.
 - **Savunmada söylenecek:** "Testlerim kaç kuralı koruyor?" sorusuna sayıyla
-  cevap: 43 bilinçli bozmanın hepsini en az bir test yakalıyor; yakalamayan
-  üçü bulunup kapatıldı. Puanlamadaki "hatalı sürüm yakalama" (%20) tam olarak
-  budur.
+  cevap: 66 bilinçli bozmanın 65'ini en az bir test yakalıyor; ilk ölçümde
+  yakalanmayan 6 bozmanın 5'i gerçek boşluktu ve kapatıldı, 1'i söz
+  verilmemiş bir davranış. Puanlamadaki "hatalı sürüm yakalama" (%20) tam
+  olarak budur; "bilerek test etmediğim davranış" ayrımı da Hyrum yasasının
+  uygulamasıdır.
 
 ---
 
@@ -242,7 +259,7 @@ Yalnızca iş kuralları (en hızlısı, canlı değişiklikte bunu kullanın):
 .\mvnw.cmd -pl cekirdek test
 ```
 
-Kural bozma taraması (önce `taban`: temiz kodda testler geçmeli; tamamı ~10 dk; JAVA_HOME tanımlı olmalı):
+Kural bozma taraması (önce `taban`: temiz kodda testler geçmeli; tamamı ~25 dk, yalnız numara verilirse o bozmalar; JAVA_HOME tanımlı olmalı):
 
 ```powershell
 python araclar/kural_bozma_taramasi.py taban

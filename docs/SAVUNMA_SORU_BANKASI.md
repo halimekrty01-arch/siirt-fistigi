@@ -516,6 +516,11 @@ Söz verilenleri bekçi testle koruyorum; söz verilmeyenleri listeledim.
 `ApiSozlesmesiTest.herHataKoduBelgede_alanVeDurumKodlaAyni`, `HataYanitlariTest`;
 [Mimari §10](MIMARI.md).
 
+**Ölçülmüş örnek:** kural bozma taramasında "ödeme listesi en eski başta"
+bozması hiçbir testi kırmıyor. Bu bir boşluk değil, bilinçli: sıra söz
+verilmedi; test eklemek sözü sessizce vermek olurdu. Söz verilen "fiş listesi
+en yeni başta" bozulunca ise `KantarControllerTest` kırılıyor.
+
 **Ek soru:** "Bekçi test yanıt alan adlarını da denetliyor mu?" → Hayır;
 yalnızca uç noktaları ve hata kodlarını. Alan adları controller testleri
 kadar dolaylı korunuyor; bir sonraki adım olarak kayıtta duruyor.
@@ -696,7 +701,8 @@ sınırda örnekler, durum tablosu, bekçi testler, belirsizlik kaydı.
   yakalama %20.
 - **Önlemler:** her önemli kural bilerek bozuldu ("testler geçti"ye değil
   "bozunca kırılıyor"a güven) — sistemli hâli `araclar/kural_bozma_taramasi.py`:
-  43 bozmanın önce 40'ı yakalanıyordu, bulunan 3 boşluk kapatıldı, şimdi 43; sınır tabloları kuralın iki yanını sınar;
+  66 bozmanın (çekirdek, API, veri, şema) ilk ölçümde 6'sı yakalanmıyordu;
+  5 gerçek boşluk kapatıldı, kalan 1'i bilinçli → 65 / 66; sınır tabloları kuralın iki yanını sınar;
   35 hücreli geçiş tablosu düşünülmemiş durumu "?" olarak gösterir; bekçi
   testler (`ApiSozlesmesiTest`, `herDurumunGecisSatiriVar`); 34 belirsizlik,
   her varsayım kodda tek yerde.
@@ -731,7 +737,7 @@ Savunmada sayı söylerken yanılmak, hiç söylememekten kötüdür. Bunlar
 | Yeni kesinti türü | **0 dosya** (parametre kaydı) | Prova 4 |
 | Avans "en büyük önce" | İlk ölçüm **0**, boşluk kapatıldıktan sonra **2** test | Prova 6, Soru 18 |
 | Dara = brüt kabul edilsin | **3 test** (2 çekirdek, 1 HTTP) | Soru 19 |
-| Kural bozma taraması | 43 bozma: önce **40**, boşluklar kapatılınca **43** yakalanıyor | Soru 20, Rehber §3 |
+| Kural bozma taraması | 66 bozma (çekirdek, API, veri, şema): ilk ölçümde 6 yakalanmadı; 5 boşluk kapatıldı → **65 / 66**, kalan 1 bilinçli (ödeme listesi sırası, Hyrum) | Soru 14, 20; Rehber §3 |
 | Geçiş tablosu | 5 durum × 7 olay = **35** hücre, **11** "?" | Soru 5 |
 | Kabul kriterleri | **84** kriter, **83**'ü testli | Soru 3 |
 | Belirsizlikler | **34** (S1–S34), 6 tür | Soru 2 |

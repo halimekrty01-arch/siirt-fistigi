@@ -1,6 +1,7 @@
 package siirtfistik.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -8,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -17,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class HataYanitlariTest {
 
     @Autowired
@@ -40,6 +44,19 @@ class HataYanitlariTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.kod").value("GECERSIZ_ISTEK"))
                 .andExpect(jsonPath("$.alan").value("id"));
+    }
+
+    /**
+     * Okunamayan gövde (bozuk JSON): 400 GECERSIZ_ISTEK, alan yok; hiçbir şey
+     * kaydedilmez (K33). Kural bozma taramasında yakalanmayan #46'nın testi.
+     */
+    @Test
+    void bozukJsonGovdesi_400_hicbirSeyKaydedilmez() throws Exception {
+        mockMvc.perform(post("/api/kantar-fisleri").contentType(MediaType.APPLICATION_JSON).content("{\"ureticiId\": 1, \"brut\": "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.kod").value("GECERSIZ_ISTEK"))
+                .andExpect(jsonPath("$.alan").doesNotExist());
+        mockMvc.perform(get("/api/kantar-fisleri")).andExpect(jsonPath("$.length()").value(7));
     }
 
     /** Adresteki kayıt yok: 404, ama gövdede kod var (S31, A seçeneği). */

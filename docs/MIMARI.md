@@ -533,6 +533,12 @@ kullanıcısıdır; söz vermediğimiz bir davranışa bağlanabilirler.
 | JSON'daki alan sırası | `record` bileşen sırası | Yazılı değil | Hayır |
 | Var olmayan adres | Spring'in gövdesiz 404'ü | Bölüm 5'te "bilerek bırakılan" | Hayır |
 
+**Ölçüm (kural bozma taraması, 2026-12-19):** "fiş listesi en eski başta"
+bozması `KantarControllerTest`'i kırıyor (söz verilmiş); "ödeme listesi en
+eski başta" bozması hiçbir testi kırmıyor (söz verilmemiş). İkincisi bilinçli
+olarak testsiz bırakıldı ve araçta `BILINCLI` diye işaretli
+([Savunma Rehberi §3](SAVUNMA_REHBERI.md)).
+
 ### 10.3 Öneri (bu belge yalnızca kayda geçirir; API Sözleşmesi değiştirilmedi)
 
 1. **Liste sırası için karar verilmeli** ve [API Sözleşmesi](API_SOZLESMESI.md)
