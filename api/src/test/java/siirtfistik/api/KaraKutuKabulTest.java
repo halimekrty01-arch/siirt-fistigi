@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -115,5 +117,94 @@ class KaraKutuKabulTest {
                 .andExpect(jsonPath("$.fiyat.fiyatTarihi").value(teslimGunu))
                 .andExpect(jsonPath("$.fiyat.tutar").value("35246.69"))
                 .andExpect(jsonPath("$.fisDurumu").value("FIYATLANDI"));
+    }
+
+    // ------------------------------------------------ ödeme zinciri, yalnızca HTTP
+
+    /** Yeni üretici açar; TASLAK fiş ve avansı olmadığı için hesap yalnızca bu testin kayıtlarıyla yapılır. */
+    private int yeniUretici() throws Exception {
+        String y = postJson("/api/ureticiler", "{\"adSoyad\":\"Kara Kutu Üretici\",\"kimlikNo\":\"23456789138\","
+                + "\"kayitTuru\":\"URETICI\"}").andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(y, "$.uretici.id");
+    }
+
+    /** Tartım → kalite (%0, %0) → fiyatlandırma; teslim gününü döner. */
+    private String fiyatlanmisFis(int ureticiId, String brut, String dara, String birimFiyat) throws Exception {
+        String y = postJson("/api/kantar-fisleri", "{\"ureticiId\":" + ureticiId + ",\"brut\":\"" + brut
+                + "\",\"dara\":\"" + dara + "\"}").andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        int fisId = JsonPath.read(y, "$.fis.id");
+        String gun = JsonPath.<String>read(y, "$.fis.tartimZamani").substring(0, 10);
+        postJson("/api/kalite-analizleri", "{\"fisId\":" + fisId
+                + ",\"kaliteSinifiKodu\":\"ANA_CITLAK_1\",\"nemOrani\":\"0\",\"yabanciMaddeOrani\":\"0\"}")
+                .andExpect(status().isCreated());
+        if (birimFiyat != null) {
+            postJson("/api/gunluk-fiyatlar", "{\"tarih\":\"" + gun + "\",\"kaliteSinifiKodu\":\"ANA_CITLAK_1\",\"birimFiyat\":\""
+                    + birimFiyat + "\"}").andExpect(status().isCreated());
+        }
+        postJson("/api/fis-fiyatlari", "{\"fisId\":" + fisId + "}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fisDurumu").value("FIYATLANDI"));
+        return gun;
+    }
+
+    private int avans(int ureticiId, LocalDate tarih, String tutar) throws Exception {
+        String y = postJson("/api/avanslar", "{\"ureticiId\":" + ureticiId + ",\"verilisTarihi\":\"" + tarih
+                + "\",\"tutar\":\"" + tutar + "\"}").andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(y, "$.avans.id");
+    }
+
+    /**
+     * Gİ-14, Gİ-15, Gİ-16, Gİ-17 uçtan uca, yalnızca HTTP. Geçerli TASLAK kesintileri
+     * (bugün): stopaj %2, borsa tescil %0,30, Bağ-Kur %1.
+     * <ol>
+     * <li>1.000 kg × 99,99 = 99.990,00 TL. Her kesinti brütten (zincirleme değil):
+     *     1.999,80 + 299,97 + 999,90 = 3.299,67 → net alacak 96.690,33.</li>
+     * <li>Avanslar: eski 10.000 (10 gün önce), yeni 90.000 (5 gün önce). En eski
+     *     önce (tutara göre değil): eskiden 10.000, yeniden 86.690,33 → net 0,00;
+     *     yeni avanstan 3.309,67 açık kalır.</li>
+     * <li>Ödenen fiş ikinci kez ödenmez: yeni fiş yokken ikinci ödeme 422.</li>
+     * <li>İkinci fiş 100 kg × 99,99 = 9.999,00; kesinti 199,98 + 30,00 (29,997)
+     *     + 99,99 = 329,97; kalan 9.669,03 − açık avans 3.309,67 = 6.359,36.</li>
+     * </ol>
+     */
+    @Test
+    void gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans() throws Exception {
+        int u = yeniUretici();
+        String gun = fiyatlanmisFis(u, "1010", "10", "99.99");
+        LocalDate bugun = LocalDate.parse(gun);
+        int eski = avans(u, bugun.minusDays(10), "10000");
+        int yeni = avans(u, bugun.minusDays(5), "90000");
+
+        String on = getir("/api/odemeler/onizleme?ureticiId=" + u);
+        assertEquals("99990.00", JsonPath.read(on, "$.odemeBrutu"));
+        assertEquals(List.of("1999.80"), JsonPath.read(on, "$.kesintiler[?(@.oran == '2.00')].tutar"));
+        assertEquals(List.of("299.97"), JsonPath.read(on, "$.kesintiler[?(@.oran == '0.30')].tutar"));
+        assertEquals(List.of("999.90"), JsonPath.read(on, "$.kesintiler[?(@.oran == '1.00')].tutar"));
+        assertEquals("3299.67", JsonPath.read(on, "$.kesintiToplami"));
+        assertEquals("96690.33", JsonPath.read(on, "$.netAlacak"));
+
+        postJson("/api/odemeler", "{\"ureticiId\":" + u + "}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[0].avansId").value(eski))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[0].tutar").value("10000.00"))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[1].avansId").value(yeni))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[1].tutar").value("86690.33"))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari.length()").value(2))
+                .andExpect(jsonPath("$.odeme.netOdeme").value("0.00"));
+        mockMvc.perform(get("/api/ureticiler/" + u + "/avans-durumu"))
+                .andExpect(jsonPath("$.acikAvansToplami").value("3309.67"));
+
+        postJson("/api/odemeler", "{\"ureticiId\":" + u + "}")   // ödenen fiş bir daha ödenmez
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.kod").value("ODENECEK_FIS_YOK"));
+
+        fiyatlanmisFis(u, "110", "10", null);   // aynı günün fiyatı zaten girili
+        postJson("/api/odemeler", "{\"ureticiId\":" + u + "}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.odeme.odemeBrutu").value("9999.00"))
+                .andExpect(jsonPath("$.odeme.kesintiler[?(@.oran == '0.30')].tutar").value("30.00"))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari.length()").value(1))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[0].avansId").value(yeni))
+                .andExpect(jsonPath("$.odeme.avansMahsuplari[0].tutar").value("3309.67"))
+                .andExpect(jsonPath("$.odeme.netOdeme").value("6359.36"));
+        mockMvc.perform(get("/api/ureticiler/" + u + "/avans-durumu"))
+                .andExpect(jsonPath("$.acikAvansToplami").value("0.00"));
+        mockMvc.perform(get("/api/odemeler?ureticiId=" + u)).andExpect(jsonPath("$.length()").value(2));
     }
 }

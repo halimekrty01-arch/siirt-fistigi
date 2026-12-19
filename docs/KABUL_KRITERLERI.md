@@ -452,7 +452,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** brüt 1.000 TL, A %10 ve B %10
 - **Olduğunda** kesintiler hesaplanır
 - **O zaman** B satırı **100,00 TL** (zincirleme olsaydı 90,00), kalan **800,00 TL**
-- **Test:** `KesintiHesaplayiciTest.herKesintiBruttenHesaplanir_zincirlemeDegil` (yalnız cekirdek)
+- **Test:** `KesintiHesaplayiciTest.herKesintiBruttenHesaplanir_zincirlemeDegil`; HTTP: `KaraKutuKabulTest.gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans` (3 kesinti brütten: 1.999,80 + 299,97 + 999,90)
 
 ---
 
@@ -467,7 +467,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** fişler 10,25 + 10,25 TL, Stopaj %2, Mart'tan 5,00 TL açık avans
 - **Olduğunda** ödeme hesaplanır
 - **O zaman** ödeme brütü **20,50**, Stopaj **0,41**, net alacak **20,09**, mahsup **5,00**, net ödeme **15,09 TL** **ve** 20,50 − 0,41 − 5,00 = 15,09
-- **Test:** `OdemeHesaplayiciTest.kabulOrnegi_gi15_zincir_satirlarToplamiNetOdemeyeKurusuKurusunaEsit` (yalnız cekirdek)
+- **Test:** `OdemeHesaplayiciTest.kabulOrnegi_gi15_zincir_satirlarToplamiNetOdemeyeKurusuKurusunaEsit`; HTTP: `KaraKutuKabulTest.gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans` (kural aynı, sayılar farklı: 99.990,00 − 3.299,67 − 96.690,33 = 0,00)
 
 **Kriter Gİ-15.2 · Önizleme dökümü gösterir ama kaydetmez**
 - **Verilen** TASLAK üretici 2'nin fiş #2'si fiyatlandı; avansı yok; hiç ödeme kaydı yok
@@ -491,7 +491,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** fiş 1.000 TL, kesinti %10, açık avans 500 TL
 - **Olduğunda** ödeme hesaplanır
 - **O zaman** kesinti **100,00 TL** (avans düşülmüş tutarın %10'u olan 50 değil), net ödeme **400,00 TL**
-- **Test:** `OdemeHesaplayiciTest.kesintiAvanstanOnce_brutUzerinden` (yalnız cekirdek)
+- **Test:** `OdemeHesaplayiciTest.kesintiAvanstanOnce_brutUzerinden`; HTTP: `KaraKutuKabulTest.gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans`
 
 **Kriter Gİ-15.6 · Ödeme başka üreticinin kayıtlarına dokunmaz**
 - **Verilen** üretici 3'ün fiş, avans, hesap özeti, bekleyen fiş ve üretici yanıtları kaydedilmiş
@@ -514,19 +514,19 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** kesintiler sonrası alacak **8.000 TL** **ve** açık avanslar: Mart **6.000 TL**, Mayıs **4.000 TL**
 - **Olduğunda** ödeme hesaplanır
 - **O zaman** mahsuplar: Mart 6.000, Mayıs 2.000 (toplam 8.000) **ve** net ödeme **0 TL** **ve** Mayıs avansından **2.000 TL** açık kalır
-- **Test:** `OdemeHesaplayiciTest.kabulOrnegi_gi16_enEskiAvansOnce_netSifir_mayisAvansindan2000Kalir`, `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_ikinciOdemedeKalanAvansDusulur` (yalnız cekirdek)
+- **Test:** `OdemeHesaplayiciTest.kabulOrnegi_gi16_enEskiAvansOnce_netSifir_mayisAvansindan2000Kalir`, `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_ikinciOdemedeKalanAvansDusulur`; HTTP: `KaraKutuKabulTest.gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans` (kural aynı, sayılar farklı: eski 10.000 önce, yeniden 3.309,67 kalır)
 
 **Kriter Gİ-16.2 · Kalan avans sonraki ödemede düşülür**
 - **Verilen** Gİ-16.1'deki ödemeden sonra açık avans 2.000 TL **ve** yeni fiyatlanmış fiş 2.500 TL
 - **Olduğunda** ikinci ödeme kaydedilir
 - **O zaman** tek mahsup satırı Mayıs avansından **2.000 TL**, net ödeme **500 TL** **ve** açık avans **0 TL**
-- **Test:** `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_ikinciOdemedeKalanAvansDusulur` (yalnız cekirdek)
+- **Test:** `UreticiOdemesiTest.kabulOrnegi_gi16_ucundanUca_ikinciOdemedeKalanAvansDusulur`; HTTP: `KaraKutuKabulTest.gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans` (kalan 3.309,67 ikinci ödemede düşülür, net 6.359,36)
 
 **Kriter Gİ-16.3 · Avans alacaktan küçükse tamamı düşülür**
 - **Verilen** alacak 12.000 TL, avanslar 6.000 + 4.000 TL
 - **Olduğunda** ödeme hesaplanır
 - **O zaman** mahsup **10.000 TL**, net ödeme **2.000 TL**
-- **Test:** `OdemeHesaplayiciTest.avansAlacaktanKucukse_tamamiMahsup_kalanOdenir` (yalnız cekirdek)
+- **Test:** `OdemeHesaplayiciTest.avansAlacaktanKucukse_tamamiMahsup_kalanOdenir`; HTTP: `KaraKutuKabulTest.gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans` (eski avans 10.000 tamamen mahsup)
 
 **Kriter Gİ-16.4 · Aynı gün verilen avanslarda küçük numara önce**
 - **Verilen** alacak 100 TL; aynı gün (Mart) verilmiş avans #7 = 80 TL ve avans #3 = 80 TL
@@ -549,7 +549,7 @@ uç günler dahil, bitiş boşsa süresiz; TASLAK oranlar kurgusal
 - **Verilen** 100 TL'lik "Fiyatlandı" fiş **ve** 500 TL açık avans
 - **Olduğunda** ödeme kaydedilir
 - **O zaman** ödeme kaydı oluşur, net ödeme **0,00 TL** **ve** aynı üretici için yeni önizleme ya da kayıt `ODENECEK_FIS_YOK`
-- **Test:** `UreticiOdemesiTest.kabulOrnegi_gi17_odenenFisIkinciKezOdenmez_netSifirdaDaKayitOlusur` (yalnız cekirdek)
+- **Test:** `UreticiOdemesiTest.kabulOrnegi_gi17_odenenFisIkinciKezOdenmez_netSifirdaDaKayitOlusur`; HTTP: `KaraKutuKabulTest.gi14_gi17_odemeZinciri_kesintiBruttenAvansEnEskidenIkinciOdemedeKalanAvans` (net 0,00'da ödeme kaydı; ikinci ödeme 422 `ODENECEK_FIS_YOK`)
 
 **Kriter Gİ-17.3 · Ödenen fiş "Ödemeye Hazır" görünür**
 - **Verilen** üretici 3'ün fiş #3'ü ödendi
@@ -836,7 +836,7 @@ bir kriter yazılamaz. Kriter uydurmak yerine müşteriye sorulacak soru yazıld
 yalnızca arayüzde olduğu için testi Java'da değil, `arayuz/test/arama.test.ts`
 içinde (Node'un kendi test aracı, ek paket yok). Sınır
 tablolarında testsiz satır kalmadı; 3 müşteri sorusu var ("?": 10.2, 10.4, 10.6).
-Testli kriterlerden 19'inin test satırında "yalnız cekirdek" notu var: kural
+Testli kriterlerden 12'sinin test satırında "yalnız cekirdek" notu var (önce 19; ödeme zinciri Gİ-14…17 HTTP'ye taşındı): kural
 (ya da kriterin bir kısmı) doğrulanmış, ama aynı sayılarla HTTP üzerinden
 denenmemiştir. İlk yazımdaki en önemli adaylar (tartım kuralları, IBAN/telefon,
 Gİ-11 uçtan uca örneği) `KaraKutuKabulTest` ile HTTP'ye taşındı.
