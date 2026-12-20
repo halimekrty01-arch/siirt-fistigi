@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
+import java.time.Clock;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,8 +27,12 @@ class FiyatControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    private static String bugun(int gunOnce) {
-        return LocalDate.now(ZoneId.of("Europe/Istanbul")).minusDays(gunOnce).toString();
+    /** Uygulamanın saati (K7): "bugün" testte de onun bugünü. */
+    @Autowired
+    private Clock saat;
+
+    private String bugun(int gunOnce) {
+        return LocalDate.now(saat).minusDays(gunOnce).toString();
     }
 
     private static String fiyatGovdesi(String tarih, String sinif, String fiyat) {

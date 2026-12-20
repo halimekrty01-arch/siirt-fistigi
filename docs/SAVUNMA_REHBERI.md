@@ -227,6 +227,12 @@ api → api) ve dosyayı **her durumda** geri yükler. Literatürdeki adı
   arasına konur); test `GeceYarisiTaslakTest` (test saati 00:30; eski kodda
   sayı 0, yenisinde 2). Ders: zamana bağlı her şey günün saatine göre de
   sınanmalı. Saat enjekte edildiği için (K7) bu bir testle yakalanabildi.
+- **Saat taraması (2026-12-20, K49):** ayar `siirtfistik.saat-baslangici`
+  bütün API testlerini istenen anda çalıştırır. Beş zor anda 80/80 geçti:
+  00:30, 23:58, yılbaşı 2027-01-01 00:10, ay dönümü 2026-03-01 00:10, artık
+  gün 2028-02-29. Ayarın gerçekten işlediğinin kanıtı: gece düzeltmesi
+  geçici olarak kapatılınca 01:30'da `KantarControllerTest` gecenin aynı
+  hatasıyla kırıldı (2 beklenirken 1), ayarsız çalıştırmada kırılmadı.
 - **Sınırı (dürüst):** liste elle seçildi, her olası bozmayı kapsamaz; arayüz
   (`arayuz/`) taranmaz (otomatik testi yok). Kod değişip aranan metin
   bulunamazsa araç "EŞLEŞMEDİ" der ve liste güncellenir.
@@ -299,6 +305,12 @@ Yalnız kara kutu (HTTP) testleriyle (~35 dk):
 
 ```powershell
 python araclar/kural_bozma_taramasi.py kara-kutu
+```
+
+Bütün API testleri günün zor bir anında (K49; örnek: yıl sonu):
+
+```powershell
+.\mvnw.cmd -pl api test "-Dsiirtfistik.saat-baslangici=2026-12-31T23:58"
 ```
 
 Tek test sınıfı:

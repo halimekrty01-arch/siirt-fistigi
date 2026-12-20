@@ -2,6 +2,9 @@ package siirtfistik.api.ortak;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Value;
@@ -73,9 +76,20 @@ class Yapilandirma {
         return new SqliteCalismaBirimi(ds);
     }
 
+    /**
+     * Uygulamanın tek saati (K7). {@code siirtfistik.saat-baslangici} verilirse
+     * (ör. {@code 2026-12-31T23:59}) saat o andan başlayıp normal akar; verilmezse
+     * gerçek saattir (K49). Testleri günün zor saatlerinde (gece yarısı, yıl
+     * dönümü) çalıştırmak ve savunmada "sistemi 31 Aralık'a al" provası için.
+     */
     @Bean
-    Clock saat() {
-        return Clock.system(ZoneId.of("Europe/Istanbul"));
+    Clock saat(@Value("${siirtfistik.saat-baslangici:}") String baslangic) {
+        Clock gercek = Clock.system(ZoneId.of("Europe/Istanbul"));
+        if (baslangic.isBlank()) {
+            return gercek;
+        }
+        Instant hedef = LocalDateTime.parse(baslangic).atZone(gercek.getZone()).toInstant();
+        return Clock.offset(gercek, Duration.between(gercek.instant(), hedef));
     }
 
     @Bean

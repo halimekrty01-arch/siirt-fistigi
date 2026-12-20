@@ -62,6 +62,7 @@ açıklayıp canlı değiştirebilmek).
 | K46 | Hata yanıtları tek biçimde `{kod, mesaj, alan}`: parametre hataları 400 `GECERSIZ_ISTEK`, detayda olmayan kayıt 404 + kod (S31); tek üretici için yapılan hesaplar olmayan üreticide `URETICI_BULUNAMADI`, liste süzgeçleri boş liste | Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 | K47 | Üretici güncelleme (Gİ-02): kimlik no ve numara sabit, diğer alanlar değişir; IBAN `null` değişmez / `""` silinir; eski değer yalnızca işlem özetinde; `PUT /api/ureticiler/{id}` | Değişkenlik, Uyum | 2026-12-18 | Geçerli |
 | K48 | Mimari stil: modüler monolit, içi hexagonal (portlar `I...Kayitlari`, bağdaştırıcılar `veri/sqlite` ve api); mikroservis ve olay güdümlü seçilmedi | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
+| K49 | Saat başlangıcı ayarlanabilir: `siirtfistik.saat-baslangici` (ör. `2026-12-31T23:59`) verilirse uygulamanın saati o andan başlayıp akar, verilmezse gerçek saat; testler "bugünü" uygulamanın saatinden okur | Görünmezlik, Değişkenlik | 2026-12-20 | Geçerli |
 
 ## Ayrıntılar
 
@@ -1051,6 +1052,31 @@ açıklayıp canlı değiştirebilmek).
   sistem çok kullanıcıya ölçeklenmez (K43 VARSAYIM: tek bilgisayar).
 - **Brooks:** Görünmezlik, Sorumluluk, Değişkenlik.
 - **Tarih:** 2026-12-18
+
+### K49 — Saat başlangıcı ayarlanabilir
+- **Karar:** `Yapilandirma.saat` tek saati (K7) üretir. Ayar
+  `siirtfistik.saat-baslangici` boşsa gerçek saat (`Europe/Istanbul`); doluysa
+  saat o yerel andan başlar ve normal akar (`Clock.offset`, donmuş saat değil).
+  Testlerde "bugün" artık bilgisayarın saatinden değil, uygulamanın saatinden
+  okunur (`@Autowired Clock`).
+- **Neden:** Gece 01:00–02:00 arasında başlayan bir derlemede testler kırıldı
+  (TASLAK'ın bugünkü fişleri düne düşüyordu; `GeceYarisiTaslakTest`). Bu tür
+  hatalar ancak günün o saatinde görülür. Ayar, bütün API testlerini istenen
+  anda çalıştırır:
+  `.\mvnw.cmd -pl api test "-Dsiirtfistik.saat-baslangici=2026-12-31T23:58"`.
+  Savunmada "sistemi yıl sonuna al" provası da aynı ayarla yapılır.
+- **Seçenekler:** (a) her test sınıfına ayrı test saati (yalnız birkaç sınıf
+  için yapıldı: `ZamanaBagliKabulTest`, `GeceYarisiTaslakTest`); (b) tek ayar,
+  donmuş saat; (c) tek ayar, akan saat (seçilen).
+- **Gerekçe:** (b) Donmuş saatte bütün kayıtlar aynı ana düşer; "en yeni
+  başta" gibi sıralar gerçek kullanımdaki gibi sınanmaz. (a) bütün testleri
+  kapsamaz.
+- **Sonuçlar:** Olumlu: zamana bağlı hatalar (gece yarısı, ay ve yıl dönümü,
+  artık yıl) istenen anda yeniden üretilir. Olumsuz: üretimde yanlışlıkla
+  ayarlanırsa kayıtlar yanlış tarihle yazılır; ayar varsayılan olarak boştur
+  ve `npm run gelistir` onu vermez.
+- **Brooks:** Görünmezlik (saate bağlı hata görünür olur), Değişkenlik.
+- **Tarih:** 2026-12-20
 
 ## Mimari karar kayıtları (ADR)
 

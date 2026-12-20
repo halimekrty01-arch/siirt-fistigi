@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.ZoneId;
+import java.time.Clock;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +30,10 @@ class DepoControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    /** Uygulamanın saati (K7): "bugün" testte de onun bugünü. */
+    @Autowired
+    private Clock saat;
 
     private String getir(String url) throws Exception {
         return mockMvc.perform(get(url)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
@@ -59,12 +63,12 @@ class DepoControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].miktar").value("1055.555"))
                 .andExpect(jsonPath("$[0].ureticiId").value(1))
-                .andExpect(jsonPath("$[0].tarih").value(LocalDate.now(ZoneId.of("Europe/Istanbul")).minusDays(3).toString()));
+                .andExpect(jsonPath("$[0].tarih").value(LocalDate.now(saat).minusDays(3).toString()));
     }
 
     @Test
     void gecmisTarihtekiStok_veSinifSuzgeci() throws Exception {
-        String gun = LocalDate.now(ZoneId.of("Europe/Istanbul")).minusDays(3).toString();
+        String gun = LocalDate.now(saat).minusDays(3).toString();
         mockMvc.perform(get("/api/depo/stok?tarih=" + gun))
                 .andExpect(jsonPath("$.girisSayisi").value(1))
                 .andExpect(jsonPath("$.siniflar[0].kod").value("ANA_CITLAK_1"))

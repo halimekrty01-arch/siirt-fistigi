@@ -80,6 +80,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K47 | Üretici güncelleme (Gİ-02): kimlik no sabit; IBAN `null` değişmez / `""` silinir; eski değer yalnızca işlem özetinde; `PUT /api/ureticiler/{id}`. |
 | K48 | Mimari stil: modüler monolit, içi hexagonal; mikroservis/olay güdümlü seçilmedi. ADR-001…006 biçimi KARARLAR'da. |
 | K46 | Hata gövdesi her yerde `{kod, mesaj, alan}`: parametre hatası 400 `GECERSIZ_ISTEK`; detayda olmayan kayıt 404 + kod (S31); tek üretici hesabı olmayan üreticide 422, liste süzgeci boş liste. |
+| K49 | Saat başlangıcı ayarlanabilir: `siirtfistik.saat-baslangici` (boşsa gerçek saat; doluysa o andan akar); testler "bugünü" uygulamanın saatinden okur. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
