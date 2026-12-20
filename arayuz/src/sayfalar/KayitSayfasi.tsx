@@ -6,13 +6,15 @@
 // Burada hiçbir sayım ya da hesap yok: özetler belgelerin kendi tablolarında.
 // Yalnızca gösterim eklenir: başlıklara bağlantı adresi, "VARSAYIM
 // (DOĞRULANMALI)" ve "AÇIK" ifadelerine diğer ekranlardaki etiket görünümü,
-// belgeler arası bağlantıların uygulama içinde açılması.
+// belgeler arası bağlantıların uygulama içinde açılması, ```mermaid
+// bloklarının çizim olarak gösterilmesi (kapsam diyagramı, C4, durum makinesi).
 
 import { useEffect, useMemo, type ReactNode } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { Etiket, type EtiketTuru } from '../bilesenler/Etiket';
+import { MermaidCizim } from '../bilesenler/MermaidCizim';
 
 // ---------------------------------------------------------------- belgeler
 
@@ -22,8 +24,28 @@ const DOSYALAR = import.meta.glob('../../../docs/*.md', { query: '?raw', import:
   string
 >;
 
+/**
+ * Makinece okunabilir API sözleşmesi (Hafta 9). docs/openapi.json, API
+ * Sözleşmesi belgesinden üretilir (`npm run openapi`); burada yalnızca
+ * indirilir, kopyası tutulmaz.
+ */
+const OPENAPI = (Object.values(
+  import.meta.glob('../../../docs/openapi.json', { query: '?raw', import: 'default', eager: true }),
+)[0] ?? null) as string | null;
+
+function openapiIndir() {
+  if (!OPENAPI) return;
+  const adres = URL.createObjectURL(new Blob([OPENAPI], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = adres;
+  a.download = 'openapi.json';
+  a.click();
+  URL.revokeObjectURL(adres);
+}
+
 /** Sekme sırası ve adları. Listede olmayan yeni bir belge sona eklenir. */
 const SIRA: { ad: string; baslik: string }[] = [
+  { ad: 'ARA_TESLIM', baslik: 'Ara Teslim (Hafta 9)' },
   { ad: 'BELIRSIZLIK_KAYDI', baslik: 'Belirsizlik Kaydı' },
   { ad: 'GEREKSINIMLER', baslik: 'Gereksinimler' },
   { ad: 'KARARLAR', baslik: 'Kararlar' },
@@ -164,6 +186,15 @@ const BILESENLER: Components = {
   h2: baslik('h2'),
   h3: baslik('h3'),
   h4: baslik('h4'),
+  pre({ node, children, ...geri }) {
+    // ```mermaid bloğu: <pre><code class="language-mermaid">…</code></pre>
+    const kod = (node?.children ?? [])[0] as { tagName?: string; properties?: { className?: unknown }; children?: { value?: string }[] } | undefined;
+    const sinif = kod?.properties?.className;
+    if (kod?.tagName === 'code' && Array.isArray(sinif) && sinif.includes('language-mermaid')) {
+      return <MermaidCizim kod={(kod.children ?? []).map((c) => c.value ?? '').join('').trim()} />;
+    }
+    return <pre {...geri}>{children}</pre>;
+  },
   span({ node, children, ...geri }) {
     const tur = (node?.properties as Record<string, unknown> | undefined)?.dataEtiket;
     if (tur === 'ACIK' || tur === 'VARSAYIM') return <Etiket tur={tur} />;
@@ -249,6 +280,16 @@ export function KayitSayfasi() {
         </nav>
         <article className={`rounded-lg border border-slate-200 bg-white p-6 ${BELGE_GORUNUMU}`}>
           <p className="mb-4 text-xs text-slate-500">Kaynak: <code>docs/{belge.ad}.md</code></p>
+          {belge.ad === 'API_SOZLESMESI' && OPENAPI && (
+            <div className="mb-4 flex flex-wrap items-center gap-3 rounded border border-emerald-200 bg-emerald-50 p-3 text-sm">
+              <button type="button" onClick={openapiIndir} className="rounded bg-emerald-700 px-3 py-1.5 text-white hover:bg-emerald-800">
+                openapi.json indir
+              </button>
+              <span className="text-slate-700">
+                Makinece okunabilir sözleşme (OpenAPI 3.1): bu belgeden üretilir, elle düzenlenmez.
+              </span>
+            </div>
+          )}
           <Markdown remarkPlugins={[remarkGfm, etiketleriIsaretle]} components={BILESENLER}>
             {belge.metin}
           </Markdown>

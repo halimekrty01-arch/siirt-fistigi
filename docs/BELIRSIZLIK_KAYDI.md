@@ -89,9 +89,28 @@ kural değiştirilir ve testi güncellenir.
 | S29 | Kalite analizi düzeltilirse depo girişi | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): analiz bir kez girilir (K40) | `KaliteSiniflandirma` |
 | S30 | Rapor dönemine hangi tarih esas alınır? | Muğlaklık | AÇIK | VARSAYIM (DOĞRULANMALI): kayıt kendi günüyle (K41) | Rapor hesaplayıcıları |
 | S31 | Olmayan kayıt için 404 mü, 422 mi? | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): adresteki kayıt 404, istekteki 422 (K46) | `KayitBulunamadi`, `HataYakalayici` |
-| S32 | Aynı anda iki kullanıcı yazarsa? | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek kullanıcı (K43); akışlar tek işlemde, kısıt ihlali 409 | `SqliteCalismaBirimi`, `HataYakalayici` |
+| S32 | Aynı anda iki kullanıcı yazarsa? | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek kullanıcı (K43); akışlar tek işlemde ve sırayla (`BEGIN IMMEDIATE`, K50), kısıt ihlali 409 | `SqliteCalismaBirimi`, `HataYakalayici` |
 | S33 | Ödeme hangi IBAN'a yapıldı? | Eksiklik | AÇIK | — (ödeme IBAN saklamıyor) | `Odeme`, `UreticiOdemesi` |
 | S34 | Birim fiyatın üst sınırı var mı? | Eksiklik | AÇIK | — (yalnızca > 0 ve ≤ 2 ondalık) | `BirimFiyat`, `FiyatGirisi` |
+
+
+## Müşteriye ilk üç soru (önem sırasıyla)
+
+Hafta 3 ödevi ve Hafta 4 müşteri saati: *"Grubunuzun müşteriye soracağı ilk
+üç soru, önem sırasıyla."* Sıralama ölçütü: **yanlış tahmin edilirse kaç
+ödemenin kaç kuruşu değişir?** Üçü de her ödemeyi etkiler ve gizli kabul
+testleri tutarı kuruşu kuruşuna denetleyecektir. Arayüz sözleşmesinin
+biçimi ([S1](#s1)) bu listede değil: o müşteriye değil, hocaya sorulur.
+
+| Sıra | Soru (senaryo) | Kayıt | Neden önce bu? | Yanlış tahminin bedeli (ölçülmüş örnek) |
+|---|---|---|---|---|
+| 1 | "Ahmet Bey 10 Eylül'de 1.000 kg teslim etti, o gün fiyat 280 TL/kg; ödeme 20 Eylül'de ve o gün fiyat 300 TL/kg. Brüt alacağı 280.000 TL mi, 300.000 TL mi? Kesinti oranı da hangi günün oranı?" | [S7](#s7) + [S14](#s14) | Fiyat, net ağırlıkla çarpılan ana sayıdır; günü yanlışsa **her** fişin tutarı yanlış olur. İki tarih sorusu birlikte sorulur (aynı "hangi gün?" belirsizliği). | Örnekte fiş başına **20.000 TL**. Kodda tek yer: `FiyatBelirlemeKurali.fiyatGunu`; değişirse 3 dosya (Savunma Rehberi, Prova 3). |
+| 2 | "Brüt 1.250,500 kg, dara 15,933 kg, nem %12,50, yabancı madde %2. Net kaç kg? Aynı tabandan düşersek 1.055,555, sırayla düşersek 1.058,641 kg." | [S4](#s4) (+ [S17](#s17) "fire") | Net ağırlık her fişin ikinci çarpanıdır; düşüm yöntemi ve "fire"nin anlamı bilinmeden tutar doğru olamaz. | Örnekte **3,086 kg** × 280 TL ≈ **864 TL** tek fişte. Kodda tek yer: `NetAgirlikHesaplayici`. |
+| 3 | "%2 kesinti, 10,25 TL'lik iki fiş. Fiş başına hesaplarsak 0,42 TL, toplamdan 0,41 TL. Muhasebeniz hangisini bekliyor? Yarım kuruş yukarı mı yuvarlanır?" | [S9](#s9) | Kuruş farkı küçük görünür ama gizli testler tutarı birebir karşılaştırır; yanlış seviye **her** kesinti satırını bozar. | Örnekte **1 kuruş**; kabul testi düşer. Kodda tek yer: `Para.YUVARLAMA_KURALI` (1 sabit, 4 test; Prova 2). |
+
+Sonraki sıradakiler: ödemenin kapsamı ve zamanı ([S11](#s11)), avans
+alacaktan büyükse ne olur ([S10](#s10)), aynı gün birden çok teslimat
+([S15](#s15)).
 
 ---
 

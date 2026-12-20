@@ -19,6 +19,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Bekçi (K45): {@code docs/API_SOZLESMESI.md} kodla eşit kalır.
@@ -28,6 +30,8 @@ import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
  *       satırdır; belgedeki her satır da kodda vardır.</li>
  *   <li>{@link IsKuraliKodu}'nun her değeri hata kodları tablosundadır; tablodaki
  *       {@code alan} sütunu {@link HataYakalayici#alan} ile aynıdır.</li>
+ *   <li>Makinece okunabilir sözleşme {@code docs/openapi.json} (belgeden üretilir,
+ *       {@code npm run openapi}) da aynı uç noktaları ve aynı hata kodlarını taşır.</li>
  * </ul>
  *
  * Kırılırsa yapılacak iş: belgeyi koda göre güncellemek (ya da kod yanlışsa
@@ -49,24 +53,53 @@ class ApiSozlesmesiTest {
     private RequestMappingHandlerMapping eslemeler;
 
     private static String belge() throws IOException {
-        // Maven api modülünü api/ klasöründe çalıştırır; IDE proje kökünde.
-        Path yol = Files.exists(Path.of("../docs/API_SOZLESMESI.md"))
-                ? Path.of("../docs/API_SOZLESMESI.md")
-                : Path.of("docs/API_SOZLESMESI.md");
-        return Files.readString(yol, StandardCharsets.UTF_8);
+        return Files.readString(docs("API_SOZLESMESI.md"), StandardCharsets.UTF_8);
+    }
+
+    /** Maven api modülünü api/ klasöründe çalıştırır; IDE proje kökünde. */
+    private static Path docs(String ad) {
+        return Files.exists(Path.of("../docs", ad)) ? Path.of("../docs", ad) : Path.of("docs", ad);
+    }
+
+    private TreeSet<String> koddakiUcNoktalar() {
+        TreeSet<String> kodda = new TreeSet<>();
+        for (RequestMappingInfo bilgi : eslemeler.getHandlerMethods().keySet()) {
+            for (String adres : bilgi.getPatternValues()) {
+                if (adres.startsWith("/api")) {
+                    bilgi.getMethodsCondition().getMethods().forEach(y -> kodda.add(y.name() + " " + adres));
+                }
+            }
+        }
+        return kodda;
+    }
+
+    @Test
+    void openapiJson_ayniUcNoktalar_ayniHataKodlari() throws IOException {
+        JsonNode sozlesme = JsonMapper.builder().build().readTree(Files.readString(docs("openapi.json"), StandardCharsets.UTF_8));
+
+        TreeSet<String> sozlesmede = new TreeSet<>();
+        for (Map.Entry<String, JsonNode> adres : sozlesme.get("paths").properties()) {
+            for (Map.Entry<String, JsonNode> yontem : adres.getValue().properties()) {
+                sozlesmede.add(yontem.getKey().toUpperCase(java.util.Locale.ROOT) + " " + adres.getKey());
+            }
+        }
+        TreeSet<String> kodda = koddakiUcNoktalar();
+        assertEquals(new TreeSet<>(), fark(kodda, sozlesmede),
+                "Kodda olup docs/openapi.json'da olmayan uç noktalar (belgeyi güncelleyip `npm run openapi`)");
+        assertEquals(new TreeSet<>(), fark(sozlesmede, kodda), "docs/openapi.json'da olup kodda olmayan uç noktalar");
+
+        TreeSet<String> enumda = new TreeSet<>();
+        sozlesme.at("/components/schemas/HataYaniti/properties/kod/enum").forEach(k -> enumda.add(k.asString()));
+        TreeSet<String> beklenen = new TreeSet<>(Set.of("GECERSIZ_ISTEK", "KAYIT_CAKISMASI", "BEKLENMEYEN_HATA"));
+        for (IsKuraliKodu kod : IsKuraliKodu.values()) {
+            beklenen.add(kod.name());
+        }
+        assertEquals(beklenen, enumda, "docs/openapi.json'daki hata kodları IsKuraliKodu + üç ortak kod olmalı");
     }
 
     @Test
     void herUcNoktaBelgede_belgedekiHerUcNoktaKodda() throws IOException {
-        TreeSet<String> kodda = new TreeSet<>();
-        for (RequestMappingInfo bilgi : eslemeler.getHandlerMethods().keySet()) {
-            for (String adres : bilgi.getPatternValues()) {
-                if (!adres.startsWith("/api")) {
-                    continue;
-                }
-                bilgi.getMethodsCondition().getMethods().forEach(y -> kodda.add(y.name() + " " + adres));
-            }
-        }
+        TreeSet<String> kodda = koddakiUcNoktalar();
 
         TreeSet<String> belgede = new TreeSet<>();
         Matcher m = UC_NOKTA.matcher(belge());

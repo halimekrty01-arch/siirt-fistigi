@@ -9,6 +9,15 @@
 > uç noktanın ve her hata kodunun burada yazılı olduğunu, burada yazılı olanın
 > da kodda bulunduğunu denetler. Tablo satırlarının biçimi o test için
 > önemlidir; satır eklerken mevcut satırları örnek alın.
+>
+> **Makinece okunabilir hâli: `docs/openapi.json`** (OpenAPI 3.1; Hafta 9).
+> Bu belgeden üretilir, elle düzenlenmez: belge değişince `npm run openapi`.
+> İçinde her uç noktanın parametreleri, başarı kodu, yanıt tipi ve hangi
+> durum kodunda hangi hata kodlarının gelebileceği (`x-hata-kodlari`) vardır.
+> İki bekçisi var: `ApiSozlesmesiTest` (uç noktalar ve hata kodları kodla
+> aynı mı) ve `npm run dogrula` (belgeyle aynı mı; sonra bağımsız doğrulama
+> paketi her isteği ve her hata kodunu bu dosyaya karşı denetler, K50).
+> Uygulamada bu sayfanın üstündeki "openapi.json indir" düğmesiyle alınır.
 
 İçindekiler:
 

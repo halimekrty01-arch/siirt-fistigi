@@ -429,24 +429,8 @@ Burada cevaplar yazılı değil; yalnızca cevabın nerede bulunacağı gösteri
 
 ## 7. Ara teslim kontrol listesi ve puanlama
 
-Dersin ara teslim kontrol listesi (Hafta 9) altı parçadan oluşur. Her parçanın
-yanında dersin sorduğu "kendinize sorun" sorusu ve bizim cevabımız var.
-
-| Parça (hafta) | Kendinize sorun | Cevabımız ve yeri |
-|---|---|---|
-| Kapsam diyagramı ve belirsizlik kaydı (4–5) | Her dış varlık ve ok etiketli mi? Açık belirsizlikler "AÇIK" diye işaretli mi? | Diyagram ve ok tablosu: [Kapsam ve Senaryolar §2](KAPSAM_VE_SENARYOLAR.md). 34 belirsizlik altı türle, her biri AÇIK ya da VARSAYIM (DOĞRULANMALI): [Belirsizlik Kaydı](BELIRSIZLIK_KAYDI.md). |
-| Kabul kriterleri (5) | Verilen/Olduğunda/O zaman; somut değerler; sınır örnekleri; dışarıdan gözlenebilir mi? | [Kabul Kriterleri](KABUL_KRITERLERI.md): her kriterin yanında onu çalıştıran test; sınır tabloları. |
-| Durum makineleri ve sözleşmeler (6) | Geçiş tablosundaki "?" hücreleri soruldu mu? Değişmezler yazıldı mı? | [Durumlar ve Sözleşmeler](DURUM_VE_SOZLESMELER.md): 11 "?" hücresi S24/S28/S20'ye bağlı (müşteriye sorulacak); 16 değişmez, her birinin testi. |
-| Modül listesi ve C4 çizimleri (7–9) | Her modülün gizlediği karar tek cümleyle yazılı mı? | [Mimari §2](MIMARI.md) (modül + gizlediği karar), §5 (C4 bağlam ve kapsayıcı). |
-| Karar kayıtları (9) | En az üç kayıt; seçenekler, gerekçe ve olumsuz sonuçlar var mı? | Altı ADR (ADR-001…006) ve 48 K kaydı: [Kararlar](KARARLAR.md#mimari-karar-kayıtları-adr). Gerekçesi kayıtta olmayan bir red uydurulmadı, "(gerekçe kayıtta yok)" diye işaretlendi. |
-| Kara kutu doğrulama paketi (5–6) | Testler arayüz sözleşmesi üzerinden, kabul kriterleri ve durum makinelerinden türetildi mi? | api testleri sistemi yalnızca HTTP'den çağırır (MockMvc); `ApiSozlesmesiTest` belgeyle kodu eşit tutar; durum tablosundaki her hücrenin testi [Durumlar §4](DURUM_VE_SOZLESMELER.md). |
-
-**Puanlama (Hafta 3) ve hazırlığımız:**
-
-| Bileşen | Pay | Sorduğu soru | Hazırlık |
-|---|---|---|---|
-| Gizli kabul testleri | %30 | Belirsizlikleri doğru sorularla giderdiniz mi? | Her belirsizliğin senaryo sorusu yazılı; cevap gelene kadar kural kodda tek yerde ([Kararlar → Bekleyen VARSAYIMlar](KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)). |
-| Değişiklik talebi | %15 | Yapınız değişime dayanıklı mı? | Bölüm 3'teki ölçülmüş provalar; [Mimari §3](MIMARI.md) etki tablosu. |
-| Hatalı sürümleri yakalama | %20 | Testleriniz yanlış bir sistemi fark edebiliyor mu? | Her adımda kural bozma denemeleri (kural bilerek bozulup testlerin kırıldığı görüldü); durum tablosundan türetilmiş olumsuz testler. |
-| Spesifikasyon ve karar kayıtları | %15 | Teorinin yazıya dökülebilen kısmı ne kadar iyi? | Gereksinimler, kabul kriterleri, sözleşmeler, ADR'ler; hepsi uygulamanın Belgeler ekranında. |
-| Sözlü savunma | %20 | Teori sizde mi? | Bu rehber (bölüm 1–6) ve [Savunma Soru Bankası](SAVUNMA_SORU_BANKASI.md). |
+Dersin ara teslim kontrol listesi (Hafta 9, altı parça), haftalara göre ders
+konusu → proje karşılığı tablosu ve puanlama bileşenleri tek sayfada:
+**[Ara Teslim (Hafta 9)](ARA_TESLIM.md)**. Uygulamada belgeler ekranının ilk
+sekmesidir. (Bu bölüm eskiden tabloyu burada tutuyordu; çift kayıt eskidiği
+için tek yere taşındı.)

@@ -25,5 +25,5 @@ export const MODULLER: readonly Modul[] = [
   { yol: '/odeme', baslik: 'Ödeme', aciklama: 'Fiyatlanan fişlerin dökümü: brüt, kesintiler, avans mahsubu, net ödeme.' },
   { yol: '/depo', baslik: 'Depo Stoku', aciklama: 'Kalite sınıfına göre ambardaki fıstık; giriş hareketleri, tarihteki stok.' },
   { yol: '/rapor', baslik: 'Raporlama', aciklama: 'Üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti; yazdırılabilir.' },
-  { yol: '/kayit', baslik: 'Gereksinim ve Belirsizlik Kaydı', aciklama: 'Gereksinimler, kararlar, varsayımlar ve açık sorular.' },
+  { yol: '/kayit', baslik: 'Gereksinim ve Belirsizlik Kaydı', aciklama: 'Ara teslim (Hafta 9), gereksinimler, belirsizlikler, kabul kriterleri, durum makinesi, mimari, kararlar, API sözleşmesi.' },
 ];

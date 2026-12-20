@@ -11,8 +11,46 @@
 // çalışır.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 export const ADRES = (process.env.HEDEF_ADRES ?? 'http://localhost:8080').replace(/\/$/, '');
+
+// ---------------------------------------------------------------- arayüz sözleşmesi
+//
+// Hafta 9: "Testler arayüz sözleşmesi üzerinden … türetildi mi?" Her istek,
+// makinece okunabilir sözleşmeye (OpenAPI; varsayılan docs/openapi.json,
+// başka ekibin sözleşmesi için SOZLESME ortam değişkeni) karşı denetlenir:
+//   - istenen yöntem + adres sözleşmede var mı?
+//   - gelen durum kodu o işlem için sözleşmede yazılı mı?
+//   - hata ise `kod`, o durum kodunun hata kodları listesinde mi?
+// Sözleşme dosyası yoksa bu denetim yapılmaz (paket yine çalışır).
+
+const SOZLESME_YOLU = process.env.SOZLESME ?? new URL('../docs/openapi.json', import.meta.url);
+let SOZLESME = null;
+try { SOZLESME = JSON.parse(readFileSync(SOZLESME_YOLU, 'utf8')); } catch { /* sözleşme yok: denetim kapalı */ }
+
+const ISLEMLER = SOZLESME
+  ? Object.entries(SOZLESME.paths).flatMap(([sablon, yontemler]) => Object.entries(yontemler).map(([y, islem]) => ({
+    yontem: y.toUpperCase(), sablon,
+    desen: new RegExp('^' + sablon.replace(/\{[^}]+\}/g, '[^/]+') + '$'),
+    islem,
+  })))
+  : [];
+
+/** Bir yanıtın sözleşmeye uyduğunu denetler; uymuyorsa testi düşürür. */
+function sozlesmeyeUyar(yontem, yol, durum, govde) {
+  if (!SOZLESME) return;
+  const adres = yol.split('?')[0];
+  const islem = ISLEMLER.find((i) => i.yontem === yontem && i.desen.test(adres));
+  assert.ok(islem, `SÖZLEŞME: ${yontem} ${adres} sözleşmede yok`);
+  const cevap = islem.islem.responses[String(durum)];
+  assert.ok(cevap, `SÖZLEŞME: ${yontem} ${islem.sablon} için ${durum} yazılı değil (yazılı: ${Object.keys(islem.islem.responses).join(', ')}); gövde ${JSON.stringify(govde)}`);
+  const kodlar = cevap['x-hata-kodlari'];
+  if (durum >= 400 && kodlar) {
+    assert.ok(kodlar.includes(govde?.kod),
+      `SÖZLEŞME: ${yontem} ${islem.sablon} ${durum} için \`${govde?.kod}\` yazılı değil (yazılı: ${kodlar.join(', ')})`);
+  }
+}
 
 /** Tek HTTP isteği. Gövde JSON değilse metin olarak döner. */
 export async function istek(yontem, yol, govde, hamGovde) {
@@ -28,6 +66,7 @@ export async function istek(yontem, yol, govde, hamGovde) {
   const metin = await yanit.text();
   let veri = metin;
   try { veri = metin ? JSON.parse(metin) : null; } catch { /* metin kalır */ }
+  sozlesmeyeUyar(yontem, yol, yanit.status, veri);
   return { durum: yanit.status, govde: veri };
 }
 

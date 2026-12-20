@@ -39,10 +39,32 @@ export function Pano() {
         <div>
           <h2 className="text-2xl font-semibold">Pano</h2>
           <p className="text-sm text-slate-600">
-            Bir modül seçin. Ekranlar örnek verilerle sonraki adımlarda dolacak.
+            Bir modül seçin. Ekranlardaki veriler kurgusal örnektir (TASLAK VERİ); her hesap API'den gelir.
           </p>
         </div>
         <ApiGostergesi />
+      </section>
+
+      <section aria-label="Ders teslimi" className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+        <h3 className="font-semibold text-emerald-900">Ders teslimi (BMH-405)</h3>
+        <p className="mt-1 text-sm text-slate-700">
+          Ara teslimin altı parçası, her birinin kanıtı ve haftalara göre ders konuları tek sayfada.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+          {[
+            ['ARA_TESLIM', 'Ara Teslim kontrol listesi'],
+            ['KAPSAM_VE_SENARYOLAR', 'Kapsam diyagramı'],
+            ['DURUM_VE_SOZLESMELER', 'Durum makinesi'],
+            ['KARARLAR', 'Karar kayıtları (ADR)'],
+            ['API_SOZLESMESI', 'API sözleşmesi + OpenAPI'],
+            ['PROMPT_KAYDI', 'Prompt kaydı'],
+          ].map(([belge, ad]) => (
+            <Link key={belge} to={`/kayit?belge=${belge}`}
+              className="rounded border border-emerald-300 bg-white px-3 py-1.5 text-emerald-800 hover:border-emerald-600">
+              {ad}
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section aria-label="Modüller" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

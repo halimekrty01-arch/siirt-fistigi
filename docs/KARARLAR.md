@@ -64,6 +64,7 @@ açıklayıp canlı değiştirebilmek).
 | K48 | Mimari stil: modüler monolit, içi hexagonal (portlar `I...Kayitlari`, bağdaştırıcılar `veri/sqlite` ve api); mikroservis ve olay güdümlü seçilmedi | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
 | K49 | Saat başlangıcı ayarlanabilir: `siirtfistik.saat-baslangici` (ör. `2026-12-31T23:59`) verilirse uygulamanın saati o andan başlayıp akar, verilmezse gerçek saat; testler "bugünü" uygulamanın saatinden okur | Görünmezlik, Değişkenlik | 2026-12-20 | Geçerli |
 | K50 | Bağımsız kara kutu doğrulama paketi (`dogrulama/`, Node, yalnız HTTP, kendi kâhini) ve onun bulduğu iki hatanın düzeltmesi: yazma işlemleri `BEGIN IMMEDIATE`, TASLAK VERİ web sunucusundan önce; beklenmeyen hata da `{kod, mesaj, alan}` (500 `BEKLENMEYEN_HATA`) | Görünmezlik, Uyum | 2026-12-20 | Geçerli |
+| K51 | Ara teslim (Hafta 9) eksiksiz: diyagramlar belgedeki `mermaid` metninden çizilir (tam ekran, yakınlaştırma); makinece okunabilir sözleşme `docs/openapi.json` (OpenAPI 3.1) API Sözleşmesi belgesinden **üretilir**; bağımsız paket her isteği ve hata kodunu ona karşı denetler; tek giriş sayfası `ARA_TESLIM.md` | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
 
 ## Ayrıntılar
 
@@ -1150,6 +1151,48 @@ açıklayıp canlı değiştirebilmek).
   sınar). Ölçüm (`dis-paket`): dışarıdan görülebilen 48 bozmanın ilk 42'si,
   6 test eklendikten sonra 48'i yakalanır.
 - **Brooks:** Görünmezlik (koda bakmadan kanıt), Uyum (sözleşmeye göre sınama).
+- **Tarih:** 2026-12-20
+
+### K51 — Ara teslim eksiksiz: çizimler, OpenAPI, tek giriş sayfası
+- **Karar:**
+  - **Çizimler:** Belgelerdeki ` ```mermaid ` blokları uygulamanın belgeler
+    ekranında çizim olarak görünür (`MermaidCizim`, mermaid 13, yalnız
+    gerektiğinde yüklenir, `securityLevel: 'strict'`). Kaynak metin belgede
+    kalır (K25: kopya yok); çizimin altındaki düğmeyle görülür. Büyük
+    çizimler tam ekranda yakınlaştırılabilir.
+  - **Makinece okunabilir sözleşme:** `docs/openapi.json` (OpenAPI 3.1),
+    `docs/API_SOZLESMESI.md`'den `araclar/openapi-uret.mjs` ile **üretilir**,
+    elle düzenlenmez (`npm run openapi`). Her işlemin parametreleri, başarı
+    kodu, yanıt şeması ve her durum kodunda gelebilecek hata kodları
+    (`x-hata-kodlari`) içindedir. Sayılar metin (`"12.50"`) olarak tanımlı.
+  - **Üç bekçi:** `ApiSozlesmesiTest` (openapi.json'daki uç noktalar ve hata
+    kodları kodla aynı); `npm run dogrula` önce `--denetle` (dosya belgeyle
+    aynı mı); sonra bağımsız paket her isteğin yöntem + adresinin, gelen
+    durum kodunun ve hata kodunun sözleşmede yazılı olduğunu denetler
+    (`dogrulama/istemci.mjs`; `SOZLESME` ile başka bir sözleşme verilebilir).
+  - **Tek giriş sayfası:** `docs/ARA_TESLIM.md` dersin Hafta 9 kontrol
+    listesinin altı parçasını, haftalara göre ders konularını ve puanlama
+    bileşenlerini kanıt bağlantılarıyla verir; belgeler ekranının ilk
+    sekmesi, Pano'da "Ders teslimi" kutusu. Savunma Rehberi §7'deki eski
+    tablo buraya taşındı (çift kayıt eskir).
+  - **İlk üç soru:** Belirsizlik Kaydı'na "müşteriye ilk üç soru, önem
+    sırasıyla" bölümü (S7+S14, S4, S9), ölçüt: yanlış tahminin kaç kuruşa
+    mal olduğu.
+- **Gerekçe:** Hafta 9 kontrol listesi "her ok etiketli mi?" diye diyagramı
+  ister; metin olarak duran mermaid okunamıyordu. Hafta 9 arayüz sözleşmesini
+  **makinece okunabilir** ister ve kara kutu testlerinin sözleşme üzerinden
+  türetilmesini sorar. Sözleşmeyi elle ikinci kez yazmak iki kaynağın
+  ayrışmasına yol açardı; üretmek ve üç bekçiyle bağlamak tek kaynağı korur.
+- **Ölçüm:** Gerçek sözleşmeyle paket 64 / 64. Sözleşmeden bir uç nokta ve
+  bir hata kodu silinmiş kopyayla (`SOZLESME=…`) 21 test düştü: 20'si
+  "sözleşmede yok", 1'i "422 için `TC_KIMLIK_NO_GECERSIZ` yazılı değil".
+  Yani paket sözleşmeye uymayan sistemi de, sisteme uymayan sözleşmeyi de
+  yakalar.
+- **Olumsuz sonuç:** Üretici belgenin tablo biçimine bağlıdır (K45'teki
+  test gibi); satır biçimi bozulursa üretim hata verir. Yanıt gövdelerinin
+  şemaya tam uyumu (her alanın tipi) denetlenmiyor, yalnızca durum ve hata
+  kodu.
+- **Brooks:** Uyum (dış sözleşme), Görünmezlik (yapı çizim olarak görünür).
 - **Tarih:** 2026-12-20
 
 ## Mimari karar kayıtları (ADR)

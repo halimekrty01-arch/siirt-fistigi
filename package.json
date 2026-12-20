@@ -9,7 +9,8 @@
     "arayuz": "npm --prefix arayuz run dev",
     "derle": "npm --prefix arayuz run build",
     "test:arayuz": "npm --prefix arayuz test",
-    "dogrula": "node araclar/dogrula.mjs"
+    "dogrula": "node araclar/openapi-uret.mjs --denetle && node araclar/dogrula.mjs",
+    "openapi": "node araclar/openapi-uret.mjs"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

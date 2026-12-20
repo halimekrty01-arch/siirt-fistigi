@@ -1,0 +1,3176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Siirt Fıstığı Alım ve Üretici Ödeme Sistemi API",
+    "version": "0.1.0",
+    "description": "Makinece okunabilir sözleşme. ÜRETİLMİŞ dosyadır: kaynağı docs/API_SOZLESMESI.md (araclar/openapi-uret.mjs). Resmî (dersin verdiği) arayüz sözleşmesi değildir; o gelince karşılaştırma tabanıdır (K3, S1). Sayılar istekte ve yanıtta metindir (\"1250,500\" / \"1055.555\"); kişisel veri maskelidir; her hata {kod, mesaj, alan}."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Geliştirme"
+    }
+  ],
+  "paths": {
+    "/api/durum": {
+      "get": {
+        "summary": "{\"durum\": \"calisiyor\"}",
+        "responses": {
+          "200": {
+            "description": "{\"durum\": \"calisiyor\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/islemler": {
+      "get": {
+        "summary": "IslemOzeti[] (bu çalıştırmadaki kayıt işlemleri)",
+        "responses": {
+          "200": {
+            "description": "IslemOzeti[] (bu çalıştırmadaki kayıt işlemleri)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IslemOzeti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ureticiler": {
+      "get": {
+        "summary": "UreticiYaniti[]",
+        "responses": {
+          "200": {
+            "description": "UreticiYaniti[]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UreticiYaniti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {uretici: UreticiYaniti, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adSoyad": {
+                    "type": "string"
+                  },
+                  "kimlikNo": {
+                    "type": "string"
+                  },
+                  "kayitTuru": {
+                    "type": "string",
+                    "enum": [
+                      "URETICI",
+                      "TUCCAR",
+                      "ORTAK"
+                    ]
+                  },
+                  "telefon": {
+                    "type": "string"
+                  },
+                  "koyBolge": {
+                    "type": "string"
+                  },
+                  "iban": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "adSoyad",
+                  "kimlikNo",
+                  "kayitTuru"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {uretici: UreticiYaniti, islem}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "AD_SOYAD_BOS",
+              "KIMLIK_NO_GECERSIZ",
+              "TC_KIMLIK_NO_GECERSIZ",
+              "KIMLIK_NO_ZATEN_KAYITLI",
+              "TELEFON_GECERSIZ",
+              "IBAN_GECERSIZ"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ureticiler/{id}": {
+      "get": {
+        "summary": "UreticiYaniti",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UreticiYaniti; yoksa 404 URETICI_BULUNAMADI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UreticiYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Adresteki numarayla kayıt yok",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "200 {uretici: UreticiYaniti, islem}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adSoyad": {
+                    "type": "string"
+                  },
+                  "kayitTuru": {
+                    "type": "string",
+                    "enum": [
+                      "URETICI",
+                      "TUCCAR",
+                      "ORTAK"
+                    ]
+                  },
+                  "telefon": {
+                    "type": "string"
+                  },
+                  "koyBolge": {
+                    "type": "string"
+                  },
+                  "iban": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "adSoyad",
+                  "kayitTuru"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200 {uretici: UreticiYaniti, islem}; islem.islem = \"GUNCELLENDI\", islem.alanlar yalnızca değişenler (\"eski → yeni\"); yoksa 404 URETICI_BULUNAMADI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Adresteki numarayla kayıt yok",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "AD_SOYAD_BOS",
+              "TELEFON_GECERSIZ",
+              "IBAN_GECERSIZ"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kantar-fisleri": {
+      "get": {
+        "summary": "KantarFisiYaniti[], en yeni başta",
+        "parameters": [
+          {
+            "name": "ureticiId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "KantarFisiYaniti[], en yeni başta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KantarFisiYaniti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {fis: KantarFisiYaniti, ayniGunOncekiTartimSayisi, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ureticiId": {
+                    "type": "integer"
+                  },
+                  "brut": {
+                    "type": "string"
+                  },
+                  "dara": {
+                    "type": "string"
+                  },
+                  "plakaVeyaPartiNo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ureticiId",
+                  "brut",
+                  "dara"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {fis: KantarFisiYaniti, ayniGunOncekiTartimSayisi, islem}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI",
+              "BRUT_SIFIR_VEYA_EKSI",
+              "DARA_EKSI",
+              "DARA_BRUTTEN_BUYUK_VEYA_ESIT"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kantar-fisleri/{id}": {
+      "get": {
+        "summary": "KantarFisiYaniti",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "KantarFisiYaniti; yoksa 404 FIS_BULUNAMADI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KantarFisiYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Adresteki numarayla kayıt yok",
+            "x-hata-kodlari": [
+              "FIS_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kantar-fisleri/onizleme": {
+      "post": {
+        "summary": "{tartimNeti, bugunkuTartimSayisi}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ureticiId": {
+                    "type": "integer"
+                  },
+                  "brut": {
+                    "type": "string"
+                  },
+                  "dara": {
+                    "type": "string"
+                  },
+                  "plakaVeyaPartiNo": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{tartimNeti, bugunkuTartimSayisi}; brüt ve dara boşsa tartimNeti: null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "BRUT_SIFIR_VEYA_EKSI",
+              "DARA_EKSI",
+              "DARA_BRUTTEN_BUYUK_VEYA_ESIT"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parametreler/kalite-siniflari": {
+      "get": {
+        "summary": "[{kod, ad, aktif, fiyatCarpani, sinifaOzguFire}]",
+        "responses": {
+          "200": {
+            "description": "[{kod, ad, aktif, fiyatCarpani, sinifaOzguFire}]; son ikisi her zaman \"ACIK\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kalite-analizleri": {
+      "get": {
+        "summary": "KaliteAnaliziYaniti[]",
+        "parameters": [
+          {
+            "name": "fisId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "KaliteAnaliziYaniti[]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KaliteAnaliziYaniti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {analiz: KaliteAnaliziYaniti, fisDurumu, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fisId": {
+                    "type": "integer"
+                  },
+                  "kaliteSinifiKodu": {
+                    "type": "string"
+                  },
+                  "nemOrani": {
+                    "type": "string"
+                  },
+                  "yabanciMaddeOrani": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fisId",
+                  "kaliteSinifiKodu",
+                  "nemOrani",
+                  "yabanciMaddeOrani"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {analiz: KaliteAnaliziYaniti, fisDurumu, islem}; depo girişi de oluşur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "FIS_BULUNAMADI",
+              "FIS_KALITE_BEKLEMIYOR",
+              "KALITE_SINIFI_BULUNAMADI",
+              "NET_AGIRLIK_SIFIR_VEYA_EKSI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kalite-analizleri/onizleme": {
+      "post": {
+        "summary": "{tartimNeti, nemDusumu, yabanciMaddeDusumu, net}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fisId": {
+                    "type": "integer"
+                  },
+                  "kaliteSinifiKodu": {
+                    "type": "string"
+                  },
+                  "nemOrani": {
+                    "type": "string"
+                  },
+                  "yabanciMaddeOrani": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fisId",
+                  "kaliteSinifiKodu",
+                  "nemOrani",
+                  "yabanciMaddeOrani"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{tartimNeti, nemDusumu, yabanciMaddeDusumu, net}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "FIS_BULUNAMADI",
+              "FIS_KALITE_BEKLEMIYOR",
+              "KALITE_SINIFI_BULUNAMADI",
+              "NET_AGIRLIK_SIFIR_VEYA_EKSI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gunluk-fiyatlar": {
+      "get": {
+        "summary": "[{tarih, kaliteSinifiKodu, birimFiyat}]",
+        "parameters": [
+          {
+            "name": "tarih",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "[{tarih, kaliteSinifiKodu, birimFiyat}]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {fiyat, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tarih": {
+                    "type": "string"
+                  },
+                  "kaliteSinifiKodu": {
+                    "type": "string"
+                  },
+                  "birimFiyat": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tarih",
+                  "kaliteSinifiKodu",
+                  "birimFiyat"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {fiyat, islem}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "FIYAT_ZATEN_GIRILMIS",
+              "KALITE_SINIFI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fis-fiyatlari": {
+      "get": {
+        "summary": "FisFiyatiYaniti[]",
+        "parameters": [
+          {
+            "name": "fisId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "FisFiyatiYaniti[]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FisFiyatiYaniti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {fiyat: FisFiyatiYaniti, fisDurumu, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fisId": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "fisId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {fiyat: FisFiyatiYaniti, fisDurumu, islem}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "FIS_BULUNAMADI",
+              "FIS_FIYAT_BEKLEMIYOR",
+              "FIYAT_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fis-fiyatlari/bekleyenler": {
+      "get": {
+        "summary": "[{fisId, ureticiId, tartimZamani, fiyatTarihi, onizleme: FisFiyatiYaniti | null, hata: {kod, mesaj} | null}]",
+        "responses": {
+          "200": {
+            "description": "[{fisId, ureticiId, tartimZamani, fiyatTarihi, onizleme: FisFiyatiYaniti | null, hata: {kod, mesaj} | null}]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/avanslar": {
+      "get": {
+        "summary": "[{id, ureticiId, verilisTarihi, tutar}]",
+        "parameters": [
+          {
+            "name": "ureticiId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "[{id, ureticiId, verilisTarihi, tutar}]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {avans, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ureticiId": {
+                    "type": "integer"
+                  },
+                  "verilisTarihi": {
+                    "type": "string"
+                  },
+                  "tutar": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ureticiId",
+                  "verilisTarihi",
+                  "tutar"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {avans, islem}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI",
+              "AVANS_TUTARI_GECERSIZ",
+              "AVANS_TARIHI_GELECEKTE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ureticiler/{id}/avans-durumu": {
+      "get": {
+        "summary": "{ureticiId, avansSayisi, acikAvansToplami, mahsupEdilen}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ureticiId, avansSayisi, acikAvansToplami, mahsupEdilen}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parametreler/kesintiler": {
+      "get": {
+        "summary": "KesintiParametresiYaniti[]",
+        "responses": {
+          "200": {
+            "description": "KesintiParametresiYaniti[]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KesintiParametresiYaniti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {parametre, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tur": {
+                    "type": "string"
+                  },
+                  "oran": {
+                    "type": "string"
+                  },
+                  "baslangic": {
+                    "type": "string"
+                  },
+                  "bitis": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tur",
+                  "oran",
+                  "baslangic"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {parametre, islem}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "KESINTI_TURU_BOS",
+              "KESINTI_TARIHLERI_GECERSIZ",
+              "KESINTI_TARIH_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parametreler/kesintiler/{id}/bitir": {
+      "post": {
+        "summary": "200 {parametre, islem} (islem.islem = GUNCELLENDI)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bitis": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "bitis"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200 {parametre, islem} (islem.islem = GUNCELLENDI)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "KESINTI_PARAMETRESI_BULUNAMADI",
+              "KESINTI_ZATEN_BITMIS",
+              "KESINTI_TARIHLERI_GECERSIZ"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kesintiler/onizleme": {
+      "post": {
+        "summary": "{brut, tarih, satirlar: [{tur, oran, tutar}], toplam, kalan}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brut": {
+                    "type": "string"
+                  },
+                  "tarih": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "brut",
+                  "tarih"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{brut, tarih, satirlar: [{tur, oran, tutar}], toplam, kalan}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "KESINTI_TOPLAMI_BRUTU_ASIYOR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/odemeler": {
+      "get": {
+        "summary": "OdemeYaniti[]",
+        "parameters": [
+          {
+            "name": "ureticiId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OdemeYaniti[]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OdemeYaniti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {odeme: OdemeYaniti, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ureticiId": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "ureticiId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {odeme: OdemeYaniti, islem}; fişler ODEMEYE_HAZIR olur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI",
+              "ODENECEK_FIS_YOK",
+              "KESINTI_TOPLAMI_BRUTU_ASIYOR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/odemeler/onizleme": {
+      "get": {
+        "summary": "OdemeDokumuYaniti (kaydetmez)",
+        "parameters": [
+          {
+            "name": "ureticiId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OdemeDokumuYaniti (kaydetmez)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OdemeDokumuYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI",
+              "ODENECEK_FIS_YOK",
+              "KESINTI_TOPLAMI_BRUTU_ASIYOR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/odemeler/bekleyen-fisler": {
+      "get": {
+        "summary": "[{fisId, tartimZamani, durum, neden}]: bu ödemeye girmeyen, fiyat bekleyen fişler",
+        "parameters": [
+          {
+            "name": "ureticiId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "[{fisId, tartimZamani, durum, neden}]: bu ödemeye girmeyen, fiyat bekleyen fişler",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ureticiler/{id}/hesap-ozeti": {
+      "get": {
+        "summary": "{ureticiId, odenecekFisSayisi, bekleyenFisSayisi, acikAvans, netOdeme | null, aciklama | null}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ureticiId, odenecekFisSayisi, bekleyenFisSayisi, acikAvans, netOdeme | null, aciklama | null}; ödenecek fiş yoksa netOdeme: null ve nedeni aciklamada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/depo/stok": {
+      "get": {
+        "summary": "StokYaniti",
+        "parameters": [
+          {
+            "name": "tarih",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "StokYaniti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StokYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/depo/girisler": {
+      "get": {
+        "summary": "[{id, tarih, fisId, ureticiId, kaliteSinifiKodu, miktar}], en yeni başta",
+        "parameters": [
+          {
+            "name": "sinif",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fisId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "[{id, tarih, fisId, ureticiId, kaliteSinifiKodu, miktar}], en yeni başta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/raporlar/uretici-dokumu": {
+      "get": {
+        "summary": "UreticiDokumuYaniti",
+        "parameters": [
+          {
+            "name": "ureticiId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "baslangic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bitis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UreticiDokumuYaniti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UreticiDokumuYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "URETICI_BULUNAMADI",
+              "RAPOR_TARIHLERI_GECERSIZ"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/raporlar/gunluk-alim": {
+      "get": {
+        "summary": "{donem, gunler: [{gun, toplam: AlimToplamiYaniti}], toplam}",
+        "parameters": [
+          {
+            "name": "baslangic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bitis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{donem, gunler: [{gun, toplam: AlimToplamiYaniti}], toplam}; teslimatı olmayan gün listede yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "RAPOR_TARIHLERI_GECERSIZ"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/raporlar/kesinti-ozeti": {
+      "get": {
+        "summary": "{donem, odemeSayisi, odemeBrutuToplami, turler: [{tur, tutar, odemeSayisi}], kesintiToplami}",
+        "parameters": [
+          {
+            "name": "baslangic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bitis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{donem, odemeSayisi, odemeBrutuToplami, turler: [{tur, tutar, odemeSayisi}], kesintiToplami}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "RAPOR_TARIHLERI_GECERSIZ"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "IslemOzeti": {
+        "type": "object",
+        "description": "zaman, model (örn. \"Uretici\"), islem (EKLENDI / GUNCELLENDI …), kayitId, alanlar: [{alan, deger}], kurallar: [metin]",
+        "properties": {
+          "zaman": {
+            "description": "zaman"
+          },
+          "model": {
+            "description": "model (örn. \"Uretici\")"
+          },
+          "islem": {
+            "description": "islem (EKLENDI / GUNCELLENDI …)"
+          },
+          "kayitId": {
+            "type": "integer",
+            "description": "kayitId"
+          },
+          "alanlar": {
+            "type": "array",
+            "items": {},
+            "description": "alanlar: [{alan, deger}]"
+          },
+          "kurallar": {
+            "type": "array",
+            "items": {},
+            "description": "kurallar: [metin]"
+          }
+        }
+      },
+      "UreticiYaniti": {
+        "type": "object",
+        "description": "id, adSoyad, kimlikTuru (TC / VKN), kimlikNoMaskeli, kayitTuru, telefon, koyBolge, ibanMaskeli",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "id"
+          },
+          "adSoyad": {
+            "description": "adSoyad"
+          },
+          "kimlikTuru": {
+            "description": "kimlikTuru (TC / VKN)"
+          },
+          "kimlikNoMaskeli": {
+            "description": "kimlikNoMaskeli"
+          },
+          "kayitTuru": {
+            "description": "kayitTuru"
+          },
+          "telefon": {
+            "description": "telefon"
+          },
+          "koyBolge": {
+            "description": "koyBolge"
+          },
+          "ibanMaskeli": {
+            "description": "ibanMaskeli"
+          }
+        }
+      },
+      "KantarFisiYaniti": {
+        "type": "object",
+        "description": "id, ureticiId, tartimZamani, plakaVeyaPartiNo, brut, dara, tartimNeti, durum, durumGecmisi: [{durum, zaman}] (en eski başta)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "id"
+          },
+          "ureticiId": {
+            "type": "integer",
+            "description": "ureticiId"
+          },
+          "tartimZamani": {
+            "description": "tartimZamani"
+          },
+          "plakaVeyaPartiNo": {
+            "description": "plakaVeyaPartiNo"
+          },
+          "brut": {
+            "description": "brut"
+          },
+          "dara": {
+            "description": "dara"
+          },
+          "tartimNeti": {
+            "description": "tartimNeti"
+          },
+          "durum": {
+            "description": "durum"
+          },
+          "durumGecmisi": {
+            "type": "array",
+            "items": {},
+            "description": "durumGecmisi: [{durum, zaman}] (en eski başta)"
+          }
+        }
+      },
+      "KaliteAnaliziYaniti": {
+        "type": "object",
+        "description": "fisId, zaman, kaliteSinifiKodu, nemOrani, yabanciMaddeOrani, nemDusumu, yabanciMaddeDusumu, net (kesin net)",
+        "properties": {
+          "fisId": {
+            "type": "integer",
+            "description": "fisId"
+          },
+          "zaman": {
+            "description": "zaman"
+          },
+          "kaliteSinifiKodu": {
+            "description": "kaliteSinifiKodu"
+          },
+          "nemOrani": {
+            "description": "nemOrani"
+          },
+          "yabanciMaddeOrani": {
+            "description": "yabanciMaddeOrani"
+          },
+          "nemDusumu": {
+            "description": "nemDusumu"
+          },
+          "yabanciMaddeDusumu": {
+            "description": "yabanciMaddeDusumu"
+          },
+          "net": {
+            "description": "net (kesin net)"
+          }
+        }
+      },
+      "FisFiyatiYaniti": {
+        "type": "object",
+        "description": "fisId, zaman, fiyatTarihi, kaliteSinifiKodu, net, birimFiyat, tutar",
+        "properties": {
+          "fisId": {
+            "type": "integer",
+            "description": "fisId"
+          },
+          "zaman": {
+            "description": "zaman"
+          },
+          "fiyatTarihi": {
+            "description": "fiyatTarihi"
+          },
+          "kaliteSinifiKodu": {
+            "description": "kaliteSinifiKodu"
+          },
+          "net": {
+            "description": "net"
+          },
+          "birimFiyat": {
+            "description": "birimFiyat"
+          },
+          "tutar": {
+            "description": "tutar"
+          }
+        }
+      },
+      "KesintiParametresiYaniti": {
+        "type": "object",
+        "description": "id, tur, oran, baslangic, bitis (süresizse yok/null)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "id"
+          },
+          "tur": {
+            "description": "tur"
+          },
+          "oran": {
+            "description": "oran"
+          },
+          "baslangic": {
+            "description": "baslangic"
+          },
+          "bitis": {
+            "description": "bitis (süresizse yok/null)"
+          }
+        }
+      },
+      "OdemeDokumuYaniti": {
+        "type": "object",
+        "description": "ureticiId, odemeTarihi, fisler: [{fisId, tutar}], odemeBrutu, kesintiler: [{tur, oran, tutar}], kesintiToplami, netAlacak, avansMahsuplari: [{avansId, tutar}], mahsupToplami, netOdeme",
+        "properties": {
+          "ureticiId": {
+            "type": "integer",
+            "description": "ureticiId"
+          },
+          "odemeTarihi": {
+            "description": "odemeTarihi"
+          },
+          "fisler": {
+            "type": "array",
+            "items": {},
+            "description": "fisler: [{fisId, tutar}]"
+          },
+          "odemeBrutu": {
+            "description": "odemeBrutu"
+          },
+          "kesintiler": {
+            "type": "array",
+            "items": {},
+            "description": "kesintiler: [{tur, oran, tutar}]"
+          },
+          "kesintiToplami": {
+            "description": "kesintiToplami"
+          },
+          "netAlacak": {
+            "description": "netAlacak"
+          },
+          "avansMahsuplari": {
+            "type": "array",
+            "items": {},
+            "description": "avansMahsuplari: [{avansId, tutar}]"
+          },
+          "mahsupToplami": {
+            "description": "mahsupToplami"
+          },
+          "netOdeme": {
+            "description": "netOdeme"
+          }
+        }
+      },
+      "OdemeYaniti": {
+        "type": "object",
+        "description": "id, ureticiId, odemeTarihi, durum (tek değer: hesaplandı; S28), fisler, odemeBrutu, kesintiler, avansMahsuplari, netOdeme",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "id"
+          },
+          "ureticiId": {
+            "type": "integer",
+            "description": "ureticiId"
+          },
+          "odemeTarihi": {
+            "description": "odemeTarihi"
+          },
+          "durum": {
+            "description": "durum (tek değer: hesaplandı; S28)"
+          },
+          "fisler": {
+            "description": "fisler"
+          },
+          "odemeBrutu": {
+            "description": "odemeBrutu"
+          },
+          "kesintiler": {
+            "description": "kesintiler"
+          },
+          "avansMahsuplari": {
+            "description": "avansMahsuplari"
+          },
+          "netOdeme": {
+            "description": "netOdeme"
+          }
+        }
+      },
+      "StokYaniti": {
+        "type": "object",
+        "description": "tarih, siniflar: [{kod, ad, miktar, girisSayisi}], toplam, girisSayisi, kantardaBekleyen, bekleyenFisSayisi",
+        "properties": {
+          "tarih": {
+            "description": "tarih"
+          },
+          "siniflar": {
+            "type": "array",
+            "items": {},
+            "description": "siniflar: [{kod, ad, miktar, girisSayisi}]"
+          },
+          "toplam": {
+            "description": "toplam"
+          },
+          "girisSayisi": {
+            "type": "integer",
+            "description": "girisSayisi"
+          },
+          "kantardaBekleyen": {
+            "description": "kantardaBekleyen"
+          },
+          "bekleyenFisSayisi": {
+            "type": "integer",
+            "description": "bekleyenFisSayisi"
+          }
+        }
+      },
+      "AlimToplamiYaniti": {
+        "type": "object",
+        "description": "fisSayisi, tartimNeti, kaliteliFisSayisi, kesinNet, fiyatliFisSayisi, tutar: kesinNet yalnızca kalitesi olan, tutar yalnızca fiyatı olan fişlerin toplamıdır; değeri olmayan fiş sıfır olarak eklenmez, kaç fişten geldiği kaliteliFisSayisi / fiyatliFisSayisi'nda yazar. Toplamlar hiçbir zaman null değildir: hiç değerli fiş yoksa \"0.000\" / \"0.00\" ve sayı 0 — \"yok\" sayıdan okunur (K41). Tek fiş satırında (teslimatlar[]) değeri olmayan alan ise null'dır",
+        "properties": {
+          "fisSayisi": {
+            "type": "integer",
+            "description": "fisSayisi"
+          },
+          "tartimNeti": {
+            "description": "tartimNeti"
+          },
+          "kaliteliFisSayisi": {
+            "type": "integer",
+            "description": "kaliteliFisSayisi"
+          },
+          "kesinNet": {
+            "description": "kesinNet"
+          },
+          "fiyatliFisSayisi": {
+            "type": "integer",
+            "description": "fiyatliFisSayisi"
+          },
+          "tutar": {
+            "description": "tutar"
+          }
+        }
+      },
+      "UreticiDokumuYaniti": {
+        "type": "object",
+        "description": "ureticiId, donem: {baslangic, bitis}, teslimatlar: [{fisId, teslimGunu, durum, tartimNeti, kaliteSinifiKodu, kesinNet, tutar}], teslimatToplami, avanslar: [{id, verilisTarihi, tutar}], avansToplami, odemeler: [{id, odemeTarihi, fisIdleri, odemeBrutu, kesintiToplami, mahsupToplami, netOdeme}], odemeBrutuToplami, kesintiToplami, mahsupToplami, netOdemeToplami",
+        "properties": {
+          "ureticiId": {
+            "type": "integer",
+            "description": "ureticiId"
+          },
+          "donem": {
+            "type": "object",
+            "description": "donem: {baslangic, bitis}"
+          },
+          "teslimatlar": {
+            "type": "array",
+            "items": {},
+            "description": "teslimatlar: [{fisId, teslimGunu, durum, tartimNeti, kaliteSinifiKodu, kesinNet, tutar}]"
+          },
+          "teslimatToplami": {
+            "description": "teslimatToplami"
+          },
+          "avanslar": {
+            "type": "array",
+            "items": {},
+            "description": "avanslar: [{id, verilisTarihi, tutar}]"
+          },
+          "avansToplami": {
+            "description": "avansToplami"
+          },
+          "odemeler": {
+            "type": "array",
+            "items": {},
+            "description": "odemeler: [{id, odemeTarihi, fisIdleri, odemeBrutu, kesintiToplami, mahsupToplami, netOdeme}]"
+          },
+          "odemeBrutuToplami": {
+            "description": "odemeBrutuToplami"
+          },
+          "kesintiToplami": {
+            "description": "kesintiToplami"
+          },
+          "mahsupToplami": {
+            "description": "mahsupToplami"
+          },
+          "netOdemeToplami": {
+            "description": "netOdemeToplami"
+          }
+        }
+      },
+      "HataYaniti": {
+        "type": "object",
+        "description": "Her hatada aynı gövde (K33, K46). `alan`: mesajın gösterileceği form alanı; alana ait değilse null.",
+        "required": [
+          "kod",
+          "mesaj",
+          "alan"
+        ],
+        "properties": {
+          "kod": {
+            "type": "string",
+            "enum": [
+              "BRUT_SIFIR_VEYA_EKSI",
+              "DARA_EKSI",
+              "DARA_BRUTTEN_BUYUK_VEYA_ESIT",
+              "NET_AGIRLIK_SIFIR_VEYA_EKSI",
+              "AD_SOYAD_BOS",
+              "KIMLIK_NO_GECERSIZ",
+              "TC_KIMLIK_NO_GECERSIZ",
+              "KIMLIK_NO_ZATEN_KAYITLI",
+              "IBAN_GECERSIZ",
+              "TELEFON_GECERSIZ",
+              "URETICI_BULUNAMADI",
+              "DURUM_GECISI_GECERSIZ",
+              "FIS_BULUNAMADI",
+              "FIS_KALITE_BEKLEMIYOR",
+              "KALITE_SINIFI_BULUNAMADI",
+              "FIYAT_ZATEN_GIRILMIS",
+              "FIS_FIYAT_BEKLEMIYOR",
+              "FIYAT_BULUNAMADI",
+              "KESINTI_TURU_BOS",
+              "KESINTI_TARIHLERI_GECERSIZ",
+              "KESINTI_TARIH_CAKISMASI",
+              "KESINTI_PARAMETRESI_BULUNAMADI",
+              "KESINTI_ZATEN_BITMIS",
+              "KESINTI_TOPLAMI_BRUTU_ASIYOR",
+              "AVANS_TUTARI_GECERSIZ",
+              "AVANS_TARIHI_GELECEKTE",
+              "ODENECEK_FIS_YOK",
+              "RAPOR_TARIHLERI_GECERSIZ",
+              "GECERSIZ_ISTEK",
+              "KAYIT_CAKISMASI",
+              "BEKLENMEYEN_HATA"
+            ]
+          },
+          "mesaj": {
+            "type": "string"
+          },
+          "alan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "x-hata-kodlari": {
+    "BRUT_SIFIR_VEYA_EKSI": {
+      "http": 422,
+      "alan": "brut",
+      "anlam": "Brüt ağırlık sıfırdan büyük olmalı"
+    },
+    "DARA_EKSI": {
+      "http": 422,
+      "alan": "dara",
+      "anlam": "Dara eksi olamaz"
+    },
+    "DARA_BRUTTEN_BUYUK_VEYA_ESIT": {
+      "http": 422,
+      "alan": "dara",
+      "anlam": "Dara brütten küçük olmalı (Gİ-22)"
+    },
+    "NET_AGIRLIK_SIFIR_VEYA_EKSI": {
+      "http": 422,
+      "alan": null,
+      "anlam": "Düşümlerden sonra net kalmıyor (S4)"
+    },
+    "AD_SOYAD_BOS": {
+      "http": 422,
+      "alan": "adSoyad",
+      "anlam": "Ad-soyad boş"
+    },
+    "KIMLIK_NO_GECERSIZ": {
+      "http": 422,
+      "alan": "kimlikNo",
+      "anlam": "Ne 11 haneli TC ne 10 haneli vergi no"
+    },
+    "TC_KIMLIK_NO_GECERSIZ": {
+      "http": 422,
+      "alan": "kimlikNo",
+      "anlam": "TC kimlik no kontrol haneleri tutmuyor"
+    },
+    "KIMLIK_NO_ZATEN_KAYITLI": {
+      "http": 422,
+      "alan": "kimlikNo",
+      "anlam": "Bu kimlik no ile üretici var (S3)"
+    },
+    "IBAN_GECERSIZ": {
+      "http": 422,
+      "alan": "iban",
+      "anlam": "TR IBAN değil ya da mod-97 tutmuyor"
+    },
+    "TELEFON_GECERSIZ": {
+      "http": 422,
+      "alan": "telefon",
+      "anlam": "10 haneli cep numarası değil (S21)"
+    },
+    "URETICI_BULUNAMADI": {
+      "http": 422,
+      "alan": "ureticiId",
+      "anlam": "Bu numarayla üretici yok (detay adresinde 404, alan: null)"
+    },
+    "DURUM_GECISI_GECERSIZ": {
+      "http": 422,
+      "alan": null,
+      "anlam": "Fiş bu duruma geçemez; iş akışları önce kendi denetimini yaptığı için API'den beklenmez, son güvenlik ağıdır"
+    },
+    "FIS_BULUNAMADI": {
+      "http": 422,
+      "alan": "fisId",
+      "anlam": "Bu numarayla fiş yok (detay adresinde 404, alan: null)"
+    },
+    "FIS_KALITE_BEKLEMIYOR": {
+      "http": 422,
+      "alan": "fisId",
+      "anlam": "Fiş \"Kalite Bekliyor\" durumunda değil (analizi zaten var)"
+    },
+    "KALITE_SINIFI_BULUNAMADI": {
+      "http": 422,
+      "alan": "kaliteSinifiKodu",
+      "anlam": "Sınıf yok ya da pasif"
+    },
+    "FIYAT_ZATEN_GIRILMIS": {
+      "http": 422,
+      "alan": "tarih",
+      "anlam": "O gün o sınıfın fiyatı zaten var (S26)"
+    },
+    "FIS_FIYAT_BEKLEMIYOR": {
+      "http": 422,
+      "alan": "fisId",
+      "anlam": "Fiş \"Kalite Belirlendi\" durumunda değil"
+    },
+    "FIYAT_BULUNAMADI": {
+      "http": 422,
+      "alan": "fisId",
+      "anlam": "Teslim gününde o sınıfın fiyatı girilmemiş (S7)"
+    },
+    "KESINTI_TURU_BOS": {
+      "http": 422,
+      "alan": "tur",
+      "anlam": "Kesinti türü boş"
+    },
+    "KESINTI_TARIHLERI_GECERSIZ": {
+      "http": 422,
+      "alan": "bitis",
+      "anlam": "Bitiş başlangıçtan önce"
+    },
+    "KESINTI_TARIH_CAKISMASI": {
+      "http": 422,
+      "alan": "baslangic",
+      "anlam": "Aynı tür için tarihleri çakışan oran var"
+    },
+    "KESINTI_PARAMETRESI_BULUNAMADI": {
+      "http": 422,
+      "alan": null,
+      "anlam": "Bu numarayla kesinti oranı yok"
+    },
+    "KESINTI_ZATEN_BITMIS": {
+      "http": 422,
+      "alan": "bitis",
+      "anlam": "Oranın bitiş tarihi zaten var"
+    },
+    "KESINTI_TOPLAMI_BRUTU_ASIYOR": {
+      "http": 422,
+      "alan": "brut",
+      "anlam": "Kesintiler toplamı brütten büyük (S8)"
+    },
+    "AVANS_TUTARI_GECERSIZ": {
+      "http": 422,
+      "alan": "tutar",
+      "anlam": "Avans sıfırdan büyük olmalı"
+    },
+    "AVANS_TARIHI_GELECEKTE": {
+      "http": 422,
+      "alan": "verilisTarihi",
+      "anlam": "Avans tarihi bugünden sonra olamaz (S27)"
+    },
+    "ODENECEK_FIS_YOK": {
+      "http": 422,
+      "alan": "ureticiId",
+      "anlam": "Üreticinin \"Fiyatlandı\" durumunda fişi yok"
+    },
+    "RAPOR_TARIHLERI_GECERSIZ": {
+      "http": 422,
+      "alan": "bitis",
+      "anlam": "Dönemin bitişi başlangıcından önce"
+    },
+    "GECERSIZ_ISTEK": {
+      "http": 400,
+      "alan": "parametre ya da alan adı"
+    },
+    "KAYIT_CAKISMASI": {
+      "http": 409,
+      "alan": null
+    },
+    "BEKLENMEYEN_HATA": {
+      "http": 500,
+      "alan": null
+    }
+  }
+}
