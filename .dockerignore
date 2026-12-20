@@ -1,0 +1,9 @@
+**/node_modules
+**/target
+arayuz/dist
+dagitim
+*.db
+*.db-shm
+*.db-wal
+.git
+.claude

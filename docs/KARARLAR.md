@@ -66,6 +66,7 @@ açıklayıp canlı değiştirebilmek).
 | K50 | Bağımsız kara kutu doğrulama paketi (`dogrulama/`, Node, yalnız HTTP, kendi kâhini) ve onun bulduğu iki hatanın düzeltmesi: yazma işlemleri `BEGIN IMMEDIATE`, TASLAK VERİ web sunucusundan önce; beklenmeyen hata da `{kod, mesaj, alan}` (500 `BEKLENMEYEN_HATA`) | Görünmezlik, Uyum | 2026-12-20 | Geçerli |
 | K51 | Ara teslim (Hafta 9) eksiksiz: diyagramlar belgedeki `mermaid` metninden çizilir (tam ekran, yakınlaştırma); makinece okunabilir sözleşme `docs/openapi.json` (OpenAPI 3.1) API Sözleşmesi belgesinden **üretilir**; bağımsız paket her isteği ve hata kodunu ona karşı denetler; tek giriş sayfası `ARA_TESLIM.md` | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
 | K52 | Görsel kimlik: fıstık temalı tema tek yerde (`arayuz/src/index.css`: renk ölçeği, Inter yazı tipi, `kart` / `dugme-ana` / `sayfa-basligi`); gruplu koyu kenar çubuğu, simgeler (`Gorsel.tsx`, lucide-react); Pano'da bugünün özeti yalnızca API sayılarıyla | Görünmezlik | 2026-12-20 | Geçerli |
+| K53 | Dağıtım: arayüz jar'ın içinde (tek adres, `ArayuzSunucusu`); `npm run paketle` → gömülü Java'lı `SiirtFistik.exe` + zip (`jpackage`), port 8765, açılınca tarayıcı (`TarayiciAcici`); bulut için `Dockerfile` (denenmedi) | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
 
 ## Ayrıntılar
 
@@ -1224,6 +1225,43 @@ açıklayıp canlı değiştirebilmek).
   boyutu biraz arttı. Belge ekranındaki tablo başlıkları da büyük harfle
   görünür.
 - **Brooks:** Görünmezlik.
+- **Tarih:** 2026-12-20
+
+### K53 — Dağıtım: tek parça uygulama, Windows paketi, bulut kabı
+- **Karar:**
+  - **Tek adres:** Derlenmiş arayüz (`arayuz/dist`) api jar'ının içine
+    `static/` olarak girer (`api/pom.xml`). `ArayuzSunucusu` sayfa
+    adreslerine `index.html` verir; `/api/...` ve uzantılı eksik dosyalar
+    sayfaya düşmez (yanlış API adresi eskisi gibi 404; `ArayuzSunucusuTest`).
+    Arayüz derlenmemişse hiçbir şey değişmez (testler, `npm run gelistir`).
+  - **Windows uygulaması:** `npm run paketle` (`araclar/paketle.mjs`)
+    arayüzü ve Java'yı derler, JDK 21'in `jpackage` aracıyla **gömülü
+    Java'lı** `dagitim/SiirtFistik/SiirtFistik.exe` klasörü ve
+    `SiirtFistik-Windows.zip` üretir. Hedef bilgisayarda Java gerekmez.
+    Açılış ayarları: port **8765** (8080 başka programlarla çakışmasın),
+    veritabanı uygulama klasöründe, `siirtfistik.tarayici-ac=true`.
+  - **Paket kipi** (`TarayiciAcici`, yalnız `tarayici-ac=true` iken): açılınca
+    yerel ve aynı ağdaki adresleri yazar, tarayıcıyı açar; uygulama zaten
+    açıksa ikinci çift tıklama yeni sunucu açmaz, açık olanı gösterir;
+    açılamazsa pencere mesaj okunabilsin diye 60 saniye bekler.
+  - **Bulut:** Kökteki `Dockerfile` (üç aşama: arayüz, Java, yalnız JRE)
+    aynı jar'ı üretir; port `PORT` ortam değişkeninden.
+  - Kullanım rehberi: [Çalıştırma ve Dağıtım](CALISTIRMA_VE_DAGITIM.md).
+- **Gerekçe:** Uygulama yalnızca geliştirici bilgisayarında (`npm run
+  gelistir`: Node + Maven + iki sunucu) çalışıyordu; hocanın ya da sınıfın
+  bilgisayarında gösterilemiyordu. Tek parça jar + gömülü Java, kurulum
+  bilgisi istemeden çalışır. Arayüzü jar'a koymak CORS'u ve ikinci sunucuyu
+  ortadan kaldırır. Gizli kabul testleri (S2) API'yi aynı biçimde görür.
+- **Ölçüm (2026-12-20):** Zip başka klasöre açılıp `.exe` çalıştırıldı:
+  sunucu ≈ 3 sn'de açıldı; bağımsız doğrulama paketi bu `.exe`'ye karşı
+  **64 / 64**. İkinci kopya "zaten açık" deyip 5 sn'de çıktı; port başka
+  programdayken pencere hatayı yazıp bekledi. Zip ≈ 88 MB.
+- **Olumsuz sonuç:** Paket büyük (gömülü Java, ≈ 186 MB açık) ve imzasız
+  (Windows "bilinmeyen yayıncı" uyarısı); yalnız Windows için zip üretilir
+  (macOS/Linux'ta `.jar`). `Dockerfile` bu bilgisayarda Docker olmadığı için
+  **denenmedi — VARSAYIM (DOĞRULANMALI)**. Bulutta ücretsiz planda disk
+  kalıcı değildir. Giriş/yetki yok (S22); paylaşılan adres herkese açıktır.
+- **Brooks:** Uyum (hedef ortam), Görünmezlik (çalışan sistem gösterilebilir).
 - **Tarih:** 2026-12-20
 
 ## Mimari karar kayıtları (ADR)

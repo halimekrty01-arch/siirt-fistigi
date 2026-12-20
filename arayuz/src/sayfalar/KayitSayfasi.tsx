@@ -47,6 +47,7 @@ function openapiIndir() {
 /** Sekme sırası ve adları. Listede olmayan yeni bir belge sona eklenir. */
 const SIRA: { ad: string; baslik: string }[] = [
   { ad: 'ARA_TESLIM', baslik: 'Ara Teslim (Hafta 9)' },
+  { ad: 'CALISTIRMA_VE_DAGITIM', baslik: 'Çalıştırma ve Dağıtım' },
   { ad: 'BELIRSIZLIK_KAYDI', baslik: 'Belirsizlik Kaydı' },
   { ad: 'GEREKSINIMLER', baslik: 'Gereksinimler' },
   { ad: 'KARARLAR', baslik: 'Kararlar' },

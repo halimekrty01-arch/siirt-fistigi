@@ -45,6 +45,20 @@
   </dependencies>
 
   <build>
+    <!--
+      K53: arayüz derlenmişse (npm run derle → arayuz/dist) jar'ın içine
+      static/ olarak girer; paketlenmiş uygulama sayfaları da kendisi verir
+      (ArayuzSunucusu). Klasör yoksa bu adım sessizce atlanır.
+    -->
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <directory>../arayuz/dist</directory>
+        <targetPath>static</targetPath>
+      </resource>
+    </resources>
     <plugins>
       <!-- Çalıştırılabilir jar üretir: mvnw -pl api spring-boot:run -->
       <plugin>

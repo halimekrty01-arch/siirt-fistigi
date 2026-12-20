@@ -17,3 +17,6 @@ target/
 # Node.js bağımlılıkları ve arayüzün derleme çıktısı (npm install / npm run derle üretir)
 node_modules/
 arayuz/dist/
+
+# Paketlenmiş uygulama (npm run paketle üretir; dağıtılacak dosya, repoya girmez)
+dagitim/

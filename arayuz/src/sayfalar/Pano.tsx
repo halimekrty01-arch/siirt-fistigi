@@ -192,9 +192,9 @@ export function Pano() {
     <div className="space-y-8">
       {/* Karşılama bandı */}
       <section className="relative overflow-hidden rounded-3xl bg-[radial-gradient(90%_120%_at_100%_0%,#6f9e3f_0%,transparent_55%),linear-gradient(135deg,#1d3311_0%,#2e441f_55%,#385223_100%)] px-6 py-8 text-white shadow-xl sm:px-10 sm:py-10">
-        <FistikLogo className="pointer-events-none absolute -right-10 -bottom-16 h-72 w-72 opacity-25 sm:opacity-90" />
+        <FistikLogo className="pointer-events-none absolute -right-12 -bottom-20 h-72 w-72 opacity-20 min-[1400px]:-right-6 min-[1400px]:opacity-90" />
         <div className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-emerald-300/10 blur-3xl" aria-hidden />
-        <div className="relative max-w-2xl">
+        <div className="relative max-w-2xl min-[1400px]:max-w-xl">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-100 ring-1 ring-white/15">
             <Sparkles className="h-3.5 w-3.5" aria-hidden /> Kooperatif alım ve üretici ödeme sistemi
           </p>

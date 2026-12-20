@@ -27,7 +27,7 @@ yeniden anlatmaz; her satır asıl belgeye bağlanır (tek kaynak, [K25](KARARLA
 | **Kabul kriterleri** (5) | Given-When-Then; somut değerler; sınır örnekleri; dışarıdan gözlenebilir mi? | 84 kriter, Verilen / Olduğunda / O zaman biçiminde, somut sayılarla; sınır tabloları sınırın iki yanını verir. **84'ünün 84'ü testli**; her kural en az bir kez yalnız HTTP'den sınanır. | [Kabul Kriterleri](KABUL_KRITERLERI.md) |
 | **Durum makineleri ve sözleşmeler** (6) | Geçiş tablosundaki "?" hücreleri soruldu mu? Değişmezler yazıldı mı? | Fiş durum makinesi (çizim + 5 durum × 7 olay = 35 hücrelik tablo). **11 "?" hücresi** müşteri sorusuna bağlı (S24, S28, S20). 8 işlemin ön/son koşulu; **16 değişmez**, her birinin testi. Tip tasarımı ("geçersiz durum yazılamaz"). | [Durumlar ve Sözleşmeler](DURUM_VE_SOZLESMELER.md) §2 (çizim), §3 (tablo), §6 (sözleşmeler), §7 (değişmezler) |
 | **Modül listesi ve C4 çizimleri** (7–9) | Her modülün gizlediği karar tek cümleyle yazılı mı? | Evet: her modülün yanında gizlediği karar ve "değişirse ne değişir" tablosu. C4 bağlam ve kapsayıcı düzeyi çizimli; bileşen düzeyi modül listesidir. | [Mimari](MIMARI.md) §2 (modüller), §3 (değişiklik etki tablosu), §5 (C4 çizimleri) |
-| **Karar kayıtları** (9) | En az üç kayıt; seçenekler, gerekçe ve olumsuz sonuçlar var mı? | **6 ADR** (Nygard biçimi: bağlam, seçenekler, karar, olumsuz sonuçlar) ve 51 numaralı karar (K1–K51), her biri tarih, gerekçe ve Brooks zorluğuyla. Gerekçesi kayıtta olmayan bir red uydurulmadı. | [Kararlar → ADR](KARARLAR.md#mimari-karar-kayıtları-adr), [Kararlar](KARARLAR.md) |
+| **Karar kayıtları** (9) | En az üç kayıt; seçenekler, gerekçe ve olumsuz sonuçlar var mı? | **6 ADR** (Nygard biçimi: bağlam, seçenekler, karar, olumsuz sonuçlar) ve 53 numaralı karar (K1–K53), her biri tarih, gerekçe ve Brooks zorluğuyla. Gerekçesi kayıtta olmayan bir red uydurulmadı. | [Kararlar → ADR](KARARLAR.md#mimari-karar-kayıtları-adr), [Kararlar](KARARLAR.md) |
 | **Kara kutu doğrulama paketi** (5–6) | Testler arayüz sözleşmesi üzerinden, kabul kriterleri ve durum makinelerinden türetildi mi? | Evet. `dogrulama/`: Java'dan ve koddan bağımsız, **yalnız HTTP**, 64 test; her test adı kaynağını (Gİ / D / S numarası) söyler. **Her istek ve her hata kodu makinece okunabilir sözleşmeye (`docs/openapi.json`) karşı denetlenir.** Beklenen sayılar ayrı bir kâhinden gelir. Ölçüm: bilerek bozulmuş sürümlerin dışarıdan görülebilen **48'inin 48'ini** yakalar; ilk çalıştırmada sistemde **2 gerçek hata** buldu. | [Kabul Kriterleri](KABUL_KRITERLERI.md) (son bölüm), [API Sözleşmesi](API_SOZLESMESI.md) (+ "openapi.json indir"), [K50](KARARLAR.md#k50), [Savunma Rehberi §3](SAVUNMA_REHBERI.md) |
 
 ---
@@ -68,7 +68,8 @@ Proje kökünde (PowerShell). Hepsi Maven kurulu olmasa da çalışır.
 
 | Ne | Komut | Beklenen |
 |---|---|---|
-| Uygulamayı aç | `npm run gelistir` → http://localhost:5173 | Pano; "API çalışıyor" |
+| Uygulamayı aç (geliştirme) | `npm run gelistir` → http://localhost:5173 | Pano; "API çalışıyor" |
+| Başka bilgisayarda göstermek için paket | `npm run paketle` → `dagitim/SiirtFistik-Windows.zip` | Zip'i açıp `SiirtFistik.exe`; Java gerekmez ([Çalıştırma ve Dağıtım](CALISTIRMA_VE_DAGITIM.md)) |
 | Bütün Java testleri | `.\mvnw.cmd verify` | `BUILD SUCCESS` |
 | Arayüz testleri | `npm run test:arayuz` | hepsi geçer |
 | Bağımsız kara kutu paketi | `.\mvnw.cmd install -DskipTests` sonra `npm run dogrula` | 64 / 64; önce `openapi.json güncel` |
