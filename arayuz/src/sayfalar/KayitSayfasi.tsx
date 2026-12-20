@@ -37,6 +37,7 @@ const SIRA: { ad: string; baslik: string }[] = [
   { ad: 'API_SOZLESMESI', baslik: 'API Sözleşmesi' },
   { ad: 'SAVUNMA_REHBERI', baslik: 'Savunma Rehberi' },
   { ad: 'SAVUNMA_SORU_BANKASI', baslik: 'Savunma Soru Bankası' },
+  { ad: 'PROMPT_KAYDI', baslik: 'Prompt Kaydı' },
 ];
 
 const BELGELER: { ad: string; baslik: string; metin: string }[] = (() => {

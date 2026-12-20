@@ -303,6 +303,7 @@ Kendi cümlelerinizle anlatmak için işaretler:
   - Her karar gerekçesiyle ve tarihiyle [Kararlar](KARARLAR.md)'da.
   - Kural bozma denemeleri: her adımda kuralları bilerek bozup testlerin yakaladığı gösterildi.
   - Bu rehber: canlı değişiklikte nereye dokunulacağı.
+  - [Prompt Kaydı](PROMPT_KAYDI.md): yapay zekâ asistanına ne söylendi, hangi karar hangi istemden çıktı; "sen cevapla" denen iş soruları VARSAYIM olarak kaldı (34 belirsizliğin 34'ü AÇIK). "Bunu yapay zekâ mı yazdı?" sorusunun cevabı: evet, kayıtlı; ama her kararın gerekçesi ve sınaması burada.
 
 ---
 
