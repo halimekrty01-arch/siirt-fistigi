@@ -12,6 +12,10 @@ Kullanım (proje kökünde; JAVA_HOME tanımlı olmalı):
   python araclar/kural_bozma_taramasi.py          # hepsi (~25 dk)
   python araclar/kural_bozma_taramasi.py 6 22 30  # yalnız bu numaralar
   python araclar/kural_bozma_taramasi.py taban    # hiçbir şey bozmadan: testler geçmeli
+  python araclar/kural_bozma_taramasi.py kara-kutu [numaralar]
+      # aynı bozmalar, ama YALNIZCA kara kutu (HTTP) testleri çalışır:
+      # KaraKutuKabulTest + KaraKutuSinirTest + ZamanaBagliKabulTest. "Hatalı bir sürümü dışarıdan,
+      # koda bakmadan fark eder miyiz?" sorusunun ölçüsü (~45 dk).
 
 Önce `taban` çalıştırın: testler temiz kodda geçmiyorsa sonuçlar anlamsızdır.
 Sonuçlar ve bulunan boşluklar: docs/SAVUNMA_REHBERI.md, "Kural bozma taraması".
@@ -98,8 +102,43 @@ BILINCLI = {
     54: "ödeme listesinin sırası API Sözleşmesi'nde söz verilmedi (MIMARI §10.2, Hyrum)",
 }
 
+# Kara kutu kipinde dışarıdan GÖRÜLEMEYEN bozmalar: davranış HTTP'den aynı
+# kalır, çünkü başka bir katman aynı kuralı ayrıca korur (derinlemesine
+# savunma) ya da durum dışarıdan üretilemez. Bunları iç testler yakalar
+# (tam taramada hepsi YAKALANDI); kara kutu sayısına katılmaz.
+GORULEMEZ = {
+    16: "aynı türde çakışan oran girişte reddedilir (KesintiParametresiGirisi)",
+    22: "kalanı 0 olan avans hesaplayıcıya hiç gelmez (AvansDurumu süzer)",
+    23: "eksi kalanlı avans hiçbir akışla oluşamaz",
+    28: "kayıtlar fiyatları zaten o günle getirir (gununFiyatlari)",
+    29: "iş akışı fişin kendi analizini verir",
+    30: "kalanı 0 olan avans hesaplayıcıda da 0 mahsup üretmez",
+    35: "API'de pasif sınıf yok, sınıf pasifleştirilemez",
+    37: "API'de pasif sınıf yok, sınıf pasifleştirilemez",
+    45: "kısıt ihlali yalnızca eşzamanlı yazmada oluşur (tek kullanıcı, S32)",
+    55: "yarıda kalan işlem HTTP'den tetiklenemez",
+    59: "ödeme hesabı avansları ayrıca tarihe göre sıralar",
+    60: "iş akışları olmayan üreticiyi/fişi önceden reddeder",
+    61: "iş akışı ödenmiş fişi ödemeye almaz",
+    62: "iş akışı ikinci analizi reddeder",
+    63: "iş akışı ikinci fiyatlandırmayı reddeder",
+    64: "depo girişi analizle birlikte bir kez yazılır",
+    65: "iş akışı aynı kimlik noyu reddeder",
+}
+
 # Bozulan modülün testleri ve ona bağlı modüllerinki çalışır.
 MODULLER = {"cekirdek": "cekirdek", "veri": "veri,api", "api": "api"}
+
+# Kara kutu kipi: bütün modüller tek reaktörde derlenir (bozulmuş kod dahil),
+# yalnızca HTTP üzerinden sınayan test sınıfları çalışır.
+KARA_KUTU = ["-pl", "cekirdek,veri,api", "test", "-Dtest=KaraKutuKabulTest,KaraKutuSinirTest,ZamanaBagliKabulTest",
+             "-Dsurefire.failIfNoSpecifiedTests=false"]
+
+
+def komut(dosya, kara_kutu):
+    if kara_kutu:
+        return [MVNW, "-B", "-o", "-q", *KARA_KUTU]
+    return [MVNW, "-B", "-o", "-q", "-pl", MODULLER[dosya.split("/")[0]], "test"]
 
 
 def hazirla():
@@ -112,6 +151,7 @@ def hazirla():
 
 def calistir(secim):
     taban = "taban" in secim
+    kara_kutu = "kara-kutu" in secim
     numaralar = {int(x) for x in secim if x.isdigit()}
     liste = [("TABAN (bozma yok)", "cekirdek/src/main/java/siirtfistik/cekirdek/degerler/Para.java", "RoundingMode.HALF_UP", "RoundingMode.HALF_UP")] if taban else M
     yakalanmayan = 0
@@ -126,13 +166,17 @@ def calistir(secim):
             continue
         io.open(yol, "w", encoding="utf-8", newline="").write(asil.replace(eski, yeni, 1))
         try:
-            p = subprocess.run([MVNW, "-B", "-o", "-q", "-pl", MODULLER[dosya.split("/")[0]], "test"], cwd=KOK,
+            p = subprocess.run(komut(dosya, kara_kutu), cwd=KOK,
                                capture_output=True, text=True, encoding="utf-8", errors="replace",
                                shell=(os.name == "nt"))
         finally:
             io.open(yol, "w", encoding="utf-8", newline="").write(asil)
         cikti = p.stdout + p.stderr
-        if p.returncode == 0 and not taban and i in BILINCLI:
+        if p.returncode != 0 and "COMPILATION ERROR" in cikti:
+            durum = "DERLENMEDİ (bozma geçersiz; listeyi düzeltin)"
+        elif p.returncode == 0 and kara_kutu and i in GORULEMEZ:
+            durum = "dışarıdan görülemez — " + GORULEMEZ[i]
+        elif p.returncode == 0 and not taban and i in BILINCLI:
             durum = "yakalanmadı — BİLİNÇLİ: " + BILINCLI[i]
         elif p.returncode == 0:
             durum = "testler geçti" if taban else "YAKALANMADI"
@@ -145,7 +189,7 @@ def calistir(secim):
             durum = "YAKALANDI (" + ", ".join(kirik[:3]) + ")"
         print(f"{i:2} {ad}: {durum}", flush=True)
     if not taban:
-        print(f"Yakalanmayan: {yakalanmayan}")
+        print(f"Yakalanmayan: {yakalanmayan}" + (" (yalnız kara kutu testleriyle)" if kara_kutu else ""))
     return yakalanmayan
 
 

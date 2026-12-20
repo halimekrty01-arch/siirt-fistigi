@@ -145,14 +145,29 @@ class ZamanaBagliKabulTest {
     @Test
     void gi19_kabulOrnegi_bosStoga1055_555kgGirer() throws Exception {
         int u = bosGundeUretici();
-        mockMvc.perform(get("/api/depo/stok?tarih=2020-03-10"))
-                .andExpect(jsonPath("$.toplam").value("0.000")).andExpect(jsonPath("$.girisSayisi").value(0));
+        mockMvc.perform(get("/api/depo/stok?tarih=2020-03-10"))   // TASLAK'ın kantarda bekleyen fişleri 2026'da: o gün sayılmaz
+                .andExpect(jsonPath("$.toplam").value("0.000")).andExpect(jsonPath("$.girisSayisi").value(0))
+                .andExpect(jsonPath("$.kantardaBekleyen").value("0.000")).andExpect(jsonPath("$.bekleyenFisSayisi").value(0));
         int fisId = tart(u, "1244.567", "10");
         analiz(fisId, "12.50", "2");
         mockMvc.perform(get("/api/depo/stok?tarih=2020-03-10"))
                 .andExpect(jsonPath("$.toplam").value("1055.555"))
                 .andExpect(jsonPath("$.girisSayisi").value(1))
                 .andExpect(jsonPath("$.siniflar[?(@.kod == 'ANA_CITLAK_1')].miktar").value("1055.555"));
+    }
+
+    /** Gİ-04 (S15): "aynı gün önceki tartım sayısı" yalnızca o günü sayar; dünkü fiş girmez. */
+    @Test
+    void gi04_ayniGunTartimSayisiYalnizOGunu() throws Exception {
+        int u = bosGundeUretici();
+        saat.ayarla(LocalDateTime.of(2020, 3, 9, 9, 0));
+        postJson("/api/kantar-fisleri", "{\"ureticiId\":" + u + ",\"brut\":\"20\",\"dara\":\"10\"}")
+                .andExpect(jsonPath("$.ayniGunOncekiTartimSayisi").value(0));
+        saat.ayarla(LocalDateTime.of(2020, 3, 10, 9, 0));
+        postJson("/api/kantar-fisleri", "{\"ureticiId\":" + u + ",\"brut\":\"20\",\"dara\":\"10\"}")
+                .andExpect(jsonPath("$.ayniGunOncekiTartimSayisi").value(0));
+        postJson("/api/kantar-fisleri", "{\"ureticiId\":" + u + ",\"brut\":\"20\",\"dara\":\"10\"}")
+                .andExpect(jsonPath("$.ayniGunOncekiTartimSayisi").value(1));
     }
 
     /**

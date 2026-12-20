@@ -737,7 +737,7 @@ Savunmada sayı söylerken yanılmak, hiç söylememekten kötüdür. Bunlar
 | Yeni kesinti türü | **0 dosya** (parametre kaydı) | Prova 4 |
 | Avans "en büyük önce" | İlk ölçüm **0**, boşluk kapatıldıktan sonra **2** test | Prova 6, Soru 18 |
 | Dara = brüt kabul edilsin | **3 test** (2 çekirdek, 1 HTTP) | Soru 19 |
-| Kural bozma taraması | 66 bozma (çekirdek, API, veri, şema): ilk ölçümde 6 yakalanmadı; 5 boşluk kapatıldı → **65 / 66**, kalan 1 bilinçli (ödeme listesi sırası, Hyrum) | Soru 14, 20; Rehber §3 |
+| Kural bozma taraması | 66 bozma (çekirdek, API, veri, şema): ilk ölçümde 6 yakalanmadı; 5 boşluk kapatıldı → **65 / 66**, kalan 1 bilinçli (ödeme listesi sırası, Hyrum). Yalnız kara kutu (HTTP) testleriyle: önce 17, şimdi **48 / 65**; kalan 17 dışarıdan görülemez | Soru 14, 20; Rehber §3 |
 | Geçiş tablosu | 5 durum × 7 olay = **35** hücre, **11** "?" | Soru 5 |
 | Kabul kriterleri | **84** kriter, **83**'ü testli | Soru 3 |
 | Belirsizlikler | **34** (S1–S34), 6 tür | Soru 2 |

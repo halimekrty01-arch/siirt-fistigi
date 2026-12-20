@@ -205,7 +205,9 @@ class KaraKutuKabulTest {
                 .andExpect(jsonPath("$.odeme.netOdeme").value("6359.36"));
         mockMvc.perform(get("/api/ureticiler/" + u + "/avans-durumu"))
                 .andExpect(jsonPath("$.acikAvansToplami").value("0.00"));
-        mockMvc.perform(get("/api/odemeler?ureticiId=" + u)).andExpect(jsonPath("$.length()").value(2));
+        String odemeler = getir("/api/odemeler?ureticiId=" + u);
+        assertEquals(2, (int) JsonPath.read(odemeler, "$.length()"));
+        assertEquals(List.of("0.00", "6359.36"), JsonPath.<List<String>>read(odemeler, "$[*].netOdeme").stream().sorted().toList());
     }
 
     /** Gİ-05.2: nem ve yabancı madde aynı tabandan (tartım neti) düşülür: 1.000 − 100 − 50 = 850 (zincirleme 855 olurdu). */

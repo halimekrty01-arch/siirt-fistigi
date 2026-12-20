@@ -839,7 +839,7 @@ tablolarında testsiz satır kalmadı; 3 müşteri sorusu var ("?": 10.2, 10.4, 
 **"Yalnız cekirdek" kriter kalmadı** (ilk yazımda 19'du). Her kural kriteri en
 az bir kez HTTP üzerinden, yani gizli kabul testlerinin göreceği yoldan
 sınanıyor: `KaraKutuKabulTest` (tartım kuralları, IBAN/telefon, Gİ-11 uçtan
-uca, ödeme zinciri Gİ-14…17) ve `ZamanaBagliKabulTest`. İkincisi
+uca, ödeme zinciri Gİ-14…17), `KaraKutuSinirTest` (sınır değerleri ve API sözleri) ve `ZamanaBagliKabulTest`. İkincisi
 uygulamanın saatini (K7) elle ileri/geri alan test saatiyle (`AyarlanabilirSaat`)
 çalışır: "teslim 10 Eylül, işlem 11 Eylül" kuralları ve TASLAK verilerinden
 önceki boş bir günde (10 Mart 2020) "stok 0'dan başlar" örneği. Bazı HTTP

@@ -1,6 +1,7 @@
 package siirtfistik.api.kantar;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -24,6 +25,11 @@ import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
  * <p>Tarihler açılış gününe göredir (3, 2, 1 gün önce ve bugün), böylece
  * "aynı gün ikinci tartım" notu her açılışta görülebilir: Fatma Kaya'nın bugün
  * iki fişi var. Her fiş, o anın sabit saatiyle normal iş akışından geçer.
+ *
+ * <p>Bugünün iki fişi açılıştan 2 ve 1 saat öncedir; açılış gece 02:00'den
+ * önceyse bu saatler dünün tarihine düşerdi. O durumda iki fiş gün başı ile
+ * açılış arasına (üçte bir, üçte iki) konur: "bugün" her saatte bugündür
+ * ({@code GeceYarisiTaslakTest}).
  */
 @Component
 class TaslakFisler {
@@ -53,8 +59,19 @@ class TaslakFisler {
         tart(bugun.minusDays(2).atTime(LocalTime.of(8, 55)), 3, "615.800", "9.300", "Parti 2026-031");
         tart(bugun.minusDays(1).atTime(LocalTime.of(11, 20)), 4, "2140.000", "31.500", "56 CK 404");
         tart(bugun.minusDays(1).atTime(LocalTime.of(15, 5)), 5, "3580.400", "48.750", "21 BT 505");
-        tart(simdi.minusHours(2), 2, "520.300", "8.100", "56 FK 202");
-        tart(simdi.minusHours(1), 2, "310.750", "5.200", "56 FK 202");
+        LocalDateTime[] bugunku = bugunkuIkiAn(bugun, simdi);
+        tart(bugunku[0], 2, "520.300", "8.100", "56 FK 202");
+        tart(bugunku[1], 2, "310.750", "5.200", "56 FK 202");
+    }
+
+    /** Açılıştan 2 ve 1 saat önce; ama ikisi de bugünün içinde ve açılıştan sonra değil. */
+    static LocalDateTime[] bugunkuIkiAn(LocalDate bugun, LocalDateTime simdi) {
+        LocalDateTime gunBasi = bugun.atStartOfDay();
+        if (!simdi.minusHours(2).isBefore(gunBasi)) {
+            return new LocalDateTime[] {simdi.minusHours(2), simdi.minusHours(1)};
+        }
+        Duration gecen = Duration.between(gunBasi, simdi);
+        return new LocalDateTime[] {gunBasi.plus(gecen.dividedBy(3)), gunBasi.plus(gecen.multipliedBy(2).dividedBy(3))};
     }
 
     private void tart(LocalDateTime an, long ureticiId, String brut, String dara, String plaka) {

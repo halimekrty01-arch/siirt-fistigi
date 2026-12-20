@@ -201,6 +201,32 @@ api → api) ve dosyayı **her durumda** geri yükler. Literatürdeki adı
   | 54 | Ödeme listesi en eski başta | **Bilinçli:** API Sözleşmesi ödeme listesinin sırasını söz vermiyor ([Mimari §10.2](MIMARI.md), Hyrum). Test eklemek belgede olmayan bir sözü sessizce vermek olurdu. | Araçta `BILINCLI` olarak işaretli; sıra kararı verilirse (K kaydı) test eklenir. |
 
 - **Bugün: 66 bozmanın 65'i yakalanıyor; kalan 1'i bilinçli.**
+- **Kara kutu ölçümü (2026-12-20):** hocanın hatalı sürümleri sistemi
+  dışarıdan, HTTP ile çağıracak; o zaman soru "yalnızca HTTP testlerim
+  yanlış bir sürümü fark eder mi?" olur. Araç bu soruyu `kara-kutu` kipiyle
+  ölçer: aynı 66 bozma, ama yalnızca `KaraKutuKabulTest`,
+  `KaraKutuSinirTest` ve `ZamanaBagliKabulTest` çalışır.
+
+  | Ölçüm | Yakalanan (65 bozma, 1 bilinçli hariç) |
+  |---|---|
+  | İlk kara kutu ölçümü | **17** — iç testler (çekirdek, veri, controller) güçlü, HTTP paketi zayıftı |
+  | Dışarıdan görülebilen 31 bozmaya HTTP testi yazıldıktan sonra | **48** |
+  | Kalan 17 | hepsi **dışarıdan görülemez**: başka bir katman aynı kuralı ayrıca korur (ör. şemadaki `UNIQUE` silinse de iş akışı ikinci analizi reddeder) ya da durum HTTP'den üretilemez (eşzamanlı yazma, yarıda kalan işlem, pasif sınıf). Araçta `GORULEMEZ` diye gerekçesiyle işaretli; tam taramada hepsini iç testler yakalar. |
+
+  Yeni sınır testleri `KaraKutuSinirTest`'te: TC 10. hane ve 0 ile başlama,
+  maske, güncelleme sözleri, dara 0, net 0, yarım kuruş/gram yuvarlaması,
+  başka sınıfın fiyatı, avans 0/bugün/yarın, kesinti parametresi uç günleri,
+  kesinti = brüt / brütü aşar, ters rapor tarihi. **Ders:** "tüm testlerle
+  65/66" doğru ama yanıltıcıydı; hatalı sürüm yakalama puanını taşıyan
+  kara kutu paketiydi ve onu ayrıca ölçmek gerekiyordu.
+- **Yan bulgu: gece yarısı hatası (2026-12-20).** Gece 01:00–02:00 arasında
+  başlayan tam derlemede `KantarControllerTest`'in "bugün iki fiş" testleri
+  kırıldı; gündüz geçiyorlardı. Neden: TASLAK'taki bugünkü iki fiş
+  "açılıştan 2 ve 1 saat önce" yazılıyordu, gece 02:00'den önce açılışta
+  düne düşüyordu. Düzeltme `TaslakFisler.bugunkuIkiAn` (gün başı ile açılış
+  arasına konur); test `GeceYarisiTaslakTest` (test saati 00:30; eski kodda
+  sayı 0, yenisinde 2). Ders: zamana bağlı her şey günün saatine göre de
+  sınanmalı. Saat enjekte edildiği için (K7) bu bir testle yakalanabildi.
 - **Sınırı (dürüst):** liste elle seçildi, her olası bozmayı kapsamaz; arayüz
   (`arayuz/`) taranmaz (otomatik testi yok). Kod değişip aranan metin
   bulunamazsa araç "EŞLEŞMEDİ" der ve liste güncellenir.
@@ -267,6 +293,12 @@ python araclar/kural_bozma_taramasi.py taban
 
 ```powershell
 python araclar/kural_bozma_taramasi.py
+```
+
+Yalnız kara kutu (HTTP) testleriyle (~35 dk):
+
+```powershell
+python araclar/kural_bozma_taramasi.py kara-kutu
 ```
 
 Tek test sınıfı:
