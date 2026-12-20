@@ -66,7 +66,7 @@ açılınca kayıtlar durur. Dosya silinirse uygulama örnek verilerle
 **Ölçüldü (2026-12-20):** zip başka bir klasöre açılıp `.exe` çalıştırıldı;
 sunucu yaklaşık 3 saniyede açıldı; bağımsız doğrulama paketi
 (`HEDEF_ADRES=http://localhost:8765 npm run dogrula`) bu `.exe`'ye karşı
-**64 / 64** geçti. Zip ≈ 88 MB, açılmış klasör ≈ 186 MB (gömülü Java dahil).
+**64 / 64** geçti. Zip ≈ 90 MB, açılmış klasör ≈ 186 MB (gömülü Java dahil).
 
 ---
 

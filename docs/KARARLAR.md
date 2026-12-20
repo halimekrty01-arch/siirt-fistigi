@@ -1255,7 +1255,7 @@ açıklayıp canlı değiştirebilmek).
 - **Ölçüm (2026-12-20):** Zip başka klasöre açılıp `.exe` çalıştırıldı:
   sunucu ≈ 3 sn'de açıldı; bağımsız doğrulama paketi bu `.exe`'ye karşı
   **64 / 64**. İkinci kopya "zaten açık" deyip 5 sn'de çıktı; port başka
-  programdayken pencere hatayı yazıp bekledi. Zip ≈ 88 MB.
+  programdayken pencere hatayı yazıp bekledi. Zip ≈ 90 MB.
 - **Olumsuz sonuç:** Paket büyük (gömülü Java, ≈ 186 MB açık) ve imzasız
   (Windows "bilinmeyen yayıncı" uyarısı); yalnız Windows için zip üretilir
   (macOS/Linux'ta `.jar`). `Dockerfile` bu bilgisayarda Docker olmadığı için
