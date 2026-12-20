@@ -846,5 +846,28 @@ uygulamanın saatini (K7) elle ileri/geri alan test saatiyle (`AyarlanabilirSaat
 testleri kriterle aynı sayıları değil, aynı kuralı kendi sayılarıyla sınar;
 test satırında belirtilir.
 
+**Bağımsız kara kutu doğrulama paketi ([K50](KARARLAR.md#k50)).** Yukarıdaki
+HTTP testleri bizim Java test altyapımızı (bellek içi veritabanı, TASLAK VERİ)
+kullanır. Ayrıca `dogrulama/` klasöründe Java'dan ve koddan bağımsız bir paket
+var: Node'un test aracı, ek paket yok; sistemi yalnızca HTTP adresiyle görür,
+kendi verisini kurar, beklenen sayıları kendi kâhininden (`kahin.mjs`) alır.
+Testler bu belgeden, [Durum ve Sözleşmeler](DURUM_VE_SOZLESMELER.md)'deki geçiş
+tablosundan ve [API Sözleşmesi](API_SOZLESMESI.md)'nden türetildi; her test adı
+kaynağını (Gİ/D/S numarası) söyler. 64 test, 10 dosya:
+
+| Dosya | Kaynak |
+|---|---|
+| `00_kahin` | Kâhin kabul örnekleriyle aynı mı (Gİ-05, 11, 14, 16) |
+| `01_sozlesme` | API Sözleşmesi §1–§3: hata gövdesi, 400/404/422, sayı biçimi, maske, işlem özeti |
+| `02_uretici` … `08_depo_rapor` | Gİ-01 … Gİ-21 kriterleri ve sınırları |
+| `04_durum_makinesi` | Geçiş tablosunun B, C, D sütunları (yasak geçişler) |
+| `09_eszamanlilik` | S32: aynı anda ödeme, analiz, tartım |
+
+Çalıştırma: `npm run dogrula` (bizim sunucu, boş veritabanı) ya da
+`$env:HEDEF_ADRES="http://…"; npm run dogrula` (başka bir sistem). Paketin
+ilk çalıştırmada bulduğu iki gerçek hata K50'de. Hatalı sürümlere karşı
+ölçüldü: dışarıdan görülebilen 48 bilinçli bozmanın 48'ini yakalıyor
+(Savunma Rehberi §3, "Kural bozma taraması").
+
 Yeni bir kriter ya da test eklendiğinde bu tablo ve
 [GEREKSINIMLER.md](GEREKSINIMLER.md) bölüm 4 birlikte güncellenir.

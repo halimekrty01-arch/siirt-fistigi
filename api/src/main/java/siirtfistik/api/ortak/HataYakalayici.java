@@ -1,5 +1,7 @@
 package siirtfistik.api.ortak;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -17,11 +19,29 @@ import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
  *   <li>İş kuralı ihlali → 422 Unprocessable Content (istek okundu, veri kurala uymuyor)</li>
  *   <li>Okunamayan / eksik istek, eksik ya da biçimsiz sorgu/yol parametresi → 400 Bad Request</li>
  *   <li>Adresteki numarayla kayıt yok ({@link KayitBulunamadi}) → 404 Not Found</li>
+ *   <li>Beklenmeyen hata (yazılım hatası, veritabanı 5 sn içinde yanıt vermedi) → 500 (K50)</li>
  * </ul>
  * Hepsinin gövdesi aynı biçimdedir: {@code {kod, mesaj, alan}} (K33, K46).
  */
 @RestControllerAdvice
 class HataYakalayici {
+
+    private static final Logger GUNLUK = LoggerFactory.getLogger(HataYakalayici.class);
+
+    /**
+     * Son güvenlik ağı (K50): yukarıdaki işleyicilerin hiçbirine uymayan hata.
+     * Önceden Spring'in kendi gövdesi ({@code timestamp, status, error})
+     * dönüyordu; sözleşme ise her hatada {@code {kod, mesaj, alan}} ister (K46).
+     * Ayrıntı istemciye değil günlüğe yazılır. Spring'in kendi durumları
+     * (olmayan adres 404, yanlış yöntem 405) {@code RuntimeException} değildir,
+     * buraya düşmez; daha özel işleyiciler de her zaman önce seçilir.
+     */
+    @ExceptionHandler(RuntimeException.class)
+    ResponseEntity<HataYaniti> beklenmeyen(RuntimeException hata) {
+        GUNLUK.error("Beklenmeyen hata", hata);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new HataYaniti("BEKLENMEYEN_HATA",
+                "Beklenmeyen bir hata oluştu; işlem tamamlanmadı. Tekrar deneyin, sürerse yöneticiye bildirin.", null));
+    }
 
     @ExceptionHandler(IsKuraliIhlali.class)
     ResponseEntity<HataYaniti> isKurali(IsKuraliIhlali ihlal) {

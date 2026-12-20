@@ -219,6 +219,36 @@ api → api) ve dosyayı **her durumda** geri yükler. Literatürdeki adı
   kesinti = brüt / brütü aşar, ters rapor tarihi. **Ders:** "tüm testlerle
   65/66" doğru ama yanıltıcıydı; hatalı sürüm yakalama puanını taşıyan
   kara kutu paketiydi ve onu ayrıca ölçmek gerekiyordu.
+- **Bağımsız paket ölçümü (2026-12-20, `dis-paket`, [K50](KARARLAR.md#k50)).**
+  Java HTTP testleri bizim test altyapımıza bağlı (bellek içi veritabanı,
+  TASLAK VERİ); hocanın hatalı sürümleri ise gerçek bir sunucu olarak
+  gelecek. Bu yüzden ayrı bir paket yazıldı: `dogrulama/` (Node, ek paket
+  yok, yalnız HTTP, kendi kâhini, belgelerden türetilmiş). Araç her bozmayı
+  **jar'a derler, gerçek sunucuyu boş veritabanıyla açar ve yalnız bu paketi
+  çalıştırır** — Java test kodu hiç kullanılmaz.
+
+  | Ölçüm | Yakalanan (dışarıdan görülebilen 48) |
+  |---|---|
+  | İlk (60 test) | **42** |
+  | 6 boşluğa test eklendikten sonra (64 test) | **48** |
+
+  Kapanan 6 boşluk: tam yarım gram yuvarlaması, yalnız 10. hanesi yanlış TC,
+  kesinti toplamı tam = brüt, dünün "kantarda bekleyen"i, başka günde fişi
+  olan üreticide "bugünkü tartım sayısı", kaydedilen ödemenin sonradan
+  okunması (veritabanına yanlış sütun yazılması). Bir bozma (#56, fiş
+  okunurken dara yerine brüt) sunucuyu hiç açtırmadı; bu da yakalanmış sayılır.
+- **Paketin bulduğu gerçek hatalar (2026-12-20, K50).** İlk çalıştırmada 57
+  testin 43'ü kırıldı; nedeni paket değil sistemdi:
+  1. TASLAK VERİ, web sunucusu istek almaya başladıktan sonra yazılıyordu;
+     o anda gelen istek SQLite'ta kilit çakışması doğurdu ve **uygulama
+     açılırken çöktü**. Düzeltme: örnek veriler web sunucusundan önce.
+  2. **Aynı anda iki yazma** isteğinde ikincisi beklemeden hata alıyordu
+     (500). Düzeltme: işlemler `BEGIN IMMEDIATE`; aynı üreticiye aynı anda 6
+     ödemeden tam 1'i kaydedilir.
+  Her iki düzeltme geri alınınca yeni Java testleri (`EszamanliIstekTest`,
+  `SqliteAltyapiTest`) kırıldı; yani testler gerçekten bu hataları görüyor.
+  **Ders:** bellek içi, tek bağlantılı testler eşzamanlılığı ve açılış
+  sırasını hiç göremez; gerçek sunucuya karşı çalışan bir paket gerekir.
 - **Yan bulgu: gece yarısı hatası (2026-12-20).** Gece 01:00–02:00 arasında
   başlayan tam derlemede `KantarControllerTest`'in "bugün iki fiş" testleri
   kırıldı; gündüz geçiyorlardı. Neden: TASLAK'taki bugünkü iki fiş
@@ -237,7 +267,8 @@ api → api) ve dosyayı **her durumda** geri yükler. Literatürdeki adı
   (`arayuz/`) taranmaz (otomatik testi yok). Kod değişip aranan metin
   bulunamazsa araç "EŞLEŞMEDİ" der ve liste güncellenir.
 - **Savunmada söylenecek:** "Testlerim kaç kuralı koruyor?" sorusuna sayıyla
-  cevap: 66 bilinçli bozmanın 65'ini en az bir test yakalıyor; ilk ölçümde
+  cevap: 66 bilinçli bozmanın 65'ini en az bir test yakalıyor; koddan
+  bağımsız, yalnız HTTP'li paket dışarıdan görülebilen 48'in 48'ini; ilk ölçümde
   yakalanmayan 6 bozmanın 5'i gerçek boşluktu ve kapatıldı, 1'i söz
   verilmemiş bir davranış. Puanlamadaki "hatalı sürüm yakalama" (%20) tam
   olarak budur; "bilerek test etmediğim davranış" ayrımı da Hyrum yasasının
@@ -305,6 +336,24 @@ Yalnız kara kutu (HTTP) testleriyle (~35 dk):
 
 ```powershell
 python araclar/kural_bozma_taramasi.py kara-kutu
+```
+
+Bağımsız kara kutu doğrulama paketi (K50; Node, yalnız HTTP; önce `install`). Bizim sunucuyu boş veritabanıyla açar, paketi çalıştırır, kapatır:
+
+```powershell
+npm run dogrula
+```
+
+Aynı paket başka bir sunucuya (ör. Hafta 10'da öbür ekibin sistemi; yalnız deneme veritabanı!):
+
+```powershell
+$env:HEDEF_ADRES = "http://localhost:8080"; npm run dogrula
+```
+
+Bozmalar jar'a derlenip gerçek sunucuda yalnız bağımsız paketle (~70 dk):
+
+```powershell
+python araclar/kural_bozma_taramasi.py dis-paket
 ```
 
 Bütün API testleri günün zor bir anında (K49; örnek: yıl sonu):

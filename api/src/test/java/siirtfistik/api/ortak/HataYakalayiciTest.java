@@ -25,4 +25,17 @@ class HataYakalayiciTest {
         assertEquals("KAYIT_CAKISMASI", govde == null ? null : govde.kod());
         assertNull(govde == null ? "x" : govde.alan());
     }
+
+    /** K50: beklenmeyen hata da tek biçimde; iç ayrıntı (SQL, sınıf adı) istemciye sızmaz. */
+    @Test
+    void beklenmeyenHata500VeTekBicim_ayrintiSizmaz() {
+        ResponseEntity<HataYaniti> yanit = new HataYakalayici()
+                .beklenmeyen(new IllegalStateException("SQLITE_BUSY: database is locked"));
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, yanit.getStatusCode());
+        HataYaniti govde = yanit.getBody();
+        assertEquals("BEKLENMEYEN_HATA", govde == null ? null : govde.kod());
+        assertNull(govde == null ? "x" : govde.alan());
+        assertEquals(false, govde == null || govde.mesaj().contains("SQLITE"));
+    }
 }

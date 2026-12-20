@@ -6,10 +6,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.ITaslakVeri;
 import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
@@ -31,7 +30,8 @@ import siirtfistik.cekirdek.model.KaliteSinifi;
  * elle yapılabilsin.
  */
 @Component
-class TaslakKalite {
+@Order(3)
+class TaslakKalite implements ITaslakVeri {
 
     private final IKaliteSinifiKayitlari siniflar;
     private final IKantarFisiKayitlari fisler;
@@ -52,9 +52,8 @@ class TaslakKalite {
         this.birim = birim;
     }
 
-    @EventListener(ApplicationReadyEvent.class)
-    @Order(3)
-    void yukle() {
+    @Override
+    public void yukle() {
         if (!karar.yuklenecek()) {
             return;   // veritabanında kayıt var (K43)
         }

@@ -739,7 +739,8 @@ Savunmada sayı söylerken yanılmak, hiç söylememekten kötüdür. Bunlar
 | Dara = brüt kabul edilsin | **3 test** (2 çekirdek, 1 HTTP) | Soru 19 |
 | Kural bozma taraması | 66 bozma (çekirdek, API, veri, şema): ilk ölçümde 6 yakalanmadı; 5 boşluk kapatıldı → **65 / 66**, kalan 1 bilinçli (ödeme listesi sırası, Hyrum). Yalnız kara kutu (HTTP) testleriyle: önce 17, şimdi **48 / 65**; kalan 17 dışarıdan görülemez | Soru 14, 20; Rehber §3 |
 | Geçiş tablosu | 5 durum × 7 olay = **35** hücre, **11** "?" | Soru 5 |
-| Kabul kriterleri | **84** kriter, **83**'ü testli | Soru 3 |
+| Kabul kriterleri | **84** kriter, **84**'ü testli | Soru 3 |
+| Bağımsız doğrulama paketi (`dogrulama/`, yalnız HTTP) | **64** test; gerçek sunucuda hatalı sürümler: dışarıdan görülebilen **48 / 48** (ilk ölçüm 42); ilk çalıştırmada **2 gerçek hata** buldu (açılışta çökme, aynı anda iki yazma) | Rehber §3, K50 |
 | Belirsizlikler | **34** (S1–S34), 6 tür | Soru 2 |
 | API | **36** uç nokta | Soru 14 |
 

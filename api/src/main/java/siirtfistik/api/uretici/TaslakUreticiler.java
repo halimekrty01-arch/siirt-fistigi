@@ -1,10 +1,9 @@
 package siirtfistik.api.uretici;
 
 import java.util.List;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.ITaslakVeri;
 import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
 import siirtfistik.cekirdek.isakislari.YeniUretici;
@@ -21,7 +20,8 @@ import siirtfistik.cekirdek.model.KayitTuru;
  * veri de kurallara uymak zorundadır.
  */
 @Component
-class TaslakUreticiler {
+@Order(1)
+class TaslakUreticiler implements ITaslakVeri {
 
     private final UreticiKaydi ureticiKaydi;
     private final TaslakVeriKarari karar;
@@ -32,9 +32,8 @@ class TaslakUreticiler {
     }
 
     /** Order(1): fişler (TaslakFisler, Order 2) bu üreticilere bağlanır. */
-    @EventListener(ApplicationReadyEvent.class)
-    @Order(1)
-    void yukle() {
+    @Override
+    public void yukle() {
         if (!karar.yuklenecek()) {
             return;   // veritabanında kayıt var (K43)
         }

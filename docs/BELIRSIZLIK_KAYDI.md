@@ -754,7 +754,11 @@ kural değiştirilir ve testi güncellenir.
   tek işlemde çalışır; SQLite WAL kipinde aynı anda yalnızca bir yazma işlemi
   ilerler. Veritabanının tekil kısıtları (fiş tek ödemede, gün + sınıf tek
   fiyat …) ikinci savunmadır; ihlal 409 `KAYIT_CAKISMASI` döner ve hiçbir şey
-  yazılmaz. Eşzamanlılık testi yok; çok kullanıcı istenirse ölçülmeli.
+  yazılmaz. **Ölçüldü (K50, 2026-12-20):** işlemler `BEGIN IMMEDIATE` ile
+  başlar; aynı üreticiye aynı anda 6 ödeme isteğinden tam biri kaydedilir,
+  diğerleri `ODENECEK_FIS_YOK` alır (`EszamanliIstekTest`,
+  `dogrulama/09_eszamanlilik.test.mjs`). Teknik risk küçüldü; müşteri sorusu
+  (kaç bilgisayar, senaryodaki fiş hangi ödemeye girer) yine AÇIK.
 - **Etkilediği yer:** `SqliteCalismaBirimi`, `SqliteVeritabani`, `HataYakalayici`, GİO-05.
 
 ### S33 — Ödeme hangi IBAN'a yapıldı? (→ S20, S28, K47)

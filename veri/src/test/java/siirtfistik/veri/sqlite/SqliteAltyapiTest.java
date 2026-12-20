@@ -7,6 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -119,6 +125,48 @@ class SqliteAltyapiTest {
         SqliteVeritabani.semayiKur(ikinci);
         assertEquals("A", JdbcClient.create(ikinci).sql("SELECT ad_soyad FROM uretici WHERE id = 1").query(String.class)
                 .single());
+    }
+
+    /**
+     * Eşzamanlılık (DURUM_VE_SOZLESMELER §9, S32): dosyadaki veritabanında iki
+     * iş parçacığı aynı anda "oku → kontrol et → yaz" işlemi yapar. İkisi de
+     * okuduktan sonra yazmaya geçerse SQLite ikinciye SQLITE_BUSY_SNAPSHOT
+     * verir (bekleme süresi bunu çözmez) ya da ikisi aynı eski değeri görüp
+     * aynı numarayı yazar. Yazma işlemi baştan kilit alırsa (BEGIN IMMEDIATE)
+     * ikinci işlem birincinin bitmesini bekler: ikisi de başarılı, ikincisi
+     * birincinin yazdığını görür. Doğrulama paketi bu hatayı canlı sunucuda
+     * buldu (açılışta örnek veri yüklenirken gelen istek uygulamayı düşürdü).
+     */
+    @Test
+    void dosyadakiVeritabani_ayniAndaIkiOkuYazIslemi_siraylaCalisir_hataYok(@TempDir Path klasor) throws Exception {
+        DataSource dosya = SqliteVeritabani.dosya(klasor.resolve("eszamanli.db"));
+        SqliteVeritabani.semayiKur(dosya);
+        JdbcClient db = SqliteVeritabani.jdbc(dosya);
+        ICalismaBirimi birim = new SqliteCalismaBirimi(dosya);
+        CountDownLatch ikisiDeOkudu = new CountDownLatch(2);
+
+        ExecutorService havuz = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<Long>> sonuclar = havuz.invokeAll(List.of(1, 2).stream().map(i -> (java.util.concurrent.Callable<Long>) () ->
+                    birim.tekIslemde(() -> {
+                        long sonraki = db.sql("SELECT COUNT(*) FROM uretici").query(Long.class).single() + 1;
+                        ikisiDeOkudu.countDown();
+                        try {
+                            ikisiDeOkudu.await(1, TimeUnit.SECONDS);   // diğeri de okusun (kilitliyse gelemez)
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                        db.sql("INSERT INTO uretici (id, ad_soyad, kimlik_no, kayit_turu) VALUES (?, 'A', ?, 'X')")
+                                .params(sonraki, "k" + i).update();
+                        return sonraki;
+                    })).toList());
+            long a = sonuclar.get(0).get();
+            long b = sonuclar.get(1).get();
+            assertEquals(3, a + b, "ikisi de başarılı ve sırayla: 1 ve 2 (ikinci, birincinin yazdığını görür)");
+        } finally {
+            havuz.shutdownNow();
+        }
+        assertEquals(2, db.sql("SELECT COUNT(*) FROM uretici").query(Long.class).single());
     }
 
     @Test

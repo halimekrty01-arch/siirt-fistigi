@@ -48,6 +48,10 @@ class FisDurumGecisiTest {
         "KALITE_BEKLIYOR, TARTILDI",        // geri dönüş
         "KALITE_BEKLIYOR, KALITE_BEKLIYOR", // aynı durum
         "ODEMEYE_HAZIR,   TARTILDI",
+        // Geçiş tablosu A sütunu ("kaliteye geçiş"): yalnız TARTILDI'dan olur
+        "KALITE_BELIRLENDI, KALITE_BEKLIYOR",
+        "FIYATLANDI,        KALITE_BEKLIYOR",
+        "ODEMEYE_HAZIR,     KALITE_BEKLIYOR",
     })
     void gecersizGecisReddedilir(FisDurumu simdiki, FisDurumu hedef) {
         IsKuraliIhlali ihlal = assertThrows(IsKuraliIhlali.class,

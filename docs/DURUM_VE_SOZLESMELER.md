@@ -256,9 +256,9 @@ daha genel bir testle kanıtlıyor.
 | Hücre | Tür | Test |
 |---|---|---|
 | A × `KALITE_BEKLIYOR` | olumsuz | `FisDurumGecisiTest.gecersizGecisReddedilir` (`KALITE_BEKLIYOR, KALITE_BEKLIYOR`) |
-| A × `KALITE_BELIRLENDI` | olumsuz | dolaylı: `FisDurumGecisiTest.gecisTablosu` (izinli küme yalnız `FIYATLANDI`); doğrudan test yok — eksik |
-| A × `FIYATLANDI` | olumsuz | dolaylı: `FisDurumGecisiTest.gecisTablosu`; doğrudan test yok — eksik |
-| A × `ODEMEYE_HAZIR` | olumsuz | dolaylı: `FisDurumGecisiTest.gecisTablosu` (izinli küme boş); `gecersizGecisReddedilir` yalnız `ODEMEYE_HAZIR → TARTILDI`'yı dener — doğrudan test yok — eksik |
+| A × `KALITE_BELIRLENDI` | olumsuz | `FisDurumGecisiTest.gecersizGecisReddedilir` (`KALITE_BELIRLENDI, KALITE_BEKLIYOR`) |
+| A × `FIYATLANDI` | olumsuz | `FisDurumGecisiTest.gecersizGecisReddedilir` (`FIYATLANDI, KALITE_BEKLIYOR`) |
+| A × `ODEMEYE_HAZIR` | olumsuz | `FisDurumGecisiTest.gecersizGecisReddedilir` (`ODEMEYE_HAZIR, KALITE_BEKLIYOR`) |
 | B × `TARTILDI` | olumsuz | `KaliteSiniflandirmaTest.tartildiFiyatlandiVeOdemeyeHazirFiseAnalizGirilemez_hicbirSeyYazilmaz` |
 | B × `KALITE_BELIRLENDI` | olumsuz | `KaliteSiniflandirmaTest.ikinciAnalizGirilemez` |
 | B × `FIYATLANDI` | olumsuz | `KaliteSiniflandirmaTest.tartildiFiyatlandiVeOdemeyeHazirFiseAnalizGirilemez_hicbirSeyYazilmaz` |
@@ -273,11 +273,13 @@ daha genel bir testle kanıtlıyor.
 | D × `ODEMEYE_HAZIR` | olumsuz | `UreticiOdemesiTest.kabulOrnegi_gi17_odenenFisIkinciKezOdenmez_netSifirdaDaKayitOlusur`, veritabanı: `KayitlarSozlesmeTest.sqlite_ayniFisIkiOdemeyeGiremez` |
 | G × `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI`, `FIYATLANDI` (4 hücre) | olumsuz | dolaylı: `ApiSozlesmesiTest.herUcNoktaBelgede_belgedekiHerUcNoktaKodda` (koddaki her uç nokta belgede; belgede iptal uç noktası yok) |
 
-**Özet: 20 `—` hücresinin 8'inin doğrudan testi var, 7'si yalnızca dolaylı
-kanıtlı (A: 3, G: 4), 5'inin hiç testi yok** (B × `TARTILDI`, B × `FIYATLANDI`,
-B × `ODEMEYE_HAZIR`, C × `TARTILDI`, C × `ODEMEYE_HAZIR`). Bu beş hücrede kod
-doğru davranıyor (denetim `durum != KALITE_BEKLIYOR` / `!= KALITE_BELIRLENDI`
-biçiminde, her yanlış durumu yakalar), ama bunu bir test **kanıtlamıyor**.
+**Özet: 20 `—` hücresinin 16'sının doğrudan testi var; 4'ü (G sütunu)
+dolaylı kanıtlı**, çünkü sistemde iptal uç noktası yoktur ve olay fişe hiç
+ulaşamaz. İlk yazımda A sütununun üç hücresi yalnızca dolaylı, B × `TARTILDI`,
+B × `FIYATLANDI`, B × `ODEMEYE_HAZIR`, C × `TARTILDI`, C × `ODEMEYE_HAZIR`
+hiç test edilmemişti; hepsi sonradan eklendi. B, C ve D sütunlarının
+hücreleri ayrıca yalnızca HTTP üzerinden, koddan bağımsız olarak da sınanır:
+`dogrulama/04_durum_makinesi.test.mjs` ([K50](KARARLAR.md#k50)).
 
 ### 4.3 Koşullar (sınırın iki yanı)
 
@@ -294,8 +296,9 @@ biçiminde, her yanlış durumu yakalar), ama bunu bir test **kanıtlamıyor**.
 | en az bir `FIYATLANDI` fiş | sınır | 0 fiş: `UreticiOdemesiTest.fiyatlanmamisFisler_odemeyeGirmez` | 1 fiş: `UreticiOdemesiTest.kabulOrnegi_gi17_odenenFisIkinciKezOdenmez_netSifirdaDaKayitOlusur` |
 | kesintiler toplamı ≤ ödeme brütü | sınır | %110: `UreticiOdemesiTest.kesintilerBrutuAsarsa_hicbirSeyYazilmaz`, `KesintiHesaplayiciTest.toplamBrutuAsarsa_hesapYapilmaz` | tam eşit (%100, net alacak 0): `KesintiHesaplayiciTest.sinir_toplamTamBruteEsitse_hesaplanir_kalanSifir`; eşitliğin altı (%2): `UreticiOdemesiTest.onizleme_kaydetmez_durumDegismez` |
 
-**10 koşulun 9'unda sınırın iki yanı test edilmiş;** "kesintiler toplamı ≤
-brüt" koşulunun tam sınırı (= brüt) test edilmemiş.
+**10 koşulun 10'unda da sınırın iki yanı test edilmiş.** İlk yazımda
+"kesintiler toplamı ≤ brüt" koşulunun tam sınırı (= brüt) eksikti; sonradan
+eklendi (tablodaki `sinir_toplamTamBruteEsitse_hesaplanir_kalanSifir`).
 
 ---
 
@@ -700,10 +703,18 @@ okuyup ikisi de "uygun" kararı verebilir (yarış durumu).
   api bir Spring Boot sunucusudur ve aynı anda gelen iki isteği iki ayrı iş
   parçacığında çalıştırabilir.
 - Veritabanı dosyadaki SQLite'tır; `SqliteVeritabani.dosya` **WAL** günlük
-  kipini ve **5 saniyelik bekleme** (`busy_timeout`) ayarını açar. Her
-  `getConnection` yeni bir bağlantı verir. Kodda açık bir **kilit**
-  (`synchronized`, satır kilidi, `BEGIN IMMEDIATE`, yalıtım düzeyi ayarı)
-  **yoktur**; `SqliteCalismaBirimi` varsayılan Spring işlemini kullanır.
+  kipini, **5 saniyelik bekleme** (`busy_timeout`) ayarını ve
+  **`BEGIN IMMEDIATE`** işlem kipini açar ([K50](KARARLAR.md#k50)). Her
+  `getConnection` yeni bir bağlantı verir. Bir işlem yazma kilidini en başta
+  alır; aynı anda gelen ikinci işlem birincinin bitmesini bekler ve onun
+  yazdığını görür. Böylece tek işlemde çalışan iş akışlarında (kalite,
+  fiyatlandırma, ödeme, kesinti oranı) "oku → kontrol et → yaz" araya kimse
+  girmeden çalışır. Okumalar beklemez (WAL).
+- **Önceki hâl ve nasıl bulundu:** varsayılan (DEFERRED) kipte iki işlem aynı
+  anda okuyup yazmaya geçince ikincisi beklemeden `SQLITE_BUSY` alıyor,
+  kullanıcıya 500 dönüyordu; açılışta TASLAK VERİ yazılırken gelen istek
+  uygulamayı düşürüyordu. İkisini de bağımsız doğrulama paketi (`dogrulama/`)
+  canlı sunucuda buldu; bellek içi, tek bağlantılı API testleri göremezdi.
 - Çok kayıt yazan üç iş akışı tek işlemde çalışır (§6.0); bu "yarım kayıt"
   sorununu çözer, **eşzamanlılık sorununu çözmez**.
 - Kayıt numaraları güvenlidir: `KimlikSayaci.sonraki` tek bir
@@ -721,14 +732,25 @@ okuyup ikisi de "uygun" kararı verebilir (yarış durumu).
   edilmedi; çakışan iki kayıt bir şekilde yazılırsa sonraki ödeme
   `IllegalStateException` ile durur (son savunma).
 
-> **AÇIK / risk — [S32](BELIRSIZLIK_KAYDI.md#s32).** Aynı üretici için **aynı anda iki
-> ödeme**, aynı fiş için aynı anda iki kalite analizi ya da aynı tür için aynı
-> anda iki kesinti oranı **test edilmedi**. Veritabanı kısıtlarının çift ödemeyi
-> büyük olasılıkla durduracağı düşünülüyor, ama bunu kanıtlayan bir test yok ve
-> kullanıcıya dönen hata biçimi belirsiz. Bu belge sistemin eşzamanlı isteklere
-> karşı korunduğunu **iddia etmez**. Müşteriye sorulacak soru: "Kantar,
+**Ölçülen (K50):**
+
+| Durum | Sonuç | Test |
+|---|---|---|
+| Aynı üreticiye aynı anda 6 ödeme isteği | Tam 1 ödeme (201), 5'i `ODENECEK_FIS_YOK` (422); fiş bir kez ödenir | `EszamanliIstekTest.ayniUreticiyeAyniAndaAltiOdeme_yalnizcaBiriKaydedilir`, `dogrulama/09_eszamanlilik.test.mjs` |
+| Aynı fişe aynı anda 5 kalite analizi | Tam 1 analiz, tek depo girişi | `dogrulama/09_eszamanlilik.test.mjs` |
+| Aynı anda 20 tartım | 20'si kaydedilir, numaralar farklı | `EszamanliIstekTest.ayniAndaYirmiTartim_hepsiKaydedilir_numaralarFarkli`, `dogrulama/09_eszamanlilik.test.mjs` |
+| İki "oku → yaz" işlemi aynı anda (veritabanı düzeyi) | İkisi de başarılı, sırayla | `SqliteAltyapiTest.dosyadakiVeritabani_ayniAndaIkiOkuYazIslemi_siraylaCalisir_hataYok` |
+
+> **Kalan AÇIK — [S32](BELIRSIZLIK_KAYDI.md#s32).** Tek işlemde çalışmayan
+> akışlar (üretici kaydı, tartım, avans, günlük fiyat) "oku → yaz"ı iki ayrı
+> komutla yapar; aynı kimlik noyla aynı anda iki üretici gibi bir yarışta
+> ikinci yazmayı veritabanı kısıtı durdurur (409 `KAYIT_CAKISMASI`). Aynı
+> tür için aynı anda iki kesinti oranı tek işlemde ve sırayla çalışır, ama
+> ayrıca test edilmedi. Bir yazma 5 saniyeden uzun sürerse bekleyen istek 500
+> `BEKLENMEYEN_HATA` alır. Müşteriye sorulacak soru: "Kantar,
 > kalite ve kasa aynı anda farklı bilgisayarlardan mı çalışacak?" — cevap
-> "evet" ise en azından ödeme için eşzamanlı test yazılmalı.
+> "evet" ise SQLite yerine çok kullanıcılı bir veritabanı ve kullanıcı/rol
+> kararı (S22) gerekir; ödeme için eşzamanlı test artık var.
 
 ---
 

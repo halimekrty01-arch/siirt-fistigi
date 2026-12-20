@@ -4,10 +4,9 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Map;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.ITaslakVeri;
 import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.degerler.BirimFiyat;
 import siirtfistik.cekirdek.isakislari.FisFiyatlandirma;
@@ -26,7 +25,8 @@ import siirtfistik.cekirdek.isakislari.YeniGunlukFiyat;
  * </ul>
  */
 @Component
-class TaslakFiyatlar {
+@Order(4)
+class TaslakFiyatlar implements ITaslakVeri {
 
     private static final Map<String, String> TABAN = Map.of(
             "ANA_CITLAK_1", "285.50", "SINIF_2", "250.00", "KAVLAK", "210.00", "IC_FISTIK", "520.00");
@@ -43,9 +43,8 @@ class TaslakFiyatlar {
         this.saat = saat;
     }
 
-    @EventListener(ApplicationReadyEvent.class)
-    @Order(4)
-    void yukle() {
+    @Override
+    public void yukle() {
         if (!karar.yuklenecek()) {
             return;   // veritabanında kayıt var (K43)
         }

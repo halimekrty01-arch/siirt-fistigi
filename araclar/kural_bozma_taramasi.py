@@ -16,6 +16,11 @@ Kullanım (proje kökünde; JAVA_HOME tanımlı olmalı):
       # aynı bozmalar, ama YALNIZCA kara kutu (HTTP) testleri çalışır:
       # KaraKutuKabulTest + KaraKutuSinirTest + ZamanaBagliKabulTest. "Hatalı bir sürümü dışarıdan,
       # koda bakmadan fark eder miyiz?" sorusunun ölçüsü (~45 dk).
+  python araclar/kural_bozma_taramasi.py dis-paket [numaralar]
+      # aynı bozmalar; bozulmuş kod jar olarak derlenir, GERÇEK sunucu boş bir
+      # veritabanıyla açılır ve YALNIZCA bağımsız doğrulama paketi (dogrulama/,
+      # Node, yalnız HTTP; K50) çalışır. Java test kodu hiç kullanılmaz:
+      # "başka bir dilde, koddan habersiz yazılmış testler bu sürümü yakalar mı?" (~70 dk).
 
 Önce `taban` çalıştırın: testler temiz kodda geçmiyorsa sonuçlar anlamsızdır.
 Sonuçlar ve bulunan boşluklar: docs/SAVUNMA_REHBERI.md, "Kural bozma taraması".
@@ -149,9 +154,25 @@ def hazirla():
         sys.exit("Hazırlık (install) başarısız:\n" + (p.stdout + p.stderr)[-800:])
 
 
+def dis_paket(yol, asil, bozuk):
+    """Bozulmuş kodu jar'a derler, dosyayı geri yükler, sunucuyu açıp dogrulama/ paketini çalıştırır."""
+    io.open(yol, "w", encoding="utf-8", newline="").write(bozuk)
+    try:
+        p = subprocess.run([MVNW, "-B", "-o", "-q", "install", "-DskipTests"], cwd=KOK, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", shell=(os.name == "nt"))
+    finally:
+        io.open(yol, "w", encoding="utf-8", newline="").write(asil)
+    if p.returncode != 0:
+        return p
+    return subprocess.run(["node", os.path.join("araclar", "dogrula.mjs")], cwd=KOK, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace",
+                          env={**os.environ, "DOGRULAMA_PORT": "8097"})
+
+
 def calistir(secim):
     taban = "taban" in secim
-    kara_kutu = "kara-kutu" in secim
+    kara_kutu = "kara-kutu" in secim or "dis-paket" in secim
+    dis = "dis-paket" in secim
     numaralar = {int(x) for x in secim if x.isdigit()}
     liste = [("TABAN (bozma yok)", "cekirdek/src/main/java/siirtfistik/cekirdek/degerler/Para.java", "RoundingMode.HALF_UP", "RoundingMode.HALF_UP")] if taban else M
     yakalanmayan = 0
@@ -164,13 +185,16 @@ def calistir(secim):
         if asil.count(eski) < 1 or (not taban and asil.count(eski) != 1):
             print(f"{i:2} {ad}: EŞLEŞMEDİ", flush=True)
             continue
-        io.open(yol, "w", encoding="utf-8", newline="").write(asil.replace(eski, yeni, 1))
-        try:
-            p = subprocess.run(komut(dosya, kara_kutu), cwd=KOK,
-                               capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               shell=(os.name == "nt"))
-        finally:
-            io.open(yol, "w", encoding="utf-8", newline="").write(asil)
+        if dis:
+            p = dis_paket(yol, asil, asil.replace(eski, yeni, 1))
+        else:
+            io.open(yol, "w", encoding="utf-8", newline="").write(asil.replace(eski, yeni, 1))
+            try:
+                p = subprocess.run(komut(dosya, kara_kutu), cwd=KOK,
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                   shell=(os.name == "nt"))
+            finally:
+                io.open(yol, "w", encoding="utf-8", newline="").write(asil)
         cikti = p.stdout + p.stderr
         if p.returncode != 0 and "COMPILATION ERROR" in cikti:
             durum = "DERLENMEDİ (bozma geçersiz; listeyi düzeltin)"
@@ -181,6 +205,14 @@ def calistir(secim):
         elif p.returncode == 0:
             durum = "testler geçti" if taban else "YAKALANMADI"
             yakalanmayan += 0 if taban else 1
+        elif dis:
+            kirik = [s[2:].split(" (")[0] for s in cikti.splitlines()
+                     if s.startswith("✖ ") and "failing tests" not in s]
+            kirik = list(dict.fromkeys(kirik))
+            # Bozuk sürüm hiç açılamıyorsa her dış test de kırılır: yakalanmış sayılır.
+            durum = ("YAKALANDI (" + "; ".join(k[:60] for k in kirik[:2]) + ")") if kirik \
+                else "YAKALANDI (sunucu açılamadı)" if "acilmadi" in cikti \
+                else "ÇALIŞMADI: " + cikti.strip()[-200:]
         elif "Tests run" not in cikti and "[ERROR]" not in cikti:
             durum = "ÇALIŞMADI: " + cikti.strip()[-200:]
         else:
@@ -188,8 +220,11 @@ def calistir(secim):
                             if s.startswith("[ERROR]   ") and "Test." in s})
             durum = "YAKALANDI (" + ", ".join(kirik[:3]) + ")"
         print(f"{i:2} {ad}: {durum}", flush=True)
+    if dis:
+        hazirla()   # jar'lar bozulmamış koda döner
     if not taban:
-        print(f"Yakalanmayan: {yakalanmayan}" + (" (yalnız kara kutu testleriyle)" if kara_kutu else ""))
+        ek = " (yalnız bağımsız doğrulama paketiyle)" if dis else " (yalnız kara kutu testleriyle)" if kara_kutu else ""
+        print(f"Yakalanmayan: {yakalanmayan}" + ek)
     return yakalanmayan
 
 

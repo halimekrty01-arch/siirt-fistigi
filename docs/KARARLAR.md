@@ -63,6 +63,7 @@ açıklayıp canlı değiştirebilmek).
 | K47 | Üretici güncelleme (Gİ-02): kimlik no ve numara sabit, diğer alanlar değişir; IBAN `null` değişmez / `""` silinir; eski değer yalnızca işlem özetinde; `PUT /api/ureticiler/{id}` | Değişkenlik, Uyum | 2026-12-18 | Geçerli |
 | K48 | Mimari stil: modüler monolit, içi hexagonal (portlar `I...Kayitlari`, bağdaştırıcılar `veri/sqlite` ve api); mikroservis ve olay güdümlü seçilmedi | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
 | K49 | Saat başlangıcı ayarlanabilir: `siirtfistik.saat-baslangici` (ör. `2026-12-31T23:59`) verilirse uygulamanın saati o andan başlayıp akar, verilmezse gerçek saat; testler "bugünü" uygulamanın saatinden okur | Görünmezlik, Değişkenlik | 2026-12-20 | Geçerli |
+| K50 | Bağımsız kara kutu doğrulama paketi (`dogrulama/`, Node, yalnız HTTP, kendi kâhini) ve onun bulduğu iki hatanın düzeltmesi: yazma işlemleri `BEGIN IMMEDIATE`, TASLAK VERİ web sunucusundan önce; beklenmeyen hata da `{kod, mesaj, alan}` (500 `BEKLENMEYEN_HATA`) | Görünmezlik, Uyum | 2026-12-20 | Geçerli |
 
 ## Ayrıntılar
 
@@ -1077,6 +1078,78 @@ açıklayıp canlı değiştirebilmek).
   ayarlanırsa kayıtlar yanlış tarihle yazılır; ayar varsayılan olarak boştur
   ve `npm run gelistir` onu vermez.
 - **Brooks:** Görünmezlik (saate bağlı hata görünür olur), Değişkenlik.
+- **Tarih:** 2026-12-20
+
+### K50 — Bağımsız kara kutu doğrulama paketi; bulduğu iki hatanın düzeltmesi
+- **Karar:**
+  - `dogrulama/` klasöründe, Java'dan ve koddan bağımsız bir test paketi:
+    Node'un kendi test aracı, ek paket yok, sistemi **yalnızca HTTP** ile
+    görür. Hedef `HEDEF_ADRES` ile verilir; `npm run dogrula` bizim sunucuyu
+    boş geçici veritabanıyla açar, paketi çalıştırır, kapatır
+    (`araclar/dogrula.mjs`).
+  - Testler belgelerden türetilir (kabul kriterleri, geçiş tablosu,
+    değişmezler, API sözleşmesi); her test adı kaynağını söyler.
+  - Beklenen sayılar bağımsız bir **kâhinden** gelir (`kahin.mjs`: BigInt,
+    gram/kuruş/baz puan); kâhin önce kabul örnekleriyle sınanır
+    (`00_kahin.test.mjs`).
+  - Paket kendi verisini kurar (rastgele geçerli TC, uzak yıllarda
+    çalıştırmaya özgü kesinti türleri), önce/sonra farkıyla karşılaştırır;
+    TASLAK VERİ'ye dayanmaz.
+  - `kural_bozma_taramasi.py dis-paket`: her bozma jar'a derlenir, gerçek
+    sunucu açılır, yalnız bu paket çalışır (SAVUNMA_REHBERI §3).
+- **Paketin ilk çalıştırmada bulduğu ve düzeltilenler:**
+  1. **Açılışta çökme.** TASLAK VERİ `ApplicationReadyEvent` ile, yani web
+     sunucusu istek almaya başladıktan *sonra* yükleniyordu. Bu arada gelen
+     yazma isteği SQLite'ta `SQLITE_BUSY_SNAPSHOT` doğurdu, istisna açılışa
+     taşındı ve uygulama kapandı. Düzeltme: `ortak/TaslakVeriYukleyici`
+     (`SmartInitializingSingleton`) beş yükleyiciyi (`ITaslakVeri`, sınıf
+     düzeyinde `@Order`) web sunucusundan önce çalıştırır. Test:
+     `EszamanliIstekTest.webSunucusuAcildigindaTaslakVeriHazir` (eski hâlde 0
+     üretici, şimdi 5).
+  2. **Aynı anda iki yazma.** Varsayılan (DEFERRED) işlemde iki istek aynı
+     anda okuyup yazmaya geçince ikincisi beklemeden `SQLITE_BUSY` alıyordu
+     (5 sn bekleme ayarı bu durumu çözmez); kullanıcıya Spring'in 500 gövdesi
+     dönüyordu. Düzeltme: `SqliteVeritabani.dosya` işlemleri
+     `BEGIN IMMEDIATE` ile başlatır; ikinci işlem birincinin bitmesini bekler
+     ve onun yazdığını görür. "Oku → kontrol et → yaz" (§9) artık araya kimse
+     girmeden çalışır. Testler:
+     `SqliteAltyapiTest.dosyadakiVeritabani_ayniAndaIkiOkuYazIslemi_siraylaCalisir_hataYok`,
+     `EszamanliIstekTest.ayniUreticiyeAyniAndaAltiOdeme_yalnizcaBiriKaydedilir`
+     (eski hâlde 500), `dogrulama/09_eszamanlilik.test.mjs`.
+  3. **Beklenmeyen hata biçimi.** `HataYakalayici.beklenmeyen`: her
+     `RuntimeException` 500 `{kod: "BEKLENMEYEN_HATA", mesaj, alan: null}`;
+     ayrıntı yalnız sunucu günlüğüne (K46 "hata gövdesi her yerde").
+  4. **Belge–sistem farkı.** `AlimToplamiYaniti` için belge "hiç yoksa
+     `null`" diyordu; sistem `"0.000"` ve değerli fiş sayısı `0` döner. Belge
+     düzeltildi, davranış korundu (arayüz sayıya bakıyor; Gİ-21.4 boş dönemde
+     `"0.00"` bekliyor) — API_SOZLESMESI §5.
+- **Neden:** Not başlığı "hatalı sürümleri yakalama" (%20): *testleriniz
+  yanlış bir sistemi fark edebiliyor mu?* Ders döngüsünün 4. adımı: "koda
+  bakmadan, davranışla kanıtla"; Hafta 9 kontrol listesi: "testler arayüz
+  sözleşmesi üzerinden, kabul kriterleri ve durum makinelerinden türetildi
+  mi?" Var olan HTTP testleri (`KaraKutu*Test`) bizim Java test altyapımıza
+  (MockMvc, bellek içi veritabanı, TASLAK VERİ) bağlıydı: Hafta 10'da roller
+  değişince başka bir ekibin sistemine yöneltilemezdi ve tek bağlantılı
+  bellek veritabanı eşzamanlılık hatalarını hiç göremezdi.
+- **Seçenekler:** (a) Java `KaraKutu*Test` sınıflarını gerçek HTTP istemcisine
+  çevirmek; (b) aynı dilde ayrı Maven modülü; (c) başka dilde (Node), ayrı
+  klasörde, kendi kâhiniyle paket (seçilen).
+- **Gerekçe:** (c) Testler kodla aynı dilde ve aynı yardımcılarla yazılınca
+  kodun yanlış yorumunu paylaşabilir (Hafta 1: "testleri kodu üreten kaynak
+  yazarsa varsayımı doğrular"). Ayrı dil ve ayrı hesap yöntemi bu bağı keser.
+  Node zaten projede (arayüz); ek bağımlılık yok. (a) ve (b) iç testleri
+  bozardı ya da Java altyapısına bağlı kalırdı. `BEGIN IMMEDIATE`, satır
+  kilidi ya da `synchronized`'a göre en küçük değişikliktir: tek ayar, iş
+  kurallarına dokunmaz; SQLite'ın WAL kipinde okuyanlar yine beklemez.
+- **Sonuçlar:** Olumlu: aynı paket başka bir sisteme yöneltilebilir;
+  eşzamanlı yazmalar sıraya girer (S32'deki "aynı anda iki ödeme" riski
+  ölçülerek kapandı; çok bilgisayarlı kullanım sorusu müşteriye yine açık).
+  Olumsuz: iki test paketi bakım ister; bir yazma işlemi uzun sürerse
+  diğerleri 5 saniyeye kadar bekler, sonra 500 `BEKLENMEYEN_HATA`; paket
+  saati ileri alamaz (gün geçişini Java tarafındaki `ZamanaBagliKabulTest`
+  sınar). Ölçüm (`dis-paket`): dışarıdan görülebilen 48 bozmanın ilk 42'si,
+  6 test eklendikten sonra 48'i yakalanır.
+- **Brooks:** Görünmezlik (koda bakmadan kanıt), Uyum (sözleşmeye göre sınama).
 - **Tarih:** 2026-12-20
 
 ## Mimari karar kayıtları (ADR)

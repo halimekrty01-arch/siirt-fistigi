@@ -6,10 +6,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.math.BigDecimal;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.ITaslakVeri;
 import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.degerler.Agirlik;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
@@ -32,7 +31,8 @@ import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
  * ({@code GeceYarisiTaslakTest}).
  */
 @Component
-class TaslakFisler {
+@Order(2)
+class TaslakFisler implements ITaslakVeri {
 
     private final IKantarFisiKayitlari fisler;
     private final IUreticiKayitlari ureticiler;
@@ -46,9 +46,8 @@ class TaslakFisler {
         this.saat = saat;
     }
 
-    @EventListener(ApplicationReadyEvent.class)
-    @Order(2)
-    void yukle() {
+    @Override
+    public void yukle() {
         if (!karar.yuklenecek()) {
             return;   // veritabanında kayıt var (K43)
         }

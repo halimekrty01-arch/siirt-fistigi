@@ -4,10 +4,9 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import siirtfistik.api.ortak.ITaslakVeri;
 import siirtfistik.api.ortak.TaslakVeriKarari;
 import siirtfistik.cekirdek.degerler.Oran;
 import siirtfistik.cekirdek.degerler.Para;
@@ -26,7 +25,8 @@ import siirtfistik.cekirdek.model.KesintiParametresi;
  * girildi — ödeme günü oranının (S14) ekranda denenebilmesi için.
  */
 @Component
-class TaslakAvansKesinti {
+@Order(5)
+class TaslakAvansKesinti implements ITaslakVeri {
 
     private final KesintiParametresiGirisi kesintiler;
     private final AvansKaydi avanslar;
@@ -40,9 +40,8 @@ class TaslakAvansKesinti {
         this.saat = saat;
     }
 
-    @EventListener(ApplicationReadyEvent.class)
-    @Order(5)
-    void yukle() {
+    @Override
+    public void yukle() {
         if (!karar.yuklenecek()) {
             return;   // veritabanında kayıt var (K43)
         }

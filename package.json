@@ -8,7 +8,8 @@
     "api": "node araclar/api-baslat.mjs",
     "arayuz": "npm --prefix arayuz run dev",
     "derle": "npm --prefix arayuz run build",
-    "test:arayuz": "npm --prefix arayuz test"
+    "test:arayuz": "npm --prefix arayuz test",
+    "dogrula": "node araclar/dogrula.mjs"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

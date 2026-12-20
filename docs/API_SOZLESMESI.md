@@ -78,6 +78,7 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 | 400 | Gövde okunamadı, bir alan eksik/biçimsiz, ya da sorgu/yol parametresi eksik veya sayı değil (`alan` = parametre adı) | `GECERSIZ_ISTEK` |
 | 409 | Veritabanı kısıtı ihlali (aynı kayıt aynı anda iki kez yazılmak istendi); iş kuralları önce denetlediği için normalde görülmez; hiçbir şey yazılmaz; `alan: null` ([S32](BELIRSIZLIK_KAYDI.md#s32)) | `KAYIT_CAKISMASI` |
 | 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
+| 500 | Beklenmeyen hata (yazılım hatası ya da veritabanı 5 saniye içinde yanıt vermedi); ayrıntı yalnızca sunucu günlüğünde; işlem içindeki yazmalar geri alınır; `alan: null` ([K50](KARARLAR.md#k50)) | `BEKLENMEYEN_HATA` |
 
 **Olmayan üretici: liste süzgeci mi, hesap mı?** ([K46](KARARLAR.md#k46))
 `?ureticiId=` ile süzülen listeler ("bu üreticinin fişleri") olmayan üretici
@@ -199,7 +200,7 @@ Tüm alan adları kodla birebir aynıdır (`api/.../*Yaniti`, `*Yanitlari`).
 | `OdemeDokumuYaniti` | `ureticiId`, `odemeTarihi`, `fisler: [{fisId, tutar}]`, `odemeBrutu`, `kesintiler: [{tur, oran, tutar}]`, `kesintiToplami`, `netAlacak`, `avansMahsuplari: [{avansId, tutar}]`, `mahsupToplami`, `netOdeme` |
 | `OdemeYaniti` | `id`, `ureticiId`, `odemeTarihi`, `durum` (tek değer: hesaplandı; [S28](BELIRSIZLIK_KAYDI.md#s28)), `fisler`, `odemeBrutu`, `kesintiler`, `avansMahsuplari`, `netOdeme` |
 | `StokYaniti` | `tarih`, `siniflar: [{kod, ad, miktar, girisSayisi}]`, `toplam`, `girisSayisi`, `kantardaBekleyen`, `bekleyenFisSayisi` |
-| `AlimToplamiYaniti` | `fisSayisi`, `tartimNeti`, `kaliteliFisSayisi`, `kesinNet`, `fiyatliFisSayisi`, `tutar`: değeri olmayan fiş sıfır sayılmaz, ayrıca sayılır; hiç yoksa `null` ([K41](KARARLAR.md#k41)) |
+| `AlimToplamiYaniti` | `fisSayisi`, `tartimNeti`, `kaliteliFisSayisi`, `kesinNet`, `fiyatliFisSayisi`, `tutar`: `kesinNet` yalnızca kalitesi olan, `tutar` yalnızca fiyatı olan fişlerin toplamıdır; değeri olmayan fiş sıfır olarak eklenmez, kaç fişten geldiği `kaliteliFisSayisi` / `fiyatliFisSayisi`'nda yazar. Toplamlar hiçbir zaman `null` değildir: hiç değerli fiş yoksa `"0.000"` / `"0.00"` ve sayı `0` — "yok" sayıdan okunur ([K41](KARARLAR.md#k41)). Tek fiş satırında (`teslimatlar[]`) değeri olmayan alan ise `null`'dır |
 | `UreticiDokumuYaniti` | `ureticiId`, `donem: {baslangic, bitis}`, `teslimatlar: [{fisId, teslimGunu, durum, tartimNeti, kaliteSinifiKodu, kesinNet, tutar}]`, `teslimatToplami`, `avanslar: [{id, verilisTarihi, tutar}]`, `avansToplami`, `odemeler: [{id, odemeTarihi, fisIdleri, odemeBrutu, kesintiToplami, mahsupToplami, netOdeme}]`, `odemeBrutuToplami`, `kesintiToplami`, `mahsupToplami`, `netOdemeToplami` |
 
 Fiş durumları (`durum`): `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI`,
@@ -260,6 +261,14 @@ hem testte hem çalışan sunucuda yeniden ölçüldü:
 | Detayda olmayan kayıt: gövdesiz 404 | 404 `{kod: "URETICI_BULUNAMADI" / "FIS_BULUNAMADI", mesaj, alan: null}` |
 | `odemeler/bekleyen-fisler?ureticiId=999`: `200 []` | 422 `URETICI_BULUNAMADI` |
 | `ureticiler/999/avans-durumu`: `200`, "0 avans, 0,00 TL" | 422 `URETICI_BULUNAMADI` |
+
+**Giderildi — [K50](KARARLAR.md#k50) (2026-12-20).** Bağımsız doğrulama
+paketi (`dogrulama/`) belgeyle sistem arasında bir fark buldu:
+
+| Belge diyordu | Sistem yapıyordu | Karar |
+|---|---|---|
+| `AlimToplamiYaniti` toplamları "hiç yoksa `null`" | `"0.000"` / `"0.00"` ve değerli fiş sayısı `0` | Belge düzeltildi; davranış korundu: arayüz sayıya bakıyor (Hyrum), Gİ-21.4 boş dönemde `"0.00"` bekliyor |
+| Beklenmeyen hata: tanımsız | Spring'in kendi gövdesi (`timestamp`, `status`, `error`), 500 | Kod düzeltildi: 500 `{kod: "BEKLENMEYEN_HATA", mesaj, alan: null}` |
 
 Kalan, bilerek bırakılan:
 

@@ -26,11 +26,22 @@ public final class SqliteVeritabani {
     private SqliteVeritabani() {
     }
 
-    /** Dosyadaki veritabanı; dosya yoksa oluşturulur. */
+    /**
+     * Dosyadaki veritabanı; dosya yoksa oluşturulur.
+     *
+     * <p>İşlemler {@code BEGIN IMMEDIATE} ile başlar (K50): yazma kilidi işlemin
+     * başında alınır. Varsayılan (DEFERRED) kipte iki işlem aynı anda okuyup
+     * sonra yazmaya geçince ikincisi beklemeden {@code SQLITE_BUSY} alıyordu;
+     * şimdi birincinin bitmesini en çok 5 saniye bekler ve onun yazdığını
+     * görür. Böylece "oku → kontrol et → yaz" (§9) araya kimse girmeden çalışır.
+     * İşlem dışındaki tek komutlar ve okumalar etkilenmez (WAL: okuyan yazanı
+     * beklemez).
+     */
     public static DataSource dosya(Path dosya) {
         SQLiteConfig ayar = ayar();
         ayar.setJournalMode(SQLiteConfig.JournalMode.WAL);
         ayar.setBusyTimeout(5_000);
+        ayar.setTransactionMode(SQLiteConfig.TransactionMode.IMMEDIATE);
         SQLiteDataSource ds = new SQLiteDataSource(ayar);
         ds.setUrl("jdbc:sqlite:" + dosya.toAbsolutePath());
         return ds;
