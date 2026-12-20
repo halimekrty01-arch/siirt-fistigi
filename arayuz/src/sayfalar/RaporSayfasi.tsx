@@ -12,6 +12,7 @@ import { bugunMetni, kgGoster, tarihGoster, tlGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import type { AlimToplami, GunlukAlimOzeti, HesapOzeti, KesintiOzeti, Uretici, UreticiDokumu } from '../tipler';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 type RaporTuru = 'uretici' | 'gunluk' | 'kesinti';
 
@@ -200,7 +201,7 @@ function KesintiOzetiRaporu({ o }: { o: KesintiOzeti }) {
 
 function KurallarPaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm print:hidden">
+    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm print:hidden">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Hangi raporların istendiği <Etiket tur="ACIK" /> (S13); bu üçü geçici seçim <Etiket tur="VARSAYIM" />.</li>
@@ -260,7 +261,8 @@ export function RaporSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Raporlama</h2>
+        <SayfaIkonu yol="/rapor" />
+        <h2 className="sayfa-basligi">Raporlama</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600 print:hidden">
@@ -276,7 +278,7 @@ export function RaporSayfasi() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-3 print:hidden">
+      <div className="flex flex-wrap items-end gap-3 kart p-3 print:hidden">
         {tur === 'uretici' && (
           <label className="flex flex-col text-sm">
             Üretici
@@ -297,7 +299,7 @@ export function RaporSayfasi() {
             className={`${girdi} ${hata?.alan === 'bitis' ? 'border-red-500' : 'border-slate-300'}`} />
         </label>
         <button type="button" onClick={() => window.print()} disabled={!veri}
-          className="rounded bg-emerald-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+          className="dugme-ana">
           Yazdır
         </button>
       </div>
@@ -306,7 +308,7 @@ export function RaporSayfasi() {
       {tur === 'uretici' && ureticiId === null && <p className="text-sm text-slate-500">Döküm için bir üretici seçin.</p>}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-label="Rapor" className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 print:border-0 print:p-0">
+        <section aria-label="Rapor" className="min-w-0 kart p-4 print:border-0 print:p-0">
           {veri && tur === 'uretici' && 'teslimatlar' in veri && <UreticiDokumuRaporu d={veri} uretici={uretici} />}
           {veri && tur === 'gunluk' && 'gunler' in veri && <GunlukAlimRaporu o={veri} />}
           {veri && tur === 'kesinti' && 'turler' in veri && <KesintiOzetiRaporu o={veri} />}

@@ -15,6 +15,7 @@ import remarkGfm from 'remark-gfm';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { Etiket, type EtiketTuru } from '../bilesenler/Etiket';
 import { MermaidCizim } from '../bilesenler/MermaidCizim';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 // ---------------------------------------------------------------- belgeler
 
@@ -250,7 +251,10 @@ export function KayitSayfasi() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-semibold">Gereksinim ve Belirsizlik Kaydı</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <SayfaIkonu yol="/kayit" />
+        <h2 className="sayfa-basligi">Gereksinim ve Belirsizlik Kaydı</h2>
+      </div>
       <p className="text-sm text-slate-600">
         Proje belgeleri, <code>docs/</code> klasöründeki dosyalardan olduğu gibi. Bu ekran yalnızca okur; değişiklik
         dosyada yapılır ve buraya kendiliğinden yansır.
@@ -266,7 +270,7 @@ export function KayitSayfasi() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <nav aria-label="İçindekiler" className="rounded-lg border border-slate-200 bg-white p-3 text-sm lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+        <nav aria-label="İçindekiler" className="kart p-3 text-sm lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
           <p className="mb-2 font-semibold">İçindekiler</p>
           <ul className="space-y-0.5">
             {liste.map((s, i) => (
@@ -278,11 +282,11 @@ export function KayitSayfasi() {
             ))}
           </ul>
         </nav>
-        <article className={`rounded-lg border border-slate-200 bg-white p-6 ${BELGE_GORUNUMU}`}>
+        <article className={`kart p-6 ${BELGE_GORUNUMU}`}>
           <p className="mb-4 text-xs text-slate-500">Kaynak: <code>docs/{belge.ad}.md</code></p>
           {belge.ad === 'API_SOZLESMESI' && OPENAPI && (
             <div className="mb-4 flex flex-wrap items-center gap-3 rounded border border-emerald-200 bg-emerald-50 p-3 text-sm">
-              <button type="button" onClick={openapiIndir} className="rounded bg-emerald-700 px-3 py-1.5 text-white hover:bg-emerald-800">
+              <button type="button" onClick={openapiIndir} className="rounded-lg bg-emerald-700 px-3 py-1.5 font-medium text-white hover:bg-emerald-800">
                 openapi.json indir
               </button>
               <span className="text-slate-700">

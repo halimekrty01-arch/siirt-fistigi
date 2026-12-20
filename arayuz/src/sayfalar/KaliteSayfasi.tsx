@@ -12,6 +12,7 @@ import { kgGoster, yuzdeGoster, zamanGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 import type {
   IslemOzeti,
   KaliteAnalizi,
@@ -36,7 +37,7 @@ function hatayaCevir(err: unknown): Hatalar {
 /** Kurallar / Parametreler: sınıf listesi ve bu ekranı etkileyen VARSAYIM'lar. */
 function ParametrePaneli({ siniflar }: { siniflar: KaliteSinifi[] }) {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="space-y-3 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <div>
         <h4 className="font-medium">Kalite sınıfları <Etiket tur="TASLAK" /></h4>
@@ -150,7 +151,7 @@ function AnalizFormu({
   ];
 
   return (
-    <form onSubmit={gonder} noValidate className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <form onSubmit={gonder} noValidate className="space-y-3 kart p-4">
       <h3 className="font-semibold">Fiş #{fis.id} — {uretici}</h3>
       <p className="text-xs text-slate-500">
         Tartım {zamanGoster(fis.tartimZamani)} · brüt {kgGoster(fis.brut)} · dara {kgGoster(fis.dara)}
@@ -179,7 +180,7 @@ function AnalizFormu({
         </Alan>
       </div>
 
-      <div className="rounded border border-slate-200 bg-slate-50 p-3 text-sm" aria-live="polite">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" aria-live="polite">
         <div className="mb-1 text-xs text-slate-500">Kesin net — API hesaplar (NetAgirlikHesaplayici)</div>
         <table className="w-full tabular-nums">
           <tbody>
@@ -197,7 +198,7 @@ function AnalizFormu({
       {h.genel && <p role="alert" className="text-sm text-red-700">{h.genel}</p>}
 
       <button type="submit" disabled={gonderiliyor}
-        className="rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+        className="dugme-ana">
         {gonderiliyor ? 'Kaydediliyor…' : 'Analizi kaydet'}
       </button>
       <p className="text-xs text-slate-500">
@@ -252,7 +253,8 @@ export function KaliteSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Kalite Sınıflandırması</h2>
+        <SayfaIkonu yol="/kalite" />
+        <h2 className="sayfa-basligi">Kalite Sınıflandırması</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600">
@@ -264,7 +266,7 @@ export function KaliteSayfasi() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="space-y-4">
-          <section aria-label="Kalite bekleyen fişler" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Kalite bekleyen fişler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Kalite bekleyen fişler ({bekleyenler.length})</h3>
             {!fisler && !hata && <p className="text-sm text-slate-500">Yükleniyor…</p>}
             {fisler && bekleyenler.length === 0 && <p className="text-sm text-slate-500">Bekleyen fiş yok.</p>}
@@ -293,7 +295,7 @@ export function KaliteSayfasi() {
             )}
           </section>
 
-          <section aria-label="Tamamlanan analizler" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Tamamlanan analizler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Tamamlanan analizler ({analizler.length})</h3>
             <div className="overflow-x-auto">
               <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2">

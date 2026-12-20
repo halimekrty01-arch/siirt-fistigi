@@ -1,41 +1,135 @@
-// Her sayfanın ortak çerçevesi: üst başlık, soldaki modül menüsü ve içerik alanı.
-// Menü MODULLER listesinden üretilir.
+// Her sayfanın ortak çerçevesi: koyu yeşil kenar çubuğu (logo + gruplu modül
+// menüsü), üst bant (bulunulan sayfa, API durumu) ve içerik alanı.
+// Menü MODULLER listesinden üretilir; gruplar yalnızca görünüm içindir.
+// Dar ekranda kenar çubuğu üstteki düğmeyle açılır.
 
-import { NavLink, Outlet } from 'react-router';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
+import { Menu, X } from 'lucide-react';
 import { MODULLER } from '../moduller';
+import { ApiGostergesi, FistikLogo, ModulIkonu } from './Gorsel';
+
+/** Menü grupları: fıstığın sistemdeki yolculuğu sırasıyla. */
+const GRUPLAR: { ad: string; yollar: string[] }[] = [
+  { ad: 'Teslim alma', yollar: ['/uretici', '/kantar', '/kalite'] },
+  { ad: 'Para', yollar: ['/fiyat', '/avans-kesinti', '/odeme'] },
+  { ad: 'Depo ve rapor', yollar: ['/depo', '/rapor'] },
+  { ad: 'Ders teslimi', yollar: ['/kayit'] },
+];
 
 function menuSinifi({ isActive }: { isActive: boolean }) {
-  return `block rounded px-3 py-2 text-sm ${
-    isActive ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-emerald-50'
+  return `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
+    isActive
+      ? 'bg-white/12 font-semibold text-white shadow-inner ring-1 ring-white/15'
+      : 'text-emerald-100/80 hover:bg-white/6 hover:text-white'
   }`;
 }
 
-export function Yerlesim() {
+function MenuOgesi({ yol, baslik }: { yol: string; baslik: string }) {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b print:hidden border-slate-200 bg-white px-6 py-3">
-        <h1 className="text-lg font-bold text-emerald-800">
-          Siirt Fıstığı Alım ve Üretici Ödeme Sistemi
-        </h1>
-        <p className="text-xs text-slate-500">Prototip — ders projesi (BMH-405)</p>
-      </header>
-      <div className="flex">
-        <nav aria-label="Modüller" className="print:hidden w-64 shrink-0 border-r border-slate-200 bg-white p-3">
-          <NavLink to="/" end className={menuSinifi}>
-            Pano
-          </NavLink>
-          <hr className="my-2 border-slate-200" />
-          <ul className="space-y-1">
-            {MODULLER.map((m) => (
-              <li key={m.yol}>
-                <NavLink to={m.yol} className={menuSinifi}>
-                  {m.baslik}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <main className="min-w-0 flex-1 p-6">
+    <NavLink to={yol} end={yol === '/'} className={menuSinifi}>
+      {({ isActive }) => (
+        <>
+          <span
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${
+              isActive ? 'bg-emerald-300 text-emerald-950' : 'bg-white/8 text-emerald-200 group-hover:bg-white/12'
+            }`}
+          >
+            <ModulIkonu yol={yol} className="h-4 w-4" />
+          </span>
+          <span className="leading-snug">{baslik}</span>
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+function KenarCubugu() {
+  const modul = new Map(MODULLER.map((m) => [m.yol, m]));
+  return (
+    <div className="flex h-full flex-col bg-[radial-gradient(120%_60%_at_0%_0%,#3b5a24_0%,transparent_60%),linear-gradient(180deg,#1d3311_0%,#16260d_100%)] text-white">
+      <NavLink to="/" className="flex items-center gap-3 px-5 pt-6 pb-5">
+        <FistikLogo className="h-11 w-11 drop-shadow" />
+        <span className="leading-tight">
+          <span className="block text-[15px] font-bold tracking-tight">Siirt Fıstığı</span>
+          <span className="block text-xs text-emerald-200/80">Alım ve Üretici Ödeme</span>
+        </span>
+      </NavLink>
+      <nav aria-label="Modüller" className="flex-1 space-y-5 overflow-y-auto px-3 pb-6">
+        <MenuOgesi yol="/" baslik="Pano" />
+        {GRUPLAR.map((g) => (
+          <div key={g.ad}>
+            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-emerald-300/70 uppercase">{g.ad}</p>
+            <ul className="space-y-0.5">
+              {g.yollar.map((y) => {
+                const m = modul.get(y);
+                return m ? (
+                  <li key={y}>
+                    <MenuOgesi yol={m.yol} baslik={m.baslik} />
+                  </li>
+                ) : null;
+              })}
+            </ul>
+          </div>
+        ))}
+        {/* Gruplarda olmayan yeni bir modül de menüde görünsün. */}
+        {MODULLER.filter((m) => !GRUPLAR.some((g) => g.yollar.includes(m.yol))).map((m) => (
+          <MenuOgesi key={m.yol} yol={m.yol} baslik={m.baslik} />
+        ))}
+      </nav>
+      <div className="border-t border-white/10 px-5 py-4 text-xs text-emerald-200/70">
+        <p className="font-medium text-emerald-100">BMH-405 Yazılım Mühendisliği</p>
+        <p>Prototip — ders projesi</p>
+      </div>
+    </div>
+  );
+}
+
+export function Yerlesim() {
+  const konum = useLocation();
+  const [acik, setAcik] = useState(false);
+  const simdiki = MODULLER.find((m) => konum.pathname.startsWith(m.yol));
+
+  // Sayfa değişince dar ekrandaki menüyü kapat.
+  useEffect(() => setAcik(false), [konum.pathname]);
+
+  return (
+    <div className="min-h-screen bg-krem text-slate-900">
+      {/* Geniş ekran: sabit kenar çubuğu */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-68 print:hidden lg:block">
+        <KenarCubugu />
+      </aside>
+
+      {/* Dar ekran: açılır kenar çubuğu */}
+      {acik && (
+        <div className="fixed inset-0 z-40 lg:hidden print:hidden">
+          <button type="button" aria-label="Menüyü kapat" onClick={() => setAcik(false)} className="absolute inset-0 bg-emerald-950/50 backdrop-blur-sm" />
+          <aside className="absolute inset-y-0 left-0 w-72 shadow-2xl">
+            <KenarCubugu />
+            <button type="button" onClick={() => setAcik(false)} aria-label="Kapat" className="absolute top-5 right-3 rounded-lg p-1.5 text-emerald-100 hover:bg-white/10">
+              <X className="h-5 w-5" />
+            </button>
+          </aside>
+        </div>
+      )}
+
+      <div className="lg:pl-68">
+        <header className="sticky top-0 z-20 border-b border-kabuk/70 bg-krem/80 backdrop-blur-md print:hidden">
+          <div className="flex items-center gap-3 px-4 py-3 sm:px-8">
+            <button type="button" onClick={() => setAcik(true)} aria-label="Menüyü aç" className="rounded-lg p-1.5 text-emerald-900 hover:bg-emerald-100 lg:hidden">
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <NavLink to="/" className="text-slate-500 hover:text-emerald-800">Siirt Fıstığı</NavLink>
+              <span className="text-slate-300">/</span>
+              <span className="truncate font-semibold text-emerald-950">{simdiki?.baslik ?? 'Pano'}</span>
+            </div>
+            <div className="ml-auto">
+              <ApiGostergesi />
+            </div>
+          </div>
+        </header>
+        <main key={konum.pathname} className="belir mx-auto max-w-[1400px] min-w-0 px-4 py-6 sm:px-8 sm:py-8">
           <Outlet />
         </main>
       </div>

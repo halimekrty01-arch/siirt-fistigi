@@ -35,7 +35,7 @@ export function Alan({
 }
 
 export function girdiSinifi(hata?: string) {
-  return `mt-1 w-full rounded border px-2 py-1.5 ${
+  return `mt-1 w-full rounded-lg border px-2.5 py-1.5 ${
     hata ? 'border-red-500 bg-red-50' : 'border-slate-300'
   }`;
 }

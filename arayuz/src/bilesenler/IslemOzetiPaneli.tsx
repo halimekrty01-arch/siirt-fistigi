@@ -13,7 +13,7 @@ export function IslemOzetiPaneli({ ozet, kapat }: { ozet: IslemOzeti; kapat?: ()
   return (
     <section
       aria-label="İşlem özeti"
-      className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm"
+      className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 shadow-sm text-sm"
     >
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-semibold text-emerald-900">

@@ -68,12 +68,12 @@ export function MermaidCizim({ kod }: { kod: string }) {
           onKeyDown={(e) => e.key === 'Escape' && setBuyuk(false)}>
           <div className="mb-2 flex items-center justify-end gap-2 text-sm">
             <span className="text-slate-500">Yakınlık: %{Math.round(olcek * 100)}</span>
-            <button type="button" aria-label="Uzaklaştır" className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-50" disabled={olcek <= 1}
+            <button type="button" aria-label="Uzaklaştır" className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50" disabled={olcek <= 1}
               onClick={() => setOlcek((o) => Math.max(1, o - 0.5))}>−</button>
-            <button type="button" aria-label="Yakınlaştır" className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-50" disabled={olcek >= 4}
+            <button type="button" aria-label="Yakınlaştır" className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50" disabled={olcek >= 4}
               onClick={() => setOlcek((o) => Math.min(4, o + 0.5))}>+</button>
-            <button type="button" className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-50" onClick={() => setOlcek(1)}>Sığdır</button>
-            <button type="button" autoFocus className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-50" onClick={() => setBuyuk(false)}>
+            <button type="button" className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50" onClick={() => setOlcek(1)}>Sığdır</button>
+            <button type="button" autoFocus className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50" onClick={() => setBuyuk(false)}>
               Kapat (Esc)
             </button>
           </div>

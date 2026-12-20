@@ -12,6 +12,7 @@ import { bugunMetni, tarihGoster, tlGoster, yuzdeGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 import type {
   Avans,
   AvansDurumu,
@@ -31,7 +32,7 @@ function hatayaCevir(err: unknown, alanlar: string[]): Hatalar {
   return { genel: err instanceof Error ? err.message : 'Bilinmeyen hata.' };
 }
 
-const DUGME = 'rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50';
+const DUGME = 'dugme-ana';
 const TABLO = 'w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2';
 
 // ---------------------------------------------------------------- avans formu
@@ -61,7 +62,7 @@ function AvansFormu({ ureticiler, kaydedildi }: { ureticiler: Uretici[]; kaydedi
   }
 
   return (
-    <form onSubmit={gonder} noValidate className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <form onSubmit={gonder} noValidate className="space-y-3 kart p-4">
       <h3 className="font-semibold">Avans ver</h3>
       <Alan etiket="Üretici" zorunlu hata={h.ureticiId}>
         <select className={girdiSinifi(h.ureticiId)} value={form.ureticiId ?? ''}
@@ -120,7 +121,7 @@ function KesintiFormu({ turler, kaydedildi }: { turler: string[]; kaydedildi: (o
   }
 
   return (
-    <form onSubmit={gonder} noValidate className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <form onSubmit={gonder} noValidate className="space-y-3 kart p-4">
       <h3 className="font-semibold">Kesinti oranı gir</h3>
       <Alan etiket="Tür" zorunlu hata={h.tur} ipucu="Mevcut türlerden seçin ya da yeni yazın (türler AÇIK, S8)">
         <input className={girdiSinifi(h.tur)} value={form.tur} list="kesinti-turleri"
@@ -174,7 +175,7 @@ function BitirHucresi({ p, bitti }: { p: KesintiParametresi; bitti: (o: IslemOze
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1">
         <input type="date" aria-label={`#${p.id} bitiş tarihi`} value={bitis} onChange={(e) => { setBitis(e.target.value); setHata(null); }}
-          className="rounded border border-slate-300 px-1 py-0.5" />
+          className="rounded-lg border border-slate-300 px-1 py-0.5" />
         <button type="button" onClick={onayla} className="rounded bg-emerald-700 px-2 py-0.5 text-white">Onayla</button>
         <button type="button" onClick={() => setAcik(false)} className="text-slate-500">Vazgeç</button>
       </div>
@@ -210,7 +211,7 @@ function KesintiOnizlemeKutusu({ yenileme }: { yenileme: number }) {
   }, [brut, tarih, yenileme]);
 
   return (
-    <section aria-label="Kesinti önizlemesi" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <section aria-label="Kesinti önizlemesi" className="space-y-3 kart p-4">
       <h3 className="font-semibold">Kesinti hesaplayıcı denemesi</h3>
       <p className="text-xs text-slate-500">
         Kayıt yapmaz. Ödeme modülü aynı hesabı (KesintiHesaplayici) kullanacak. Gİ-14 örneği: 20,50 TL, %2 → 0,41 TL.
@@ -224,7 +225,7 @@ function KesintiOnizlemeKutusu({ yenileme }: { yenileme: number }) {
         </Alan>
       </div>
       {h.genel && <p role="alert" className="text-sm text-red-700">{h.genel}</p>}
-      <div className="rounded border border-slate-200 bg-slate-50 p-3 text-sm" aria-live="polite">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" aria-live="polite">
         <table className="w-full tabular-nums">
           <tbody>
             <tr><td className="text-slate-600">Ödeme brütü</td><td /><td className="text-right">{sonuc ? tlGoster(sonuc.brut) : '—'}</td></tr>
@@ -252,7 +253,7 @@ function KesintiOnizlemeKutusu({ yenileme }: { yenileme: number }) {
 
 function ParametrePaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Kesinti türleri ve oranları koda yazılı değil; bu tablodaki tarihli kayıtlardan okunur (K14).
@@ -313,7 +314,8 @@ export function AvansKesintiSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Avans ve Kesintiler</h2>
+        <SayfaIkonu yol="/avans-kesinti" />
+        <h2 className="sayfa-basligi">Avans ve Kesintiler</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600">
@@ -326,10 +328,10 @@ export function AvansKesintiSayfasi() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <section aria-label="Avanslar" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Avanslar" className="kart p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">Avanslar ({gorunenAvanslar.length})</h3>
-              <select aria-label="Üreticiye göre süz" className="rounded border border-slate-300 px-2 py-1 text-sm"
+              <select aria-label="Üreticiye göre süz" className="rounded-lg border border-slate-300 px-2 py-1 text-sm"
                 value={suzgec ?? ''} onChange={(e) => setSuzgec(e.target.value ? Number(e.target.value) : null)}>
                 <option value="">Tüm üreticiler</option>
                 {ureticiler.map((u) => <option key={u.id} value={u.id}>{u.adSoyad}</option>)}
@@ -377,7 +379,7 @@ export function AvansKesintiSayfasi() {
             <p className="mt-1 text-xs text-slate-500">Mahsup edilen: önceki ödemelerde bu üreticinin avanslarından düşülen toplam (Ödeme ekranı).</p>
           </section>
 
-          <section aria-label="Kesinti parametreleri" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Kesinti parametreleri" className="kart p-4">
             <h3 className="mb-2 font-semibold">Kesinti parametreleri ({kesintiler.length}) <Etiket tur="TASLAK" /></h3>
             <div className="overflow-x-auto">
               <table className={TABLO}>

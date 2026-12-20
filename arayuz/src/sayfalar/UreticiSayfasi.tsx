@@ -13,6 +13,7 @@ import { Etiket } from '../bilesenler/Etiket';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import type { AvansDurumu, FisFiyati, HesapOzeti, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiGuncellemeIstegi, UreticiIstegi } from '../tipler';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
   { deger: 'URETICI', ad: 'Üretici' },
@@ -81,7 +82,7 @@ function UreticiFormu({ eklendi }: { eklendi: (u: Uretici, o: IslemOzeti) => voi
   }
 
   return (
-    <form onSubmit={gonder} noValidate className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <form onSubmit={gonder} noValidate className="space-y-3 kart p-4">
       <h3 className="font-semibold">Yeni üretici</h3>
 
       <Alan etiket="Ad-soyad / Ünvan" zorunlu hata={hatalar.adSoyad}>
@@ -124,7 +125,7 @@ function UreticiFormu({ eklendi }: { eklendi: (u: Uretici, o: IslemOzeti) => voi
       {hatalar.genel && <p role="alert" className="text-sm text-red-700">{hatalar.genel}</p>}
 
       <button type="submit" disabled={gonderiliyor}
-        className="rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+        className="dugme-ana">
         {gonderiliyor ? 'Kaydediliyor…' : 'Kaydet'}
       </button>
     </form>
@@ -234,11 +235,11 @@ function DuzenlemeFormu({ u, guncellendi, vazgec }: {
 
       <div className="flex gap-2">
         <button type="submit" disabled={gonderiliyor}
-          className="rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+          className="dugme-ana">
           {gonderiliyor ? 'Kaydediliyor…' : 'Değişiklikleri kaydet'}
         </button>
         <button type="button" onClick={vazgec}
-          className="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">Vazgeç</button>
+          className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">Vazgeç</button>
       </div>
     </form>
   );
@@ -335,14 +336,14 @@ function DetayKarti({ u, duzenle }: { u: Uretici; duzenle: () => void }) {
     ['IBAN', u.ibanMaskeli ?? '—'],
   ];
   return (
-    <section aria-label="Üretici detayı" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <section aria-label="Üretici detayı" className="space-y-3 kart p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{u.adSoyad}</h3>
           <p className="text-xs text-slate-500">Uretici #{u.id}</p>
         </div>
         <button type="button" onClick={duzenle}
-          className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100">Düzenle</button>
+          className="rounded-lg border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100">Düzenle</button>
       </div>
       <dl className="grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
         {satirlar.map(([k, v]) => (
@@ -413,7 +414,8 @@ export function UreticiSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Üretici Kaydı</h2>
+        <SayfaIkonu yol="/uretici" />
+        <h2 className="sayfa-basligi">Üretici Kaydı</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600">
@@ -425,13 +427,13 @@ export function UreticiSayfasi() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <section aria-label="Üretici listesi" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Üretici listesi" className="kart p-4">
             <div className="mb-3 flex flex-wrap gap-2">
               <input type="search" placeholder="No, ad, köy ya da kimlik no başı…" value={arama}
                 onChange={(e) => setArama(e.target.value)}
-                className="min-w-56 flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm" />
+                className="min-w-56 flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
               <select value={turFiltresi} onChange={(e) => setTurFiltresi(e.target.value as KayitTuru | '')}
-                aria-label="Kayıt türü filtresi" className="rounded border border-slate-300 px-2 py-1.5 text-sm">
+                aria-label="Kayıt türü filtresi" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
                 <option value="">Tüm türler</option>
                 {KAYIT_TURLERI.map((k) => (
                   <option key={k.deger} value={k.deger}>{k.ad}</option>

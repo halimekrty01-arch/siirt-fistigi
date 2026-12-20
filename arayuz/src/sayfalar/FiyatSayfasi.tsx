@@ -13,6 +13,7 @@ import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { BekleyenFis, FisFiyati, FiyatIstegi, GunlukFiyat, IslemOzeti, KaliteSinifi, Uretici } from '../tipler';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 type Hatalar = Partial<Record<'tarih' | 'kaliteSinifiKodu' | 'birimFiyat' | 'genel', string>>;
 
@@ -55,7 +56,7 @@ function FiyatFormu({ siniflar, kaydedildi }: { siniflar: KaliteSinifi[]; kayded
   }
 
   return (
-    <form onSubmit={gonder} noValidate className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <form onSubmit={gonder} noValidate className="space-y-3 kart p-4">
       <h3 className="font-semibold">Günlük fiyat gir</h3>
       <Alan etiket="Tarih" zorunlu hata={hatalar.tarih} ipucu="Fiyatın geçerli olduğu gün">
         <input type="date" className={girdiSinifi(hatalar.tarih)} value={form.tarih}
@@ -74,7 +75,7 @@ function FiyatFormu({ siniflar, kaydedildi }: { siniflar: KaliteSinifi[]; kayded
       </Alan>
       {hatalar.genel && <p role="alert" className="text-sm text-red-700">{hatalar.genel}</p>}
       <button type="submit" disabled={gonderiliyor}
-        className="rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+        className="dugme-ana">
         {gonderiliyor ? 'Kaydediliyor…' : 'Fiyatı kaydet'}
       </button>
       <p className="text-xs text-slate-500">
@@ -89,7 +90,7 @@ function FiyatFormu({ siniflar, kaydedildi }: { siniflar: KaliteSinifi[]; kayded
 
 function ParametrePaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Fiyat kalite sınıfına bağlıdır: tarih + sınıf → TL/kg <Etiket tur="VARSAYIM" /> (S6).
@@ -178,7 +179,8 @@ export function FiyatSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Günlük Fiyat</h2>
+        <SayfaIkonu yol="/fiyat" />
+        <h2 className="sayfa-basligi">Günlük Fiyat</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600">
@@ -191,7 +193,7 @@ export function FiyatSayfasi() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <section aria-label="Fiyatlandırılmayı bekleyen fişler" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Fiyatlandırılmayı bekleyen fişler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Fiyatlandırılmayı bekleyen fişler ({bekleyenler?.length ?? 0})</h3>
             {!bekleyenler && !hata && <p className="text-sm text-slate-500">Yükleniyor…</p>}
             {bekleyenler && bekleyenler.length === 0 && (
@@ -240,7 +242,7 @@ export function FiyatSayfasi() {
             )}
           </section>
 
-          <section aria-label="Günlük fiyatlar" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Günlük fiyatlar" className="kart p-4">
             <h3 className="mb-2 font-semibold">Günlük fiyatlar (TL/kg)</h3>
             <div className="overflow-x-auto">
               <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2">
@@ -269,7 +271,7 @@ export function FiyatSayfasi() {
             </div>
           </section>
 
-          <section aria-label="Fiyatlandırılmış fişler" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Fiyatlandırılmış fişler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Fiyatlandırılmış fişler ({fisFiyatlari.length})</h3>
             <div className="overflow-x-auto">
               <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2">

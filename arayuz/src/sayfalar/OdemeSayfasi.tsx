@@ -13,8 +13,9 @@ import { Etiket } from '../bilesenler/Etiket';
 import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { BekleyenFis, HesapOzeti, IslemOzeti, Odeme, OdemeDokumu, Uretici } from '../tipler';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 
-const DUGME = 'rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50';
+const DUGME = 'dugme-ana';
 const TABLO = 'w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2';
 
 // ---------------------------------------------------------------- döküm
@@ -87,7 +88,7 @@ function SeciliUretici({ uretici, odendi }: { uretici: Uretici; odendi: (o: Isle
   }
 
   return (
-    <section aria-label="Ödeme dökümü" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <section aria-label="Ödeme dökümü" className="space-y-3 kart p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-semibold">{uretici.adSoyad} — ödeme dökümü</h3>
         {dokum && <span className="text-sm text-slate-500">Ödeme tarihi: {tarihGoster(dokum.odemeTarihi)} (bugün)</span>}
@@ -175,7 +176,7 @@ function GecmisOdemeler({ odemeler, ureticiAdi }: { odemeler: Odeme[]; ureticiAd
 
 function KurallarPaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Hesap zinciri sabit (K16): fiş tutarları → ödeme brütü → kesintiler → net alacak → avans mahsubu → net ödeme.</li>
@@ -231,7 +232,8 @@ export function OdemeSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Ödeme</h2>
+        <SayfaIkonu yol="/odeme" />
+        <h2 className="sayfa-basligi">Ödeme</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600">
@@ -244,7 +246,7 @@ export function OdemeSayfasi() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <section aria-label="Üreticiler" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Üreticiler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Üreticilere göre ödenecek</h3>
             <div className="overflow-x-auto">
               <table className={TABLO}>
@@ -278,7 +280,7 @@ export function OdemeSayfasi() {
 
           {seciliUretici && <SeciliUretici key={`${seciliUretici.id}-${yenileme}`} uretici={seciliUretici} odendi={odendi} />}
 
-          <section aria-label="Geçmiş ödemeler" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Geçmiş ödemeler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Geçmiş ödemeler</h3>
             {odemeler === null ? <p className="text-sm text-slate-500">Yükleniyor…</p> : <GecmisOdemeler odemeler={odemeler} ureticiAdi={ureticiAdi} />}
           </section>

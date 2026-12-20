@@ -12,6 +12,7 @@ import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { DURUM_ADI, DurumRozeti, FisDurumAkisi } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { DepoGirisi, FisDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 const BOS_FORM: KantarIstegi = { ureticiId: null, brut: '', dara: '', plakaVeyaPartiNo: '' };
 
@@ -205,7 +206,7 @@ function TartimFormu({
   const h = { ...onizlemeHatasi, ...hatalar };
 
   return (
-    <form onSubmit={gonder} noValidate className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+    <form onSubmit={gonder} noValidate className="space-y-3 kart p-4">
       <h3 className="font-semibold">Yeni tartım</h3>
 
       <Alan etiket="Üretici" zorunlu hata={h.ureticiId}>
@@ -237,7 +238,7 @@ function TartimFormu({
         </Alan>
       </div>
 
-      <div className="rounded border border-slate-200 bg-slate-50 p-3" aria-live="polite">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-live="polite">
         <div className="text-xs text-slate-500">Tartım neti (brüt − dara) — API hesaplar</div>
         <div className="text-xl font-semibold tabular-nums">
           {onizleme?.tartimNeti ? kgGoster(onizleme.tartimNeti) : '—'}
@@ -254,7 +255,7 @@ function TartimFormu({
       {h.genel && <p role="alert" className="text-sm text-red-700">{h.genel}</p>}
 
       <button type="submit" disabled={gonderiliyor}
-        className="rounded bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
+        className="dugme-ana">
         {gonderiliyor ? 'Kaydediliyor…' : 'Tartımı kaydet'}
       </button>
     </form>
@@ -305,7 +306,8 @@ export function KantarSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Kantar Tartımı</h2>
+        <SayfaIkonu yol="/kantar" />
+        <h2 className="sayfa-basligi">Kantar Tartımı</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600">
@@ -317,15 +319,15 @@ export function KantarSayfasi() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="space-y-4">
-          <section aria-label="Fiş listesi" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Fiş listesi" className="kart p-4">
             <div className="mb-3 flex flex-wrap gap-2">
               <select value={ureticiFiltresi} onChange={(e) => setUreticiFiltresi(e.target.value)}
-                aria-label="Üretici filtresi" className="rounded border border-slate-300 px-2 py-1.5 text-sm">
+                aria-label="Üretici filtresi" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
                 <option value="">Tüm üreticiler</option>
                 {ureticiler.map((u) => <option key={u.id} value={u.id}>{u.adSoyad}</option>)}
               </select>
               <select value={durumFiltresi} onChange={(e) => setDurumFiltresi(e.target.value as FisDurumu | '')}
-                aria-label="Durum filtresi" className="rounded border border-slate-300 px-2 py-1.5 text-sm">
+                aria-label="Durum filtresi" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
                 <option value="">Tüm durumlar</option>
                 {(Object.keys(DURUM_ADI) as FisDurumu[]).map((d) => <option key={d} value={d}>{DURUM_ADI[d]}</option>)}
               </select>
@@ -375,7 +377,7 @@ export function KantarSayfasi() {
           </section>
 
           {secili ? (
-            <section aria-label="Fiş detayı" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+            <section aria-label="Fiş detayı" className="space-y-3 kart p-4">
               <h3 className="font-semibold">
                 Fiş #{secili.id} — {ureticiAdi.get(secili.ureticiId) ?? `Üretici #${secili.ureticiId}`}
               </h3>

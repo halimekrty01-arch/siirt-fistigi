@@ -65,6 +65,7 @@ açıklayıp canlı değiştirebilmek).
 | K49 | Saat başlangıcı ayarlanabilir: `siirtfistik.saat-baslangici` (ör. `2026-12-31T23:59`) verilirse uygulamanın saati o andan başlayıp akar, verilmezse gerçek saat; testler "bugünü" uygulamanın saatinden okur | Görünmezlik, Değişkenlik | 2026-12-20 | Geçerli |
 | K50 | Bağımsız kara kutu doğrulama paketi (`dogrulama/`, Node, yalnız HTTP, kendi kâhini) ve onun bulduğu iki hatanın düzeltmesi: yazma işlemleri `BEGIN IMMEDIATE`, TASLAK VERİ web sunucusundan önce; beklenmeyen hata da `{kod, mesaj, alan}` (500 `BEKLENMEYEN_HATA`) | Görünmezlik, Uyum | 2026-12-20 | Geçerli |
 | K51 | Ara teslim (Hafta 9) eksiksiz: diyagramlar belgedeki `mermaid` metninden çizilir (tam ekran, yakınlaştırma); makinece okunabilir sözleşme `docs/openapi.json` (OpenAPI 3.1) API Sözleşmesi belgesinden **üretilir**; bağımsız paket her isteği ve hata kodunu ona karşı denetler; tek giriş sayfası `ARA_TESLIM.md` | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
+| K52 | Görsel kimlik: fıstık temalı tema tek yerde (`arayuz/src/index.css`: renk ölçeği, Inter yazı tipi, `kart` / `dugme-ana` / `sayfa-basligi`); gruplu koyu kenar çubuğu, simgeler (`Gorsel.tsx`, lucide-react); Pano'da bugünün özeti yalnızca API sayılarıyla | Görünmezlik | 2026-12-20 | Geçerli |
 
 ## Ayrıntılar
 
@@ -1193,6 +1194,36 @@ açıklayıp canlı değiştirebilmek).
   şemaya tam uyumu (her alanın tipi) denetlenmiyor, yalnızca durum ve hata
   kodu.
 - **Brooks:** Uyum (dış sözleşme), Görünmezlik (yapı çizim olarak görünür).
+- **Tarih:** 2026-12-20
+
+### K52 — Görsel kimlik: fıstık teması
+- **Karar:**
+  - Tema **tek dosyada**: `arayuz/src/index.css`. Tailwind'in `emerald`
+    ölçeği fıstık içi yeşiline çekildi (sayfalardaki bütün yeşil sınıflar
+    kendiliğinden bu tonu alır); zemin kabuk kremi; mürdüm (iç zarın rengi)
+    yalnızca vurgu. Yazı tipi Inter (`@fontsource-variable/inter`, yerel
+    paket, internet gerekmez).
+  - Ortak sınıflar: `kart` (her bölüm), `dugme-ana` (ana eylem),
+    `sayfa-basligi`; tablo başlıkları ve satır vurgusu kart içinde ortak.
+    Sayfalardaki tekrarlanan sınıf dizileri bunlarla değiştirildi.
+  - Çerçeve (`Yerlesim`): koyu yeşil kenar çubuğu, logo, menü fıstığın
+    yolculuğuna göre gruplu (Teslim alma, Para, Depo ve rapor, Ders teslimi),
+    her modülün simgesi (`Gorsel.tsx`, lucide-react; simge eşlemesi tek
+    yerde). Üst bantta bulunulan sayfa ve API durumu. Dar ekranda menü
+    düğmeyle açılır.
+  - Pano: karşılama bandı; **bugünün özeti** (bugün tartılan, bugünkü alım
+    tutarı, depodaki fıstık, kalite bekleyen); fıstığın yolculuğu (6 adım ve
+    fişin durumu); modül kartları; ders teslimi bağlantıları.
+- **Gerekçe:** Görünmezlik: yazılımın yapısı (hangi adım hangi modül, fiş
+  hangi durumda) ilk ekranda görünür olmalı. Temayı tek yere toplamak
+  görünüm değişikliğini tek dosyaya indirir (bilgi gizleme).
+- **K32 ile ilişkisi:** Pano'daki her sayı API'den gelir (`/api/depo/stok`,
+  `/api/raporlar/gunluk-alim`); "bugün" sunucunun günüdür (stok yanıtındaki
+  tarih, K49), tarayıcınınki değil. Arayüz toplama yapmaz.
+- **Olumsuz sonuç:** İki yeni bağımlılık (yazı tipi, simge paketi); paket
+  boyutu biraz arttı. Belge ekranındaki tablo başlıkları da büyük harfle
+  görünür.
+- **Brooks:** Görünmezlik.
 - **Tarih:** 2026-12-20
 
 ## Mimari karar kayıtları (ADR)

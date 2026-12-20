@@ -1,2 +1,166 @@
-/* Tailwind CSS 4: tek satırla tüm yardımcı sınıflar gelir; ayrı yapılandırma dosyası gerekmez. */
+/*
+ * Uygulamanın görsel teması (tek yer). Tailwind CSS 4: tek satırla tüm
+ * yardımcı sınıflar gelir; ayrı yapılandırma dosyası gerekmez.
+ *
+ * Renkler Siirt fıstığından alındı:
+ *   - "emerald" ölçeği fıstık içi yeşiline çekildi (sarımsı-zeytin yeşil);
+ *     sayfalardaki bütün emerald-* sınıfları kendiliğinden bu tonu alır.
+ *   - "fistik" kabuk ve iç zarı: krem zemin, mürdüm (iç zarın kırmızımsı moru)
+ *     yalnızca vurgu için.
+ * Burada iş kuralı yok; yalnızca görünüm (K32).
+ */
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+
+  --color-emerald-50: #f3f8ec;
+  --color-emerald-100: #e4efd4;
+  --color-emerald-200: #cbe1ad;
+  --color-emerald-300: #aacd7e;
+  --color-emerald-400: #8bb85a;
+  --color-emerald-500: #6f9e3f;
+  --color-emerald-600: #57812f;
+  --color-emerald-700: #456628;
+  --color-emerald-800: #385223;
+  --color-emerald-900: #2e441f;
+  --color-emerald-950: #16260d;
+
+  --color-krem: #f7f4ec;
+  --color-kabuk: #e9dfc8;
+  --color-murdum-500: #9b3d63;
+  --color-murdum-600: #7f2f50;
+}
+
+@layer base {
+  html {
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-color: var(--color-krem);
+  }
+  ::selection {
+    background: var(--color-emerald-200);
+  }
+
+  /* Form girdileri: her sayfada aynı odak halkası. */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    background-color: white;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-emerald-500);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-emerald-400) 35%, transparent);
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-emerald-500);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* İçerik kartı: sayfalardaki her bölüm. */
+  .kart {
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-kabuk) 85%, white);
+    background: white;
+    box-shadow:
+      0 1px 2px rgb(22 38 13 / 0.04),
+      0 8px 24px -12px rgb(22 38 13 / 0.12);
+  }
+
+  /* Sayfa başlığı. */
+  .sayfa-basligi {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--color-emerald-950);
+  }
+
+  /* Ana eylem düğmesi (Kaydet, Fiyatlandır …). */
+  .dugme-ana {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background-image: linear-gradient(180deg, var(--color-emerald-600), var(--color-emerald-700));
+    padding: 0.55rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: white;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 2px 6px -2px rgb(22 38 13 / 0.35);
+    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+  }
+  .dugme-ana:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 6px 14px -4px rgb(22 38 13 / 0.4);
+  }
+  .dugme-ana:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .dugme-ana:disabled {
+    opacity: 0.5;
+  }
+
+  /* Kartlardaki veri tabloları: başlık satırı, satır vurgusu. */
+  .kart table thead th {
+    padding-bottom: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+  .kart table tbody tr {
+    transition: background-color 0.1s;
+  }
+  .kart table tbody tr:hover {
+    background-color: color-mix(in oklab, var(--color-emerald-50) 70%, white);
+  }
+}
+
+/* Sayfa geçişinde içerik yumuşakça belirir. */
+@keyframes belir {
+  from {
+    opacity: 0.6;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.belir {
+  animation: belir 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .belir {
+    animation: none;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .kart {
+    box-shadow: none;
+  }
+}

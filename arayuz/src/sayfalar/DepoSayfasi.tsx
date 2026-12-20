@@ -12,6 +12,7 @@ import { apiGet } from '../api';
 import { bugunMetni, kgGoster, tarihGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import type { DepoGirisi, KaliteSinifi, StokDurumu, Uretici } from '../tipler';
+import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 const TABLO = 'w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2';
 
@@ -45,7 +46,7 @@ function StokTablosu({ s }: { s: StokDurumu }) {
 
 function KurallarPaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Fıstık depoya <strong>kalite analizi kaydedilince</strong> girer: kesin net (nem ve yabancı madde düşülmüş), sınıfıyla <Etiket tur="VARSAYIM" /> (Gİ-19, S4).</li>
@@ -96,7 +97,8 @@ export function DepoSayfasi() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-semibold">Depo Stoku</h2>
+        <SayfaIkonu yol="/depo" />
+        <h2 className="sayfa-basligi">Depo Stoku</h2>
         <Etiket tur="TASLAK" />
       </div>
       <p className="text-sm text-slate-600">
@@ -106,24 +108,24 @@ export function DepoSayfasi() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <section aria-label="Stok" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Stok" className="kart p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">Stok — {stok ? tarihGoster(stok.tarih) : '…'} günü sonunda</h3>
               <label className="flex items-center gap-2 text-sm">
                 Tarih
                 <input type="date" value={tarih} onChange={(e) => setTarih(e.target.value)}
-                  className="rounded border border-slate-300 px-2 py-1" />
+                  className="rounded-lg border border-slate-300 px-2 py-1" />
               </label>
             </div>
             {stokHatasi && <p role="alert" className="text-sm text-red-700">{stokHatasi}</p>}
             {stok && <div className="overflow-x-auto"><StokTablosu s={stok} /></div>}
           </section>
 
-          <section aria-label="Giriş hareketleri" className="rounded-lg border border-slate-200 bg-white p-4">
+          <section aria-label="Giriş hareketleri" className="kart p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">Giriş hareketleri</h3>
               <select value={sinif} onChange={(e) => setSinif(e.target.value)} aria-label="Sınıf süzgeci"
-                className="rounded border border-slate-300 px-2 py-1 text-sm">
+                className="rounded-lg border border-slate-300 px-2 py-1 text-sm">
                 <option value="">Tüm sınıflar</option>
                 {siniflar.map((s) => <option key={s.kod} value={s.kod}>{s.ad}</option>)}
               </select>
