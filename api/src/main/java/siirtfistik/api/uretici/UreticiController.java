@@ -27,6 +27,8 @@ import siirtfistik.cekirdek.kayitlar.IUreticiKayitlari;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
 import siirtfistik.cekirdek.model.KayitTuru;
 import siirtfistik.cekirdek.model.Uretici;
+import siirtfistik.api.oturum.Yetki;
+import siirtfistik.cekirdek.kurallar.YetkiliIslem;
 
 /**
  * Üretici uç noktaları (Gİ-01, Gİ-02, Gİ-03). İnce (K9, K29): isteği okur, cekirdek'i
@@ -65,6 +67,7 @@ class UreticiController {
     record EklemeYaniti(UreticiYaniti uretici, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.URETICI_KAYDI)
     @PostMapping("/api/ureticiler")
     ResponseEntity<EklemeYaniti> ekle(@RequestBody UreticiIstegi istek) {
         if (istek == null) {
@@ -85,6 +88,7 @@ class UreticiController {
     record GuncellemeYaniti(UreticiYaniti uretici, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.URETICI_KAYDI)
     @PutMapping("/api/ureticiler/{id}")
     GuncellemeYaniti guncelle(@PathVariable long id, @RequestBody UreticiGuncellemeIstegi istek) {
         if (istek == null) {

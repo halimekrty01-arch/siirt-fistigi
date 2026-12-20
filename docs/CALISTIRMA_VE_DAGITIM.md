@@ -54,7 +54,21 @@ Yaklaşık bir dakika sürer. Sonuç `dagitim/` klasöründedir:
 2. Açılan klasördeki **SiirtFistik.exe**'ye çift tıklayın.
 3. Siyah bir pencere açılır (sunucu); birkaç saniye sonra tarayıcıda
    uygulama gelir: `http://localhost:8765`.
-4. Kapatmak için siyah pencereyi kapatın.
+4. Uygulama önce **giriş ekranını** açar (bu pakette giriş zorunlu, K54).
+   Her rolden bir örnek hesap vardır; **parola kullanıcı adıyla aynıdır**
+   ve ekrandaki kartlara tıklamak yeter:
+
+   | Kullanıcı adı | Rol | Kaydedebildikleri (VARSAYIM, S22) |
+   |---|---|---|
+   | `kantar` | Kantar görevlisi | Tartım, üretici kaydı |
+   | `kalite` | Kalite kontrolcü | Kalite analizi |
+   | `muhasebe` | Muhasebe | Üretici, fiyat, fiyatlandırma, avans, kesinti, ödeme |
+   | `depo` | Depo sorumlusu | — (yalnızca okur) |
+   | `yonetici` | Yönetici | Hepsi |
+
+   Sunumda rol farkını göstermek için: `kantar` ile girip Fiyat sayfasını
+   açın (form kilitli görünür), çıkıp `muhasebe` ile girin.
+5. Kapatmak için siyah pencereyi kapatın.
 
 Windows "bilinmeyen yayıncı" uyarısı verirse **Ek bilgi → Yine de çalıştır**
 (uygulama imzalı değil; ders projesi). Klasörde bir `BENI_OKU.txt` de vardır.
@@ -66,7 +80,8 @@ açılınca kayıtlar durur. Dosya silinirse uygulama örnek verilerle
 **Ölçüldü (2026-12-20):** zip başka bir klasöre açılıp `.exe` çalıştırıldı;
 sunucu yaklaşık 3 saniyede açıldı; bağımsız doğrulama paketi
 (`HEDEF_ADRES=http://localhost:8765 npm run dogrula`) bu `.exe`'ye karşı
-**64 / 64** geçti. Zip ≈ 90 MB, açılmış klasör ≈ 186 MB (gömülü Java dahil).
+**64 / 64** geçti (K53; giriş eklendikten sonraki ölçüm K54'te: paket
+giriş zorunlu sunucuda kendisi giriş yapar). Zip ≈ 90 MB, açılmış klasör ≈ 186 MB (gömülü Java dahil).
 
 ---
 

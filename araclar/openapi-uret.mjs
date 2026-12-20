@@ -22,7 +22,13 @@ const BELGE = join(KOK, 'docs', 'API_SOZLESMESI.md');
 const CIKTI = join(KOK, 'docs', 'openapi.json');
 
 /** İş kuralı dışındaki ortak kodlar (API_SOZLESMESI §1). */
-const ORTAK = { GECERSIZ_ISTEK: 400, KAYIT_CAKISMASI: 409, BEKLENMEYEN_HATA: 500 };
+const ORTAK = {
+  GECERSIZ_ISTEK: 400, KAYIT_CAKISMASI: 409, BEKLENMEYEN_HATA: 500,
+  // Oturum ve yetki (K54; §1 "Oturum ve yetki"): 401/403 yalnızca yetki denetimi açıkken.
+  GIRIS_BASARISIZ: 401, OTURUM_GEREKLI: 401, YETKI_YOK: 403,
+};
+/** Oturum gerektirmeyen adresler (YetkiDenetimi.serbest). */
+const serbestMi = (adres) => adres === '/api/durum' || adres === '/api/oturum' || adres.startsWith('/api/oturum/');
 
 const md = readFileSync(BELGE, 'utf8').replace(/\r\n/g, '\n');
 const bolum = (bas) => {
@@ -155,7 +161,12 @@ for (const [yontem, adresHucre, istek, yanit, hatalar] of ucNoktaSatirlari) {
   if (kod404) responses[404] = hataYaniti('Adresteki numarayla kayıt yok', [kod404]);
   const kural422 = kurallar.filter((k) => !(k === kod404 && !geriTirnakli(hataMetni).includes(k)));
   if (kural422.length) responses[422] = hataYaniti('İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)', kural422);
-  if (yontem !== 'GET' && !adres.endsWith('/onizleme')) responses[409] = hataYaniti('Veritabanı kısıtı ihlali (normalde görülmez; S32)', ['KAYIT_CAKISMASI']);
+  if (adres === '/api/oturum' && yontem === 'POST') responses[401] = hataYaniti('Kullanıcı adı ya da parola yanlış (K54)', ['GIRIS_BASARISIZ']);
+  if (!serbestMi(adres)) {
+    responses[401] = hataYaniti('Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)', ['OTURUM_GEREKLI']);
+    if (yontem !== 'GET') responses[403] = hataYaniti('Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken', ['YETKI_YOK']);
+  }
+  if (yontem !== 'GET' && !adres.endsWith('/onizleme') && !serbestMi(adres)) responses[409] = hataYaniti('Veritabanı kısıtı ihlali (normalde görülmez; S32)', ['KAYIT_CAKISMASI']);
   responses[500] = hataYaniti('Beklenmeyen hata; yazmalar geri alınır (K50)', ['BEKLENMEYEN_HATA']);
 
   const islem = {
@@ -186,7 +197,7 @@ const sozlesme = {
   components: { schemas: semalar },
   'x-hata-kodlari': Object.fromEntries([
     ...hataTablosu.map((h) => [h.kod, { http: 422, alan: h.alan, anlam: h.anlam }]),
-    ...Object.entries(ORTAK).map(([kod, http]) => [kod, { http, alan: kod === 'GECERSIZ_ISTEK' ? 'parametre ya da alan adı' : null }]),
+    ...Object.entries(ORTAK).map(([kod, http]) => [kod, { http, alan: kod === 'GECERSIZ_ISTEK' ? 'parametre ya da alan adı' : kod === 'GIRIS_BASARISIZ' ? 'parola' : null }]),
   ]),
 };
 

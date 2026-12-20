@@ -5,6 +5,9 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Yerlesim } from './bilesenler/Yerlesim';
+import { FistikLogo } from './bilesenler/Gorsel';
+import { OturumSaglayici, useOturum } from './oturum';
+import { GirisSayfasi } from './sayfalar/GirisSayfasi';
 import { Pano } from './sayfalar/Pano';
 import { AvansKesintiSayfasi } from './sayfalar/AvansKesintiSayfasi';
 import { DepoSayfasi } from './sayfalar/DepoSayfasi';
@@ -38,6 +41,36 @@ const OZEL_SAYFALAR: Record<string, React.ReactNode> = {
   ),
 };
 
+/**
+ * Giriş yapılmadıysa giriş ekranı, yapıldıysa uygulama (K54). Yetki
+ * denetimi API'de kapalı olsa da arayüz girişle başlar: rol, formların
+ * kilidini ve işlem özetindeki "yapan"ı belirler.
+ */
+function OturumKapisi() {
+  const { bilgi, hata } = useOturum();
+  if (!bilgi && !hata) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-krem">
+        <FistikLogo className="h-16 w-16 animate-pulse" />
+      </div>
+    );
+  }
+  if (!bilgi?.kullanici) {
+    return <GirisSayfasi />;
+  }
+  return (
+    <Routes>
+      <Route element={<Yerlesim />}>
+        <Route index element={<Pano />} />
+        {MODULLER.map((m) => (
+          <Route key={m.yol} path={m.yol} element={OZEL_SAYFALAR[m.yol] ?? <p>Sayfa bulunamadı.</p>} />
+        ))}
+        <Route path="*" element={<p>Sayfa bulunamadı.</p>} />
+      </Route>
+    </Routes>
+  );
+}
+
 const kok = document.getElementById('kok');
 if (!kok) {
   throw new Error('index.html içinde #kok öğesi bulunamadı.');
@@ -46,15 +79,9 @@ if (!kok) {
 createRoot(kok).render(
   <StrictMode>
     <BrowserRouter>
-      <Routes>
-        <Route element={<Yerlesim />}>
-          <Route index element={<Pano />} />
-          {MODULLER.map((m) => (
-            <Route key={m.yol} path={m.yol} element={OZEL_SAYFALAR[m.yol] ?? <p>Sayfa bulunamadı.</p>} />
-          ))}
-          <Route path="*" element={<p>Sayfa bulunamadı.</p>} />
-        </Route>
-      </Routes>
+      <OturumSaglayici>
+        <OturumKapisi />
+      </OturumSaglayici>
     </BrowserRouter>
   </StrictMode>,
 );

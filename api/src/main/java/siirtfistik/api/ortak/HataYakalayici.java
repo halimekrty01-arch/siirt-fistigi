@@ -10,6 +10,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import siirtfistik.api.oturum.OturumHatasi;
 import siirtfistik.cekirdek.kurallar.IsKuraliIhlali;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
 
@@ -19,6 +20,7 @@ import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
  *   <li>İş kuralı ihlali → 422 Unprocessable Content (istek okundu, veri kurala uymuyor)</li>
  *   <li>Okunamayan / eksik istek, eksik ya da biçimsiz sorgu/yol parametresi → 400 Bad Request</li>
  *   <li>Adresteki numarayla kayıt yok ({@link KayitBulunamadi}) → 404 Not Found</li>
+ *   <li>Giriş/oturum/yetki ({@code OturumHatasi}) → 401 ya da 403 (K54)</li>
  *   <li>Beklenmeyen hata (yazılım hatası, veritabanı 5 sn içinde yanıt vermedi) → 500 (K50)</li>
  * </ul>
  * Hepsinin gövdesi aynı biçimdedir: {@code {kod, mesaj, alan}} (K33, K46).
@@ -47,6 +49,12 @@ class HataYakalayici {
     ResponseEntity<HataYaniti> isKurali(IsKuraliIhlali ihlal) {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
                 .body(new HataYaniti(ihlal.kod().name(), ihlal.getMessage(), alan(ihlal.kod())));
+    }
+
+    /** Giriş ve yetki: 401 {@code GIRIS_BASARISIZ} / {@code OTURUM_GEREKLI}, 403 {@code YETKI_YOK} (K54). */
+    @ExceptionHandler(OturumHatasi.class)
+    ResponseEntity<HataYaniti> oturum(OturumHatasi hata) {
+        return ResponseEntity.status(hata.durum()).body(new HataYaniti(hata.kod(), hata.getMessage(), hata.alan()));
     }
 
     @ExceptionHandler(GecersizIstek.class)

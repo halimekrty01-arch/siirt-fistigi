@@ -5,9 +5,10 @@
 
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { Menu, X } from 'lucide-react';
+import { Eye, LogOut, Menu, X } from 'lucide-react';
 import { MODULLER } from '../moduller';
-import { ApiGostergesi, FistikLogo, ModulIkonu } from './Gorsel';
+import { useOturum } from '../oturum';
+import { ApiGostergesi, FistikLogo, ModulIkonu, RolIkonu } from './Gorsel';
 
 /** Menü grupları: fıstığın sistemdeki yolculuğu sırasıyla. */
 const GRUPLAR: { ad: string; yollar: string[] }[] = [
@@ -26,6 +27,10 @@ function menuSinifi({ isActive }: { isActive: boolean }) {
 }
 
 function MenuOgesi({ yol, baslik }: { yol: string; baslik: string }) {
+  const { yapabilir } = useOturum();
+  const islemler = MODULLER.find((m) => m.yol === yol)?.islemler ?? [];
+  // Sekmede kayıt işlemi var ama rol hiçbirini yapamıyorsa: yalnız okuma.
+  const yalnizOkuma = islemler.length > 0 && !islemler.some(yapabilir);
   return (
     <NavLink to={yol} end={yol === '/'} className={menuSinifi}>
       {({ isActive }) => (
@@ -38,6 +43,11 @@ function MenuOgesi({ yol, baslik }: { yol: string; baslik: string }) {
             <ModulIkonu yol={yol} className="h-4 w-4" />
           </span>
           <span className="leading-snug">{baslik}</span>
+          {yalnizOkuma && (
+            <span title="Rolünüz bu sayfada yalnızca okuyabilir" className="ml-auto text-emerald-200/50">
+              <Eye className="h-3.5 w-3.5" aria-label="yalnız okuma" />
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -85,6 +95,30 @@ function KenarCubugu() {
   );
 }
 
+/** Üst bantta giriş yapan kişi ve çıkış düğmesi. */
+function KullaniciRozeti() {
+  const { bilgi, cikis } = useOturum();
+  const k = bilgi?.kullanici;
+  if (!k) return null;
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 rounded-full border border-kabuk bg-white/80 py-1 pr-3 pl-1 shadow-sm">
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-800 text-white">
+          <RolIkonu rol={k.rol} className="h-3.5 w-3.5" />
+        </span>
+        <span className="hidden leading-tight sm:block">
+          <span className="block text-xs font-semibold text-emerald-950">{k.adSoyad}</span>
+          <span className="block text-[11px] text-slate-500">{k.rolAdi}</span>
+        </span>
+      </div>
+      <button type="button" onClick={() => void cikis()} title="Çıkış yap"
+        className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-emerald-100 hover:text-emerald-900">
+        <LogOut className="h-4 w-4" /> <span className="hidden md:inline">Çıkış</span>
+      </button>
+    </div>
+  );
+}
+
 export function Yerlesim() {
   const konum = useLocation();
   const [acik, setAcik] = useState(false);
@@ -124,8 +158,9 @@ export function Yerlesim() {
               <span className="text-slate-300">/</span>
               <span className="truncate font-semibold text-emerald-950">{simdiki?.baslik ?? 'Pano'}</span>
             </div>
-            <div className="ml-auto">
-              <ApiGostergesi />
+            <div className="ml-auto flex items-center gap-3">
+              <span className="hidden md:block"><ApiGostergesi /></span>
+              <KullaniciRozeti />
             </div>
           </div>
         </header>

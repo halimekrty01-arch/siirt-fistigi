@@ -14,6 +14,7 @@ import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { BekleyenFis, HesapOzeti, IslemOzeti, Odeme, OdemeDokumu, Uretici } from '../tipler';
 import { SayfaIkonu } from '../bilesenler/Gorsel';
+import { YetkiliDugme } from '../bilesenler/YetkiliAlan';
 
 const DUGME = 'dugme-ana';
 const TABLO = 'w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2';
@@ -99,9 +100,11 @@ function SeciliUretici({ uretici, odendi }: { uretici: Uretici; odendi: (o: Isle
           <DokumTablosu d={dokum} />
           {hata && <p role="alert" className="text-sm text-red-700">{hata}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={ode} disabled={gonderiliyor} className={DUGME}>
-              {gonderiliyor ? 'Kaydediliyor…' : 'Ödemeyi kaydet'}
-            </button>
+            <YetkiliDugme islem="ODEME_KAYDI">
+              <button type="button" onClick={ode} disabled={gonderiliyor} className={DUGME}>
+                {gonderiliyor ? 'Kaydediliyor…' : 'Ödemeyi kaydet'}
+              </button>
+            </YetkiliDugme>
             <span className="text-xs text-slate-500">
               Kaydedince {dokum.fisler.length} fiş “Ödemeye Hazır” olur. Onay ve “ödendi” adımı <Etiket tur="ACIK" /> (S20).
             </span>

@@ -16,6 +16,13 @@ export class ApiHatasi extends Error {
   }
 }
 
+/**
+ * Oturum düştüğünde (401 OTURUM_GEREKLI: süre doldu ya da sunucu yeniden
+ * başladı) yayılan olay; oturum bağlamı (oturum.tsx) dinler ve giriş
+ * ekranına döner. Sayfalar bununla uğraşmaz.
+ */
+export const OTURUM_DUSTU = 'siirtfistik:oturum-dustu';
+
 async function yanitiOku<T>(yanit: Response): Promise<T> {
   if (yanit.ok) {
     return (await yanit.json()) as T;
@@ -25,6 +32,9 @@ async function yanitiOku<T>(yanit: Response): Promise<T> {
     govde = (await yanit.json()) as HataYaniti;
   } catch {
     govde = { kod: `HTTP_${yanit.status}`, mesaj: `Sunucu ${yanit.status} döndü.`, alan: null };
+  }
+  if (govde.kod === 'OTURUM_GEREKLI') {
+    window.dispatchEvent(new Event(OTURUM_DUSTU));
   }
   throw new ApiHatasi(govde);
 }
@@ -39,6 +49,10 @@ export async function apiPost<T>(yol: string, govde: unknown): Promise<T> {
 
 export async function apiPut<T>(yol: string, govde: unknown): Promise<T> {
   return govdeli<T>('PUT', yol, govde);
+}
+
+export async function apiDelete<T>(yol: string): Promise<T> {
+  return yanitiOku<T>(await fetch(yol, { method: 'DELETE' }));
 }
 
 async function govdeli<T>(method: 'POST' | 'PUT', yol: string, govde: unknown): Promise<T> {

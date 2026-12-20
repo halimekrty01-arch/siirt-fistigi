@@ -5,11 +5,13 @@
 import { useEffect, useState } from 'react';
 import {
   BookOpenText,
+  Calculator,
   FileChartColumn,
   HandCoins,
   LayoutDashboard,
   Microscope,
   Scale,
+  ShieldCheck,
   Tags,
   Users,
   Wallet,
@@ -33,6 +35,20 @@ const IKONLAR: Record<string, LucideIcon> = {
 
 export function ModulIkonu({ yol, className }: { yol: string; className?: string }) {
   const Ikon = IKONLAR[yol] ?? LayoutDashboard;
+  return <Ikon className={className} aria-hidden strokeWidth={1.9} />;
+}
+
+/** Rol kodu (cekirdek Rol) → simge; yalnız görünüm. */
+const ROL_IKONLARI: Record<string, LucideIcon> = {
+  KANTAR_GOREVLISI: Scale,
+  KALITE_KONTROLCU: Microscope,
+  MUHASEBE: Calculator,
+  DEPO_SORUMLUSU: Warehouse,
+  YONETICI: ShieldCheck,
+};
+
+export function RolIkonu({ rol, className }: { rol: string; className?: string }) {
+  const Ikon = ROL_IKONLARI[rol] ?? Users;
   return <Ikon className={className} aria-hidden strokeWidth={1.9} />;
 }
 

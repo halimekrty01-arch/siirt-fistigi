@@ -357,7 +357,7 @@ bugün yapılabilen, API'yi belgelemek ve belgeyi testle kodla eşit tutmaktır
 | GİO-06 | Test edilebilirlik | Bakım yapılabilirlik → test edilebilirlik | Geçerli | `cekirdek` bağımsız; `Clock` enjekte; yerel ayardan bağımsız `toString` |
 | GİO-07 | Değiştirilebilirlik | Bakım yapılabilirlik → değiştirilebilirlik | Geçerli | Varsayımlar tek yerde; kesinti oranları parametre |
 | GİO-08 | İzlenebilirlik | Güvenlik → hesap verebilirlik (ayrıca işlevsel doğruluğu destekler) | VARSAYIM (DOĞRULANMALI) | `OdemeDokumu` her fişe ve avansa bağlı; `IslemOzeti`; kalıcı denetim izi yok ([S20](BELIRSIZLIK_KAYDI.md#s20)) |
-| GİO-09 | Gizlilik / yetki | Güvenlik → gizlilik | AÇIK | Maskeleme (`UreticiYaniti`); yetkilendirme yok ([S21](BELIRSIZLIK_KAYDI.md#s21)) |
+| GİO-09 | Gizlilik / yetki | Güvenlik → gizlilik | AÇIK | Maskeleme (`UreticiYaniti`); giriş ve rol tablosu ([K54](KARARLAR.md#k54), VARSAYIM S22, S35); kim neyi görür AÇIK ([S21](BELIRSIZLIK_KAYDI.md#s21)) |
 
 ---
 

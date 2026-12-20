@@ -89,6 +89,38 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 | 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
 | 500 | Beklenmeyen hata (yazılım hatası ya da veritabanı 5 saniye içinde yanıt vermedi); ayrıntı yalnızca sunucu günlüğünde; işlem içindeki yazmalar geri alınır; `alan: null` ([K50](KARARLAR.md#k50)) | `BEKLENMEYEN_HATA` |
 
+**Oturum ve yetki** ([K54](KARARLAR.md#k54)). Giriş `POST /api/oturum` ile
+yapılır; oturum anahtarı `SIIRTFISTIK_OTURUM` adlı `HttpOnly`,
+`SameSite=Strict` çerezdedir (12 saat). Yetki denetimi bir ayardır:
+`siirtfistik.yetki-denetimi` — **varsayılan kapalı**, paketlenmiş uygulamada
+açık ([K53](KARARLAR.md#k53)). VARSAYIM (DOĞRULANMALI),
+[S35](BELIRSIZLIK_KAYDI.md#s35): gizli testlerin oturum açıp açmayacağı
+bilinmiyor; kapalıyken API eskisi gibi oturumsuz çağrılır.
+
+| Durum | Ne zaman (yalnızca denetim açıkken) | `kod` |
+|---|---|---|
+| 401 | Oturum yok ya da süresi dolmuş (`/api/durum` ve `/api/oturum...` hariç her uç nokta) | `OTURUM_GEREKLI` |
+| 403 | Rol bu kayıt işlemini yapamaz; okuma (GET) giriş yapan herkese açık | `YETKI_YOK` |
+| 401 | `POST /api/oturum`: kullanıcı adı ya da parola yanlış (denetim kapalıyken de); `alan: "parola"` | `GIRIS_BASARISIZ` |
+
+Hangi kayıt uç noktasının hangi işlem olduğu (kodda `@Yetki`) ve işlemi
+yapabilen roller (cekirdek `YetkiKurali`, VARSAYIM (DOĞRULANMALI),
+[S22](BELIRSIZLIK_KAYDI.md#s22)):
+
+| İşlem | Uç noktalar (GET dışı) | Yapabilen roller |
+|---|---|---|
+| Üretici ekleme ve güncelleme | `/api/ureticiler`, `/api/ureticiler/{id}` | Kantar görevlisi, Muhasebe, Yönetici |
+| Kantar tartımı | `/api/kantar-fisleri`, `.../onizleme` | Kantar görevlisi, Yönetici |
+| Kalite analizi | `/api/kalite-analizleri`, `.../onizleme` | Kalite kontrolcü, Yönetici |
+| Günlük fiyat girişi | `/api/gunluk-fiyatlar` | Muhasebe, Yönetici |
+| Fiş fiyatlandırma | `/api/fis-fiyatlari` | Muhasebe, Yönetici |
+| Avans verme | `/api/avanslar` | Muhasebe, Yönetici |
+| Kesinti oranları | `/api/parametreler/kesintiler`, `.../{id}/bitir`, `/api/kesintiler/onizleme` | Muhasebe, Yönetici |
+| Ödeme kaydı | `/api/odemeler` | Muhasebe, Yönetici |
+
+Depo sorumlusu yalnızca okur. Kayıt yapan her yanıtın `islem.yapan` alanı
+işlemi yapan kullanıcının adıdır (oturumsuz istekte `null`).
+
 **Olmayan üretici: liste süzgeci mi, hesap mı?** ([K46](KARARLAR.md#k46))
 `?ureticiId=` ile süzülen listeler ("bu üreticinin fişleri") olmayan üretici
 için boş liste döner. Tek bir üretici için hesap yapan uç noktalar
@@ -114,6 +146,15 @@ kodları; 400 her uç noktada olabilir).
 |---|---|---|---|---|---|
 | GET | `/api/durum` | — | `{"durum": "calisiyor"}` | — | — |
 | GET | `/api/islemler` | — | `IslemOzeti[]` (bu çalıştırmadaki kayıt işlemleri) | — | [K33](KARARLAR.md#k33) |
+
+### Oturum
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/oturum` | — | `OturumYaniti`; giriş yoksa `kullanici: null` | — | [K54](KARARLAR.md#k54) |
+| POST | `/api/oturum` | `kullaniciAdi`, `parola` | 200 `OturumYaniti` + `Set-Cookie`; yanlışsa 401 `GIRIS_BASARISIZ` | — | [K54](KARARLAR.md#k54), [S22](BELIRSIZLIK_KAYDI.md#s22) |
+| DELETE | `/api/oturum` | — | 200 `OturumYaniti` (`kullanici: null`), çerez silinir | — | [K54](KARARLAR.md#k54) |
+| GET | `/api/oturum/ornek-hesaplar` | — | `[{kullaniciAdi, adSoyad, rol, rolAdi}]`: parolası kullanıcı adıyla aynı TASLAK hesaplar; parola dönmez | — | [K54](KARARLAR.md#k54) |
 
 ### Üretici
 
@@ -200,7 +241,8 @@ Tüm alan adları kodla birebir aynıdır (`api/.../*Yaniti`, `*Yanitlari`).
 
 | Tip | Alanlar |
 |---|---|
-| `IslemOzeti` | `zaman`, `model` (örn. `"Uretici"`), `islem` (`EKLENDI` / `GUNCELLENDI` …), `kayitId`, `alanlar: [{alan, deger}]`, `kurallar: [metin]` |
+| `IslemOzeti` | `zaman`, `model` (örn. `"Uretici"`), `islem` (`EKLENDI` / `GUNCELLENDI` …), `kayitId`, `alanlar: [{alan, deger}]`, `kurallar: [metin]`, `yapan` (kullanıcı adı \| null; K54) |
+| `OturumYaniti` | `kullanici: {kullaniciAdi, adSoyad, rol, rolAdi} \| null`, `yetkiler: [işlem kodu]`, `islemler: [{kod, ad, roller: [rol adı]}]` (YetkiKurali tablosu), `denetim` (yetki denetimi açık mı) |
 | `UreticiYaniti` | `id`, `adSoyad`, `kimlikTuru` (`TC` / `VKN`), `kimlikNoMaskeli`, `kayitTuru`, `telefon`, `koyBolge`, `ibanMaskeli` |
 | `KantarFisiYaniti` | `id`, `ureticiId`, `tartimZamani`, `plakaVeyaPartiNo`, `brut`, `dara`, `tartimNeti`, `durum`, `durumGecmisi: [{durum, zaman}]` (en eski başta) |
 | `KaliteAnaliziYaniti` | `fisId`, `zaman`, `kaliteSinifiKodu`, `nemOrani`, `yabanciMaddeOrani`, `nemDusumu`, `yabanciMaddeDusumu`, `net` (kesin net) |

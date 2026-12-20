@@ -13,6 +13,7 @@ import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { SayfaIkonu } from '../bilesenler/Gorsel';
+import { YetkiliAlan } from '../bilesenler/YetkiliAlan';
 import type {
   IslemOzeti,
   KaliteAnalizi,
@@ -328,8 +329,10 @@ export function KaliteSayfasi() {
         </div>
 
         {secili ? (
-          <AnalizFormu key={secili.id} fis={secili} siniflar={siniflar}
-            uretici={ureticiAdi.get(secili.ureticiId) ?? `Üretici #${secili.ureticiId}`} kaydedildi={kaydedildi} />
+          <YetkiliAlan islem="KALITE_ANALIZI">
+            <AnalizFormu key={secili.id} fis={secili} siniflar={siniflar}
+              uretici={ureticiAdi.get(secili.ureticiId) ?? `Üretici #${secili.ureticiId}`} kaydedildi={kaydedildi} />
+          </YetkiliAlan>
         ) : (
           <p className="text-sm text-slate-500">Analiz girmek için bekleyen bir fiş seçin.</p>
         )}

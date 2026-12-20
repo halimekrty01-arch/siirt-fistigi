@@ -26,7 +26,10 @@ export function IslemOzetiPaneli({ ozet, kapat }: { ozet: IslemOzeti; kapat?: ()
           </button>
         )}
       </div>
-      <p className="text-xs text-emerald-800">{ozet.zaman.replace('T', ' ').slice(0, 19)}</p>
+      <p className="text-xs text-emerald-800">
+        {ozet.zaman.replace('T', ' ').slice(0, 19)}
+        {ozet.yapan && <> · yapan: <strong>{ozet.yapan}</strong></>}
+      </p>
       <div className="mt-2 grid gap-4 md:grid-cols-2">
         <div>
           <h4 className="font-medium">Yazılan alanlar</h4>

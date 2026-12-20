@@ -79,7 +79,7 @@ kural değiştirilir ve testi güncellenir.
 | S19 | Muğlak nitelik ifadeleri | Muğlaklık | AÇIK | Ölçülebilir öneriler | İşlevsel olmayan gereksinimler |
 | S20 | Ödeme durumları ve onay | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): tek durum "hesaplandı"; fişler "Ödemeye Hazır" | Ödeme |
 | S21 | Üreticinin kişisel ve ödeme bilgileri (KVKK) | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): kimlik ve IBAN dışarıya maskeli; saklama süresi AÇIK | `UreticiYaniti` (K34) |
-| S22 | Kullanıcı rolleri ve sorumlulukları | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): PAYDASLAR.md'deki 5 rol | Paydaşlar, yetki, ekranlar |
+| S22 | Kullanıcı rolleri ve sorumlulukları | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): PAYDASLAR.md'deki 5 rol, işlem × rol tablosu (K54) | `YetkiKurali`, giriş ekranı |
 | S23 | Müstahsil makbuzu düzenlenecek mi? | Eksiklik | AÇIK | — | Ödeme, raporlama |
 | S24 | Fişin durumları, iptal ve düzeltme | Yapısal, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): ileri yönlü durumlar (K44); iptal/düzeltme AÇIK | `FisDurumu`, `FisDurumGecisi` |
 | S25 | Araç plakası / parti numarası | Sözcüksel, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): tek serbest metin alanı | `KantarFisi` |
@@ -92,6 +92,7 @@ kural değiştirilir ve testi güncellenir.
 | S32 | Aynı anda iki kullanıcı yazarsa? | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek kullanıcı (K43); akışlar tek işlemde ve sırayla (`BEGIN IMMEDIATE`, K50), kısıt ihlali 409 | `SqliteCalismaBirimi`, `HataYakalayici` |
 | S33 | Ödeme hangi IBAN'a yapıldı? | Eksiklik | AÇIK | — (ödeme IBAN saklamıyor) | `Odeme`, `UreticiOdemesi` |
 | S34 | Birim fiyatın üst sınırı var mı? | Eksiklik | AÇIK | — (yalnızca > 0 ve ≤ 2 ondalık) | `BirimFiyat`, `FiyatGirisi` |
+| S35 | Gizli testler ve dış sistemler oturum açabilecek mi? | Eksiklik, Uyum | AÇIK | VARSAYIM (DOĞRULANMALI): yetki denetimi varsayılan kapalı, pakette açık (K54) | `YetkiDenetimi` |
 
 
 ## Müşteriye ilk üç soru (önem sırasıyla)
@@ -567,8 +568,22 @@ alacaktan büyükse ne olur ([S10](#s10)), aynı gün birden çok teslimat
   üreticiye avans da verebilir mi?"
 - **Durum:** AÇIK
 - **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI): [PAYDASLAR.md](PAYDASLAR.md)'deki
-  5 rol ayrı roller olarak düşünüldü; yetki tasarımı bu kayıt çözülmeden yapılmaz.
-- **Etkilediği yer:** PAYDASLAR.md, yetkilendirme (GİO-09), ekran tasarımı (A5–A8).
+  5 rol ayrı roller olarak düşünüldü. Uygulama ağda çalışınca (K53) yetkisiz
+  yazma riski büyüdü; bu yüzden geçici bir tablo kodda **tek yerde** duruyor
+  ([K54](KARARLAR.md#k54), `YetkiKurali`):
+
+  | İşlem | Yapabilen roller (VARSAYIM) |
+  |---|---|
+  | Üretici ekleme/güncelleme | Kantar görevlisi, Muhasebe, Yönetici |
+  | Kantar tartımı | Kantar görevlisi, Yönetici |
+  | Kalite analizi | Kalite kontrolcü, Yönetici |
+  | Günlük fiyat, fiş fiyatlandırma, avans, kesinti oranı, ödeme | Muhasebe, Yönetici |
+  | Okuma (listeler, raporlar, stok) | Giriş yapan herkes |
+
+  Küçük kooperatif yorumu (yorum 2) için aynı kişiye Yönetici rolü verilir;
+  tabloda tek satır değişir, bekçi testler gerisini denetler.
+- **Etkilediği yer:** PAYDASLAR.md, yetkilendirme (GİO-09), ekran tasarımı
+  (A5–A8), `YetkiKurali`, `POST /api/oturum`.
 
 ### S23 — Müstahsil makbuzu düzenlenecek mi?
 - **İlgili ifade / kural:** Tarım ürünü alımında vergi mevzuatının istediği
@@ -817,3 +832,28 @@ alacaktan büyükse ne olur ([S10](#s10)), aynı gün birden çok teslimat
   ([KABUL_KRITERLERI.md](KABUL_KRITERLERI.md) 10.2) bu soruya bağlıdır.
   Yanlış fiyatın düzeltilememesi (S26) riski büyütür.
 - **Etkilediği yer:** `BirimFiyat`, `FiyatGirisi`, `POST /api/gunluk-fiyatlar`.
+
+### S35 — Gizli testler ve dış sistemler oturum açabilecek mi? (→ S2, S22, K54)
+- **İlgili ifade / kural:** Ders: "gizli kabul testleri" API'yi çağırır (S2);
+  arayüz sözleşmesi verilmedi (K3). K54 kayıt uç noktalarına giriş şartı
+  getirebilir.
+- **Tür:** Eksiklik, Uyum.
+- **Olası yorumlar:**
+  1. Testler oturum bilmez; giriş şartı olursa her kayıt isteği 401 alır ve
+     testler düşer.
+  2. Testler bir hesapla giriş yapar; hangi kullanıcı adı ve parolayla?
+  3. Yetki API'de değil, yalnızca ekranda olmalıdır.
+- **LLM'in sessiz varsayımı:** Giriş şartını her yere koyar ya da hiç koymaz;
+  dış testlerin etkisini düşünmez.
+- **Senaryo sorusu:** "Kabul testlerinizi çalıştıran program sisteme bir
+  kullanıcı adıyla mı bağlanacak, yoksa doğrudan mı? Bağlanacaksa hangi
+  hesabı bekliyor?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — [K54](KARARLAR.md#k54):
+  denetim bir ayar (`siirtfistik.yetki-denetimi`); **varsayılan kapalı**
+  (testler ve `npm run gelistir` eskisi gibi), `npm run paketle` paketinde
+  açık. Kapalıyken de giriş çalışır, işlem özeti kim yaptı'yı yazar. Bağımsız
+  doğrulama paketi denetim açık sunucuda kendisi giriş yapar
+  (`SIIRTFISTIK_KULLANICI` / `SIIRTFISTIK_PAROLA`).
+- **Etkilediği yer:** `YetkiDenetimi`, `araclar/paketle.mjs`,
+  `dogrulama/istemci.mjs`, API Sözleşmesi §1.

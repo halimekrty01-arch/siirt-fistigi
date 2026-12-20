@@ -35,6 +35,8 @@ import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
 import siirtfistik.cekirdek.model.FisDurumu;
 import siirtfistik.cekirdek.model.KantarFisi;
 import siirtfistik.cekirdek.model.Odeme;
+import siirtfistik.api.oturum.Yetki;
+import siirtfistik.cekirdek.kurallar.YetkiliIslem;
 
 /** Ödeme uç noktaları (Gİ-15, Gİ-16, Gİ-17; K39). İnce (K9, K29): hesap cekirdek'te. */
 @RestController
@@ -102,6 +104,7 @@ class OdemeController {
     record OdemeEklemeYaniti(OdemeYaniti odeme, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.ODEME_KAYDI)
     @PostMapping("/api/odemeler")
     ResponseEntity<OdemeEklemeYaniti> ode(@RequestBody OdemeIstegi istek) {
         if (istek.ureticiId() == null) {

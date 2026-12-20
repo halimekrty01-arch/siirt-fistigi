@@ -31,6 +31,8 @@ import siirtfistik.cekirdek.isakislari.KesintiParametresiGirisi;
 import siirtfistik.cekirdek.isakislari.YeniKesintiParametresi;
 import siirtfistik.cekirdek.kayitlar.IKesintiParametresiKayitlari;
 import siirtfistik.cekirdek.model.KesintiParametresi;
+import siirtfistik.api.oturum.Yetki;
+import siirtfistik.cekirdek.kurallar.YetkiliIslem;
 
 /** Kesinti parametreleri ve kesinti önizlemesi (Gİ-13, Gİ-14; K14, K38). İnce (K9, K29). */
 @RestController
@@ -58,6 +60,7 @@ class KesintiController {
     record ParametreYaniti(KesintiParametresiYaniti parametre, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.KESINTI_PARAMETRESI)
     @PostMapping("/api/parametreler/kesintiler")
     ResponseEntity<ParametreYaniti> ekle(@RequestBody KesintiIstegi istek) {
         Optional<LocalDate> bitis = istek.bitis() == null || istek.bitis().isBlank()
@@ -86,6 +89,7 @@ class KesintiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new ParametreYaniti(y, ozet));
     }
 
+    @Yetki(YetkiliIslem.KESINTI_PARAMETRESI)
     @PostMapping("/api/parametreler/kesintiler/{id}/bitir")
     ParametreYaniti bitir(@PathVariable long id, @RequestBody BitirIstegi istek) {
         KesintiParametresi p = akis.bitir(id, MetinCevirici.tarih(istek.bitis(), "bitis", "Bitiş"));
@@ -105,6 +109,7 @@ class KesintiController {
     }
 
     /** Kaydetmeden kesinti dökümü (K32: arayüz hesaplamaz). Ödeme modülü aynı hesaplayıcıyı kullanacak. */
+    @Yetki(YetkiliIslem.KESINTI_PARAMETRESI)
     @PostMapping("/api/kesintiler/onizleme")
     OnizlemeYaniti onizleme(@RequestBody OnizlemeIstegi istek) {
         Para brut = MetinCevirici.para(istek.brut(), "brut", "Ödeme brütü");

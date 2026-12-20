@@ -15,6 +15,7 @@
 //      klasöre çevirir. Açılış ayarları:
 //        server.port=8765                  az kullanılan bir port (8080 başka programla çakışmasın)
 //        siirtfistik.tarayici-ac=true      açılınca tarayıcıyı açar (TarayiciAcici)
+//        siirtfistik.yetki-denetimi=true   giriş ve rol yetkisi zorunlu (K54, S35)
 //        siirtfistik.veritabani=…          veritabanı uygulama klasöründe; silinirse TASLAK VERİ ile başlar
 //   4. Windows'ta klasörü zip'ler.
 //
@@ -62,6 +63,7 @@ copyFileSync(jar, path.join(dagitim, `${AD}.jar`));
 const javaAyarlari = [
   `-Dserver.port=${PORT}`,
   '-Dsiirtfistik.tarayici-ac=true',
+  '-Dsiirtfistik.yetki-denetimi=true',
   '-Dsiirtfistik.veritabani=$APPDIR/../siirtfistik.db',
   '-Dfile.encoding=UTF-8',
 ];
@@ -99,6 +101,13 @@ writeFileSync(
     '  Windows guvenlik duvari izin sorarsa "Ozel aglar"a izin verin.',
     '- Kapatmak icin siyah pencereyi kapatin.',
     '',
+    'GIRIS: Uygulama once giris ekranini acar. Her rolden bir ornek hesap',
+    'vardir; parola kullanici adiyla aynidir (ekrandaki kartlara tiklamak yeter):',
+    '  kantar    (Kantar gorevlisi)   kalite   (Kalite kontrolcu)',
+    '  muhasebe  (Muhasebe)           depo     (Depo sorumlusu)',
+    '  yonetici  (Yonetici - her islemi yapar)',
+    'Her rol yalnizca kendi islemlerini kaydedebilir; okumak herkese acik.',
+    '',
     'Bilgisayarda Java kurulu olmasi GEREKMEZ; gerekli her sey bu klasorde.',
     'Klasoru oldugu gibi kopyalayin; icindeki dosyalari ayirmayin.',
     '',
@@ -123,4 +132,4 @@ if (windows) {
 console.log(`\nHazir: ${dagitim}`);
 console.log(`  ${AD}\\${AD}.exe  (cift tiklayin)`);
 if (windows) console.log(`  ${AD}-Windows.zip  (gonderilecek dosya)`);
-console.log(`  ${AD}.jar  (Java 21 kurulu bilgisayar icin: java -jar ${AD}.jar --siirtfistik.tarayici-ac=true)`);
+console.log(`  ${AD}.jar  (Java 21 kurulu bilgisayar icin: java -jar ${AD}.jar --siirtfistik.tarayici-ac=true --siirtfistik.yetki-denetimi=true)`);

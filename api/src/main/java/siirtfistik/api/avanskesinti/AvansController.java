@@ -25,6 +25,8 @@ import siirtfistik.cekirdek.isakislari.AvansKaydi;
 import siirtfistik.cekirdek.isakislari.YeniAvans;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
 import siirtfistik.cekirdek.model.Avans;
+import siirtfistik.api.oturum.Yetki;
+import siirtfistik.cekirdek.kurallar.YetkiliIslem;
 
 /** Avans uç noktaları (Gİ-12; K38). İnce (K9, K29). Mahsup Ödeme modülünde (K39). */
 @RestController
@@ -64,6 +66,7 @@ class AvansController {
     record EklemeYaniti(AvansYaniti avans, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.AVANS_KAYDI)
     @PostMapping("/api/avanslar")
     ResponseEntity<EklemeYaniti> ekle(@RequestBody AvansIstegi istek) {
         if (istek.ureticiId() == null) {

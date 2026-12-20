@@ -74,6 +74,8 @@ export interface IslemOzeti {
   kayitId: number;
   alanlar: { alan: string; deger: string }[];
   kurallar: string[];
+  /** İşlemi yapan kullanıcının adı (K54); oturumsuz istekte null. */
+  yapan: string | null;
 }
 
 /**
@@ -395,4 +397,31 @@ export interface KesintiOzeti {
   odemeBrutuToplami: ParaMetni;
   turler: { tur: string; tutar: ParaMetni; odemeSayisi: number }[];
   kesintiToplami: ParaMetni;
+}
+
+// ---------------------------------------------------------------- oturum (K54)
+
+/** Giriş yapmış kişi; GET /api/oturum. Rol kodu cekirdek `Rol` enum adı. */
+export interface OturumKullanicisi {
+  kullaniciAdi: string;
+  adSoyad: string;
+  rol: string;
+  rolAdi: string;
+}
+
+/** Kayıt işlemi ve onu yapabilen roller (cekirdek YetkiKurali tablosu). */
+export interface IslemYetkisi {
+  kod: string;
+  ad: string;
+  roller: string[];
+}
+
+/** GET/POST/DELETE /api/oturum yanıtı. */
+export interface OturumBilgisi {
+  kullanici: OturumKullanicisi | null;
+  /** Kullanıcının yapabileceği işlem kodları. */
+  yetkiler: string[];
+  islemler: IslemYetkisi[];
+  /** API yetkiyi denetliyor mu (siirtfistik.yetki-denetimi). */
+  denetim: boolean;
 }

@@ -27,6 +27,8 @@ import siirtfistik.cekirdek.isakislari.YeniTartim;
 import siirtfistik.cekirdek.kayitlar.IKantarFisiKayitlari;
 import siirtfistik.cekirdek.kurallar.IsKuraliKodu;
 import siirtfistik.cekirdek.model.KantarFisi;
+import siirtfistik.api.oturum.Yetki;
+import siirtfistik.cekirdek.kurallar.YetkiliIslem;
 
 /**
  * Kantar fişi uç noktaları (Gİ-04, Gİ-06, Gİ-22; K35). İnce (K9, K29): metni
@@ -69,6 +71,7 @@ class KantarController {
      * Brüt ve dara ikisi de boşsa yalnızca bugünkü tartım sayısı döner
      * (tartimNeti null): üretici seçilir seçilmez not görünsün diye.
      */
+    @Yetki(YetkiliIslem.KANTAR_TARTIMI)
     @PostMapping("/api/kantar-fisleri/onizleme")
     OnizlemeYaniti onizleme(@RequestBody KantarIstegi istek) {
         int bugun = istek.ureticiId() == null ? 0 : kantarTartimi.bugunkuTartimSayisi(istek.ureticiId());
@@ -88,6 +91,7 @@ class KantarController {
     record TartimYaniti(KantarFisiYaniti fis, int ayniGunOncekiTartimSayisi, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.KANTAR_TARTIMI)
     @PostMapping("/api/kantar-fisleri")
     ResponseEntity<TartimYaniti> tart(@RequestBody KantarIstegi istek) {
         if (istek.ureticiId() == null) {

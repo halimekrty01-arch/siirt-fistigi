@@ -14,6 +14,7 @@ import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import type { AvansDurumu, FisFiyati, HesapOzeti, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiGuncellemeIstegi, UreticiIstegi } from '../tipler';
 import { SayfaIkonu } from '../bilesenler/Gorsel';
+import { YetkiliAlan, YetkiliDugme } from '../bilesenler/YetkiliAlan';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
   { deger: 'URETICI', ad: 'Üretici' },
@@ -342,8 +343,10 @@ function DetayKarti({ u, duzenle }: { u: Uretici; duzenle: () => void }) {
           <h3 className="text-lg font-semibold">{u.adSoyad}</h3>
           <p className="text-xs text-slate-500">Uretici #{u.id}</p>
         </div>
-        <button type="button" onClick={duzenle}
-          className="rounded-lg border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100">Düzenle</button>
+        <YetkiliDugme islem="URETICI_KAYDI">
+          <button type="button" onClick={duzenle}
+            className="rounded-lg border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100">Düzenle</button>
+        </YetkiliDugme>
       </div>
       <dl className="grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
         {satirlar.map(([k, v]) => (
@@ -490,7 +493,7 @@ export function UreticiSayfasi() {
 
         {secili && duzenleniyor
           ? <DuzenlemeFormu key={secili.id} u={secili} guncellendi={guncellendi} vazgec={() => setDuzenleniyor(false)} />
-          : <UreticiFormu eklendi={eklendi} />}
+          : <YetkiliAlan islem="URETICI_KAYDI"><UreticiFormu eklendi={eklendi} /></YetkiliAlan>}
       </div>
     </div>
   );

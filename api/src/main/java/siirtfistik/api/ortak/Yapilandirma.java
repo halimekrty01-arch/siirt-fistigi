@@ -18,6 +18,9 @@ import siirtfistik.cekirdek.isakislari.FiyatGirisi;
 import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
+import siirtfistik.cekirdek.isakislari.OturumAcma;
+import siirtfistik.cekirdek.kayitlar.IKullaniciKayitlari;
+import siirtfistik.veri.sqlite.SqliteKullaniciKayitlari;
 import siirtfistik.cekirdek.isakislari.RaporHazirlama;
 import siirtfistik.cekirdek.isakislari.UreticiOdemesi;
 import siirtfistik.cekirdek.kayitlar.IAvansKayitlari;
@@ -95,6 +98,17 @@ class Yapilandirma {
     @Bean
     IUreticiKayitlari ureticiKayitlari(DataSource ds) {
         return new SqliteUreticiKayitlari(ds);
+    }
+
+    /** Giriş yapan kişiler (K54, S22). */
+    @Bean
+    IKullaniciKayitlari kullaniciKayitlari(DataSource ds) {
+        return new SqliteKullaniciKayitlari(ds);
+    }
+
+    @Bean
+    OturumAcma oturumAcma(IKullaniciKayitlari kayitlar) {
+        return new OturumAcma(kayitlar);
     }
 
     @Bean

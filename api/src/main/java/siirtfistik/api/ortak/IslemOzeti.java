@@ -13,10 +13,18 @@ import java.util.List;
  * @param kayitId   etkilenen kaydın teknik numarası
  * @param alanlar   yazılan alanlar ve değerleri (gizli alanlar maskeli)
  * @param kurallar  bu işlemde denetlenen kurallar, okunur cümle olarak
+ * @param yapan     işlemi yapan kullanıcının adı (K54); oturum yoksa null
+ *                  (yetki denetimi kapalıyken oturumsuz istek)
  */
 public record IslemOzeti(
         LocalDateTime zaman, String model, String islem, long kayitId,
-        List<AlanDegeri> alanlar, List<String> kurallar) {
+        List<AlanDegeri> alanlar, List<String> kurallar, String yapan) {
+
+    /** Uç noktalar bunu kullanır: yapan, isteğin oturumundan okunur. */
+    public IslemOzeti(LocalDateTime zaman, String model, String islem, long kayitId,
+            List<AlanDegeri> alanlar, List<String> kurallar) {
+        this(zaman, model, islem, kayitId, alanlar, kurallar, OturumBaglami.kullaniciAdi());
+    }
 
     public record AlanDegeri(String alan, String deger) {
     }

@@ -14,6 +14,7 @@ import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { BekleyenFis, FisFiyati, FiyatIstegi, GunlukFiyat, IslemOzeti, KaliteSinifi, Uretici } from '../tipler';
 import { SayfaIkonu } from '../bilesenler/Gorsel';
+import { YetkiliAlan, YetkiliDugme } from '../bilesenler/YetkiliAlan';
 
 type Hatalar = Partial<Record<'tarih' | 'kaliteSinifiKodu' | 'birimFiyat' | 'genel', string>>;
 
@@ -222,10 +223,12 @@ export function FiyatSayfasi() {
                             <td className="text-right">{tlKgGoster(b.onizleme.birimFiyat)}</td>
                             <td className="text-right font-semibold">{tlGoster(b.onizleme.tutar)}</td>
                             <td>
-                              <button type="button" disabled={isleniyor !== null} onClick={() => fiyatlandir(b.fisId)}
-                                className="rounded bg-emerald-700 px-2 py-0.5 text-white hover:bg-emerald-800 disabled:opacity-50">
-                                {isleniyor === b.fisId ? 'İşleniyor…' : 'Fiyatlandır'}
-                              </button>
+                              <YetkiliDugme islem="FIS_FIYATLANDIRMA">
+                                <button type="button" disabled={isleniyor !== null} onClick={() => fiyatlandir(b.fisId)}
+                                  className="rounded bg-emerald-700 px-2 py-0.5 text-white hover:bg-emerald-800 disabled:opacity-50">
+                                  {isleniyor === b.fisId ? 'İşleniyor…' : 'Fiyatlandır'}
+                                </button>
+                              </YetkiliDugme>
                               {satirHatasi[b.fisId] && <div role="alert" className="text-xs text-red-700">{satirHatasi[b.fisId]}</div>}
                             </td>
                           </>
@@ -302,7 +305,7 @@ export function FiyatSayfasi() {
           <ParametrePaneli />
         </div>
 
-        <FiyatFormu siniflar={siniflar} kaydedildi={fiyatKaydedildi} />
+        <YetkiliAlan islem="FIYAT_GIRISI"><FiyatFormu siniflar={siniflar} kaydedildi={fiyatKaydedildi} /></YetkiliAlan>
       </div>
     </div>
   );

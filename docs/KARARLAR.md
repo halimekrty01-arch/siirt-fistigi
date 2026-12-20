@@ -67,6 +67,7 @@ açıklayıp canlı değiştirebilmek).
 | K51 | Ara teslim (Hafta 9) eksiksiz: diyagramlar belgedeki `mermaid` metninden çizilir (tam ekran, yakınlaştırma); makinece okunabilir sözleşme `docs/openapi.json` (OpenAPI 3.1) API Sözleşmesi belgesinden **üretilir**; bağımsız paket her isteği ve hata kodunu ona karşı denetler; tek giriş sayfası `ARA_TESLIM.md` | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
 | K52 | Görsel kimlik: fıstık temalı tema tek yerde (`arayuz/src/index.css`: renk ölçeği, Inter yazı tipi, `kart` / `dugme-ana` / `sayfa-basligi`); gruplu koyu kenar çubuğu, simgeler (`Gorsel.tsx`, lucide-react); Pano'da bugünün özeti yalnızca API sayılarıyla | Görünmezlik | 2026-12-20 | Geçerli |
 | K53 | Dağıtım: arayüz jar'ın içinde (tek adres, `ArayuzSunucusu`); `npm run paketle` → gömülü Java'lı `SiirtFistik.exe` + zip (`jpackage`), port 8765, açılınca tarayıcı (`TarayiciAcici`); bulut için `Dockerfile` (denenmedi) | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
+| K54 | Giriş ve yetki: 5 rol (`Rol`), işlem × rol tablosu (`YetkiKurali`, S22), PBKDF2 parola özeti (`ParolaOzeti`), `kullanici` tablosu, çerezli oturum (`/api/oturum`), `@Yetki` + `YetkiDenetimi` (401 `OTURUM_GEREKLI`, 403 `YETKI_YOK`); denetim ayarlı, varsayılan kapalı, pakette açık (S35); arayüzde giriş ekranı ve yetkiye göre kilitli formlar | Karmaşıklık, Uyum, Sorumluluk | 2026-12-20 | Geçerli (VARSAYIM) |
 
 ## Ayrıntılar
 
@@ -1260,8 +1261,73 @@ açıklayıp canlı değiştirebilmek).
   (Windows "bilinmeyen yayıncı" uyarısı); yalnız Windows için zip üretilir
   (macOS/Linux'ta `.jar`). `Dockerfile` bu bilgisayarda Docker olmadığı için
   **denenmedi — VARSAYIM (DOĞRULANMALI)**. Bulutta ücretsiz planda disk
-  kalıcı değildir. Giriş/yetki yok (S22); paylaşılan adres herkese açıktır.
+  kalıcı değildir. Paylaşılan adres herkese açıktır; giriş ve yetki K54'te
+  eklendi (pakette açık).
 - **Brooks:** Uyum (hedef ortam), Görünmezlik (çalışan sistem gösterilebilir).
+- **Tarih:** 2026-12-20
+
+### K54 — Giriş ve yetki: roller, oturum, ayarlı denetim
+- **Karar:**
+  - **Roller** (`cekirdek/.../model/Rol`): Kantar görevlisi, Kalite
+    kontrolcü, Muhasebe, Depo sorumlusu, Yönetici —
+    [PAYDASLAR.md](PAYDASLAR.md)'deki beş rol.
+  - **Kim neyi yapar** (`cekirdek/.../kurallar/YetkiKurali`): sekiz kayıt
+    işleminin (`YetkiliIslem`) her biri için açık bir tablo; sıraya ya da
+    "rol seviyesi"ne dayanan karar yok (K44 ile aynı ilke). Okuma giriş
+    yapan herkese açık. Tablo **VARSAYIM (DOĞRULANMALI)** —
+    [S22](BELIRSIZLIK_KAYDI.md#s22): kantar = tartım + üretici kaydı; kalite =
+    analiz; muhasebe = üretici, fiyat, fiyatlandırma, avans, kesinti, ödeme;
+    depo = yalnız okur; yönetici = hepsi. Tablo [API Sözleşmesi
+    §1](API_SOZLESMESI.md)'nde de yazılı; bekçi testler (`YetkiKuraliTest`)
+    her rolün satırı olduğunu ve her işlemi en az bir rolün yapabildiğini
+    denetler.
+  - **Parola** (`ParolaOzeti`): düz metin hiçbir yerde saklanmaz;
+    PBKDF2-HMAC-SHA256, 120.000 tekrar, kullanıcı başına 16 bayt rastgele tuz;
+    karşılaştırma sabit sürede. `OturumAcma` "kullanıcı yok" ile "parola
+    yanlış"ı ayırt etmez (ikisi de 401 `GIRIS_BASARISIZ`): hangi adların
+    kayıtlı olduğu dışarıdan öğrenilemez.
+  - **Veri:** `kullanici` tablosu (`SqliteKullaniciKayitlari`), kullanıcı adı
+    küçük harfle. TASLAK VERİ: her rolden bir örnek hesap, **parola kullanıcı
+    adıyla aynı** (`TaslakKullanicilar`); kullanıcı tablosu boşsa eklenir.
+    Kullanıcı ekleme/silme ekranı yok — AÇIK.
+  - **Oturum** (`api/.../oturum/`): `POST /api/oturum` → rastgele 256 bit
+    anahtar `SIIRTFISTIK_OTURUM` çerezinde (`HttpOnly`, `SameSite=Strict`),
+    12 saat (`Oturumlar.OMUR`, enjekte saat K7); oturumlar bellekte, uygulama
+    kapanınca herkes yeniden girer. `GET /api/oturum` "ben kimim?" ve rolün
+    yetkileri; `DELETE` çıkış.
+  - **Denetim** (`YetkiDenetimi`): her kayıt uç noktası `@Yetki(işlem)` ile
+    işaretli (`YetkiIsaretiTest` eksik işareti yakalar; işaretsiz yazma
+    reddedilir). Denetim açıkken: oturumsuz 401 `OTURUM_GEREKLI`, rolün
+    yapamadığı işlem 403 `YETKI_YOK` (mesajda yapabilen roller). Kayıt yapan
+    yanıtın `islem.yapan` alanı kullanıcı adıdır (İşlem Günlüğü kim yaptı'yı
+    gösterir).
+  - **Ayar:** `siirtfistik.yetki-denetimi` — **varsayılan kapalı**,
+    `npm run paketle` paketinde açık. **VARSAYIM (DOĞRULANMALI)** —
+    [S35](BELIRSIZLIK_KAYDI.md#s35).
+  - **Arayüz:** giriş ekranı (örnek hesap kartları), üst çubukta kullanıcı ve
+    çıkış; rolün yapamadığı formlar kilitli görünür ("Bu işlemi Muhasebe,
+    Yönetici yapabilir"). Arayüz kararı vermez: yetki listesi
+    `GET /api/oturum`'dan gelir (K32).
+- **Gerekçe:** Uygulama artık başka bilgisayarlarda ve ağda çalışıyor (K53);
+  adresi bilen herkes ödeme kaydedebiliyordu. GİO-09 (yalnız yetkili
+  kullanıcılar) ve PAYDASLAR'daki rol ayrımı (fiyatı kantar görevlisi
+  girmemeli; ödemeyi muhasebe yapar) somut bir tasarım istiyordu. Yetki
+  tablosunu cekirdek'e koymak onu çatıdan bağımsız test edilebilir kılar
+  (K9, K12); ayarlı denetim gizli kabul testlerinin (S2) oturum bilmeden
+  çalışabilmesini korur.
+- **Ölçüm (2026-12-20):** cekirdek 25 yeni test, veri 4, api 10
+  (`OturumVeYetkiTest` denetim açık, `YetkiIsaretiTest`); bağımsız paket
+  `10_oturum`: denetim kapalıyken 68 geçti + 1 atlandı (rol testi); denetim
+  açık sunucuda (`--siirtfistik.yetki-denetimi=true`) paket kendisi giriş
+  yaparak **69 / 69**. Tarayıcıda: yanlış parola alanın altında; kantar
+  görevlisiyle fiyat formu kilitli ("Muhasebe, Yönetici yapabilir"); çıkış
+  giriş ekranına döner.
+- **Olumsuz sonuç:** Oturumlar bellekte (yeniden başlatınca çıkış); parola
+  değiştirme, kullanıcı yönetimi, giriş denemesi sınırı ve HTTPS yok (S2) —
+  açık ağda parola düz HTTP ile gider. Okuma herkese açık: kantar görevlisi
+  de raporları görür (S21 AÇIK).
+- **Brooks:** Karmaşıklık (kim neyi yapar gereksinimi), Uyum (gizli testlerle
+  uyum için ayar), Sorumluluk (işlemi kimin yaptığı kayıtlı).
 - **Tarih:** 2026-12-20
 
 ## Mimari karar kayıtları (ADR)
@@ -1483,6 +1549,9 @@ alacağı yeniden sorulacak.
 | Günde tek fiyat | Bir gün + sınıf için ikinci fiyat reddedilir; girilen fiyat düzeltilemez; geçmiş/gelecek güne giriş serbest | `FiyatGirisi` | S16, S26 |
 | Fiyat sabitlenir | Fiş tutarı fiyatlandırma anında `FisFiyati`'na yazılır; sonradan değişmez | `FisFiyatlandirma`, `FisFiyati` | S26 |
 | Birim fiyat girişi | Ondalık ayırıcı "," ya da "."; binlik ayırıcı yok; > 0, en fazla 2 ondalık | `MetinCevirici.birimFiyat` | S1, S9 |
+| Roller ve yetkiler | 5 rol; kim hangi kayıt işlemini yapar tablosu; okuma herkese açık | `YetkiKurali` | S22 |
+| Yetki denetimi | Varsayılan kapalı (API oturumsuz çağrılır); paketlenmiş uygulamada açık | `YetkiDenetimi` (`siirtfistik.yetki-denetimi`), `araclar/paketle.mjs` | S35 |
+| Oturum süresi | 12 saat; oturumlar bellekte | `Oturumlar.OMUR` | S22 |
 
 ## Açık Sorular
 

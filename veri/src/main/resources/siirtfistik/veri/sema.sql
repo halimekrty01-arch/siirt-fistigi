@@ -145,3 +145,12 @@ CREATE TABLE IF NOT EXISTS depo_girisi (
     kalite_sinifi_kodu TEXT NOT NULL REFERENCES kalite_sinifi (kod),
     miktar_gram        INTEGER NOT NULL
 );
+
+-- Sisteme giriş yapan kişiler (S22, K54). Parola düz metin değil, tuzlu özet
+-- (ParolaOzeti.metin). Kullanıcı adı küçük harfle saklanır; rol, Rol enum adı.
+CREATE TABLE IF NOT EXISTS kullanici (
+    kullanici_adi TEXT PRIMARY KEY,
+    ad_soyad      TEXT NOT NULL,
+    rol           TEXT NOT NULL,
+    parola_ozeti  TEXT NOT NULL
+);

@@ -13,6 +13,7 @@ import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { SayfaIkonu } from '../bilesenler/Gorsel';
+import { YetkiliAlan, YetkiliDugme } from '../bilesenler/YetkiliAlan';
 import type {
   Avans,
   AvansDurumu,
@@ -394,7 +395,7 @@ export function AvansKesintiSayfasi() {
                       <td className="text-right">{yuzdeGoster(k.oran)}</td>
                       <td>{tarihGoster(k.baslangic)}</td>
                       <td>{k.bitis ? tarihGoster(k.bitis) : <span className="text-slate-500">süresiz</span>}</td>
-                      <td><BitirHucresi p={k} bitti={islemYapildi} /></td>
+                      <td>{k.bitis ? null : <YetkiliDugme islem="KESINTI_PARAMETRESI"><BitirHucresi p={k} bitti={islemYapildi} /></YetkiliDugme>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -403,13 +404,13 @@ export function AvansKesintiSayfasi() {
             <p className="mt-1 text-xs text-slate-500">Örnek oranlar kurgusaldır, gerçek mevzuat değeri değildir.</p>
           </section>
 
-          <KesintiOnizlemeKutusu yenileme={yenileme} />
+          <YetkiliAlan islem="KESINTI_PARAMETRESI"><KesintiOnizlemeKutusu yenileme={yenileme} /></YetkiliAlan>
           <ParametrePaneli />
         </div>
 
         <div className="space-y-4">
-          <AvansFormu ureticiler={ureticiler} kaydedildi={islemYapildi} />
-          <KesintiFormu turler={turler} kaydedildi={islemYapildi} />
+          <YetkiliAlan islem="AVANS_KAYDI"><AvansFormu ureticiler={ureticiler} kaydedildi={islemYapildi} /></YetkiliAlan>
+          <YetkiliAlan islem="KESINTI_PARAMETRESI"><KesintiFormu turler={turler} kaydedildi={islemYapildi} /></YetkiliAlan>
         </div>
       </div>
     </div>

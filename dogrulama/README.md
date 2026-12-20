@@ -43,6 +43,10 @@ Bizim sunucuyu boş, geçici bir veritabanıyla 8099 portunda açar, paketi
 $env:HEDEF_ADRES = "http://localhost:8080"; npm run dogrula
 ```
 
+Sunucuda yetki denetimi açıksa (ör. `npm run paketle` paketi; K54, S35)
+paket bir kez giriş yapar: `$env:SIIRTFISTIK_KULLANICI` /
+`$env:SIIRTFISTIK_PAROLA`, verilmezse örnek Yönetici hesabı.
+
 > **Uyarı:** paket kayıt **yazar** (üretici, fiş, ödeme…). Yalnızca deneme
 > veritabanı olan bir sunucuya yöneltin, gerçek veriye değil.
 
@@ -62,6 +66,7 @@ $env:HEDEF_ADRES = "http://localhost:8080"; npm run dogrula
 | `07_odeme.test.mjs` | Gİ-14…Gİ-17, K16 | Uçtan uca ödeme; avans en eskiden (numara sırası değil); net ≥ 0; ikinci ödeme |
 | `08_depo_rapor.test.mjs` | Gİ-18…Gİ-21, K41 | Stok ve kantarda bekleyen; "yok" ≠ 0; günlük alım; kesinti özeti |
 | `09_eszamanlilik.test.mjs` | §9, S32, D6, D9 | Aynı anda ödeme/analiz/tartım: tam biri ya da hepsi, hiç 5xx yok |
+| `10_oturum.test.mjs` | §1 Oturum ve yetki, §2 Oturum, S35 | Giriş/çıkış, yanlış parola 401, çerez `HttpOnly` + `SameSite=Strict`, örnek hesaplar parola döndürmez; denetim açıksa rol 403 ve oturumsuz 401 |
 
 ## Sınırları (bilerek)
 

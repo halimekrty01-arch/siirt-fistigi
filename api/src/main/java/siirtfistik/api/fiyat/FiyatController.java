@@ -33,6 +33,8 @@ import siirtfistik.cekirdek.model.FisDurumu;
 import siirtfistik.cekirdek.model.FisFiyati;
 import siirtfistik.cekirdek.model.GunlukFiyat;
 import siirtfistik.cekirdek.model.KantarFisi;
+import siirtfistik.api.oturum.Yetki;
+import siirtfistik.cekirdek.kurallar.YetkiliIslem;
 
 /**
  * Günlük fiyat ve fiş fiyatlandırma uç noktaları (Gİ-09, Gİ-10, Gİ-11; K37).
@@ -75,6 +77,7 @@ class FiyatController {
     record FiyatGirisYaniti(GunlukFiyatYaniti fiyat, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.FIYAT_GIRISI)
     @PostMapping("/api/gunluk-fiyatlar")
     ResponseEntity<FiyatGirisYaniti> fiyatGir(@RequestBody FiyatIstegi istek) {
         var tarih = MetinCevirici.tarih(istek.tarih(), "tarih", "Tarih");
@@ -147,6 +150,7 @@ class FiyatController {
     record FiyatlandirmaYaniti(FisFiyatiYaniti fiyat, String fisDurumu, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.FIS_FIYATLANDIRMA)
     @PostMapping("/api/fis-fiyatlari")
     ResponseEntity<FiyatlandirmaYaniti> fiyatlandir(@RequestBody FiyatlandirmaIstegi istek) {
         if (istek.fisId() == null) {

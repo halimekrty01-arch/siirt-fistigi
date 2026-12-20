@@ -52,9 +52,40 @@ function sozlesmeyeUyar(yontem, yol, durum, govde) {
   }
 }
 
+// ---------------------------------------------------------------- oturum (K54)
+//
+// Sunucuda yetki denetimi açıksa (GET /api/oturum → denetim: true; ör.
+// paketlenmiş uygulama) paket bir kez giriş yapar ve her isteğe çerezi ekler.
+// Hesap: SIIRTFISTIK_KULLANICI / SIIRTFISTIK_PAROLA; verilmezse örnek
+// hesaplardan Yönetici (belgeye göre örnek hesapta parola = kullanıcı adı).
+// Denetim kapalıysa hiçbir şey yapılmaz; testler oturumsuz çalışır.
+
+let oturumCerezi = null;
+let oturumHazir = null;
+
+async function oturumuHazirla() {
+  const durum = await (await fetch(ADRES + '/api/oturum')).json().catch(() => null);
+  if (!durum?.denetim) return;
+  let ad = process.env.SIIRTFISTIK_KULLANICI;
+  let parola = process.env.SIIRTFISTIK_PAROLA;
+  if (!ad) {
+    const ornekler = await (await fetch(ADRES + '/api/oturum/ornek-hesaplar')).json();
+    ad = ornekler.find((k) => k.rol === 'YONETICI')?.kullaniciAdi;
+    parola = ad;
+  }
+  assert.ok(ad, 'Yetki denetimi açık ama giriş yapılacak hesap yok (SIIRTFISTIK_KULLANICI/SIIRTFISTIK_PAROLA verin)');
+  const y = await fetch(ADRES + '/api/oturum', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kullaniciAdi: ad, parola }),
+  });
+  assert.equal(y.status, 200, `Giriş yapılamadı (${ad}): ${y.status}`);
+  oturumCerezi = (y.headers.get('set-cookie') ?? '').split(';')[0];
+}
+
 /** Tek HTTP isteği. Gövde JSON değilse metin olarak döner. */
 export async function istek(yontem, yol, govde, hamGovde) {
-  const secenek = { method: yontem, headers: {} };
+  oturumHazir ??= oturumuHazirla();
+  await oturumHazir;
+  const secenek = { method: yontem, headers: oturumCerezi ? { Cookie: oturumCerezi } : {} };
   if (hamGovde !== undefined) {
     secenek.body = hamGovde;
     secenek.headers['Content-Type'] = 'application/json';
@@ -73,6 +104,7 @@ export async function istek(yontem, yol, govde, hamGovde) {
 export const getir = (yol) => istek('GET', yol);
 export const gonder = (yol, govde) => istek('POST', yol, govde);
 export const guncelle = (yol, govde) => istek('PUT', yol, govde);
+export const sil = (yol) => istek('DELETE', yol);
 
 /** 200 bekler ve gövdeyi döner. */
 export async function oku(yol) {

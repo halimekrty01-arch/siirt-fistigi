@@ -13,6 +13,7 @@ import { DURUM_ADI, DurumRozeti, FisDurumAkisi } from '../bilesenler/FisDurumAki
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { DepoGirisi, FisDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
 import { SayfaIkonu } from '../bilesenler/Gorsel';
+import { YetkiliAlan } from '../bilesenler/YetkiliAlan';
 
 const BOS_FORM: KantarIstegi = { ureticiId: null, brut: '', dara: '', plakaVeyaPartiNo: '' };
 
@@ -394,7 +395,7 @@ export function KantarSayfasi() {
           )}
         </div>
 
-        <TartimFormu ureticiler={ureticiler} kaydedildi={kaydedildi} />
+        <YetkiliAlan islem="KANTAR_TARTIMI"><TartimFormu ureticiler={ureticiler} kaydedildi={kaydedildi} /></YetkiliAlan>
       </div>
     </div>
   );

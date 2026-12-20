@@ -22,6 +22,8 @@ import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KaliteSonucu;
 import siirtfistik.cekirdek.isakislari.YeniKaliteAnalizi;
 import siirtfistik.cekirdek.kayitlar.IKaliteAnaliziKayitlari;
+import siirtfistik.api.oturum.Yetki;
+import siirtfistik.cekirdek.kurallar.YetkiliIslem;
 
 /**
  * Kalite analizi uç noktaları (Gİ-05, Gİ-07; K36). İnce (K9, K29).
@@ -57,6 +59,7 @@ class KaliteController {
     }
 
     /** Kaydetmeden kesin net (K32: arayüz hesaplamaz). */
+    @Yetki(YetkiliIslem.KALITE_ANALIZI)
     @PostMapping("/api/kalite-analizleri/onizleme")
     OnizlemeYaniti onizleme(@RequestBody KaliteIstegi istek) {
         NetAgirlikSonucu s = akis.onizle(fisId(istek),
@@ -69,6 +72,7 @@ class KaliteController {
     record KaydetmeYaniti(KaliteAnaliziYaniti analiz, String fisDurumu, IslemOzeti islem) {
     }
 
+    @Yetki(YetkiliIslem.KALITE_ANALIZI)
     @PostMapping("/api/kalite-analizleri")
     ResponseEntity<KaydetmeYaniti> kaydet(@RequestBody KaliteIstegi istek) {
         long fisId = fisId(istek);

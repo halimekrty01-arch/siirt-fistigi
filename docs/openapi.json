@@ -85,6 +85,222 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oturum": {
+      "get": {
+        "summary": "OturumYaniti",
+        "responses": {
+          "200": {
+            "description": "OturumYaniti; giriş yoksa kullanici: null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OturumYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "200 OturumYaniti + Set-Cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kullaniciAdi": {
+                    "type": "string"
+                  },
+                  "parola": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kullaniciAdi",
+                  "parola"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200 OturumYaniti + Set-Cookie; yanlışsa 401 GIRIS_BASARISIZ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OturumYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Kullanıcı adı ya da parola yanlış (K54)",
+            "x-hata-kodlari": [
+              "GIRIS_BASARISIZ"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "200 OturumYaniti (kullanici: null), çerez silinir",
+        "responses": {
+          "200": {
+            "description": "200 OturumYaniti (kullanici: null), çerez silinir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OturumYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oturum/ornek-hesaplar": {
+      "get": {
+        "summary": "[{kullaniciAdi, adSoyad, rol, rolAdi}]: parolası kullanıcı adıyla aynı TASLAK hesaplar",
+        "responses": {
+          "200": {
+            "description": "[{kullaniciAdi, adSoyad, rol, rolAdi}]: parolası kullanıcı adıyla aynı TASLAK hesaplar; parola dönmez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -122,6 +338,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -212,6 +441,32 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
             "x-hata-kodlari": [
@@ -287,6 +542,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -396,6 +664,32 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Adresteki numarayla kayıt yok",
             "x-hata-kodlari": [
@@ -493,6 +787,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -554,6 +861,32 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
             ],
             "content": {
               "application/json": {
@@ -645,6 +978,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Adresteki numarayla kayıt yok",
             "x-hata-kodlari": [
@@ -725,6 +1071,32 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -783,6 +1155,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -830,6 +1215,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -901,6 +1299,32 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
             ],
             "content": {
               "application/json": {
@@ -1012,6 +1436,32 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -1081,6 +1531,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -1139,6 +1602,32 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
             ],
             "content": {
               "application/json": {
@@ -1231,6 +1720,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -1281,6 +1783,32 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
             ],
             "content": {
               "application/json": {
@@ -1361,6 +1889,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -1405,6 +1946,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -1472,6 +2026,32 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
             ],
             "content": {
               "application/json": {
@@ -1562,6 +2142,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -1612,6 +2205,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -1682,6 +2288,32 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
             ],
             "content": {
               "application/json": {
@@ -1790,6 +2422,32 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
             "x-hata-kodlari": [
@@ -1883,6 +2541,32 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -1952,6 +2636,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -2002,6 +2699,32 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
             ],
             "content": {
               "application/json": {
@@ -2092,6 +2815,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -2151,6 +2887,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -2226,6 +2975,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -2283,6 +3045,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -2353,6 +3128,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -2413,6 +3201,19 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
             ],
             "content": {
               "application/json": {
@@ -2497,6 +3298,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -2571,6 +3385,19 @@
               }
             }
           },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "422": {
             "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
             "x-hata-kodlari": [
@@ -2605,7 +3432,7 @@
     "schemas": {
       "IslemOzeti": {
         "type": "object",
-        "description": "zaman, model (örn. \"Uretici\"), islem (EKLENDI / GUNCELLENDI …), kayitId, alanlar: [{alan, deger}], kurallar: [metin]",
+        "description": "zaman, model (örn. \"Uretici\"), islem (EKLENDI / GUNCELLENDI …), kayitId, alanlar: [{alan, deger}], kurallar: [metin], yapan (kullanıcı adı | null; K54)",
         "properties": {
           "zaman": {
             "description": "zaman"
@@ -2629,6 +3456,32 @@
             "type": "array",
             "items": {},
             "description": "kurallar: [metin]"
+          },
+          "yapan": {
+            "description": "yapan (kullanıcı adı | null; K54)"
+          }
+        }
+      },
+      "OturumYaniti": {
+        "type": "object",
+        "description": "kullanici: {kullaniciAdi, adSoyad, rol, rolAdi} | null, yetkiler: [işlem kodu], islemler: [{kod, ad, roller: [rol adı]}] (YetkiKurali tablosu), denetim (yetki denetimi açık mı)",
+        "properties": {
+          "kullanici": {
+            "type": "object",
+            "description": "kullanici: {kullaniciAdi, adSoyad, rol, rolAdi} | null"
+          },
+          "yetkiler": {
+            "type": "array",
+            "items": {},
+            "description": "yetkiler: [işlem kodu]"
+          },
+          "islemler": {
+            "type": "array",
+            "items": {},
+            "description": "islemler: [{kod, ad, roller: [rol adı]}] (YetkiKurali tablosu)"
+          },
+          "denetim": {
+            "description": "denetim (yetki denetimi açık mı)"
           }
         }
       },
@@ -3003,7 +3856,10 @@
               "RAPOR_TARIHLERI_GECERSIZ",
               "GECERSIZ_ISTEK",
               "KAYIT_CAKISMASI",
-              "BEKLENMEYEN_HATA"
+              "BEKLENMEYEN_HATA",
+              "GIRIS_BASARISIZ",
+              "OTURUM_GEREKLI",
+              "YETKI_YOK"
             ]
           },
           "mesaj": {
@@ -3170,6 +4026,18 @@
     },
     "BEKLENMEYEN_HATA": {
       "http": 500,
+      "alan": null
+    },
+    "GIRIS_BASARISIZ": {
+      "http": 401,
+      "alan": "parola"
+    },
+    "OTURUM_GEREKLI": {
+      "http": 401,
+      "alan": null
+    },
+    "YETKI_YOK": {
+      "http": 403,
       "alan": null
     }
   }

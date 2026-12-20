@@ -12,8 +12,9 @@ import { apiGet } from '../api';
 import { kgGoster, tarihGoster, tlGoster } from '../bicim';
 import { EtiketAciklamasi } from '../bilesenler/Etiket';
 import { DURUM_ADI } from '../bilesenler/FisDurumAkisi';
-import { FistikLogo, ModulIkonu } from '../bilesenler/Gorsel';
+import { FistikLogo, ModulIkonu, RolIkonu } from '../bilesenler/Gorsel';
 import { MODULLER } from '../moduller';
+import { useOturum } from '../oturum';
 import type { GunlukAlimOzeti, StokDurumu } from '../tipler';
 
 // ---------------------------------------------------------------- bugünün özeti
@@ -187,6 +188,47 @@ function DersTeslimi() {
 
 // ---------------------------------------------------------------- sayfa
 
+// ---------------------------------------------------------------- sizin işleriniz
+
+/**
+ * Giriş yapan kişinin kayıt yapabildiği sekmeler (K54). Hangi işlemi
+ * yapabildiği API'den gelir (oturum.tsx); burada yalnızca sekmelere eşlenir.
+ */
+function SizinIsleriniz() {
+  const { bilgi, yapabilir } = useOturum();
+  const k = bilgi?.kullanici;
+  if (!k) return null;
+  const sekmeler = MODULLER.filter((m) => m.islemler?.some(yapabilir));
+  return (
+    <section aria-label="Sizin işleriniz" className="kart flex flex-col gap-4 p-5 md:flex-row md:items-center">
+      <div className="flex items-center gap-3">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-white shadow-md">
+          <RolIkonu rol={k.rol} className="h-6 w-6" />
+        </span>
+        <div className="leading-tight">
+          <p className="text-sm text-slate-500">Hoş geldiniz,</p>
+          <p className="font-semibold text-emerald-950">{k.adSoyad}</p>
+          <p className="text-xs text-emerald-700">{k.rolAdi}</p>
+        </div>
+      </div>
+      <div className="md:ml-auto">
+        {sekmeler.length === 0 ? (
+          <p className="text-sm text-slate-600">Rolünüz kayıt yapmaz; listeleri, stoku ve raporları görebilirsiniz.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {sekmeler.map((m) => (
+              <Link key={m.yol} to={m.yol}
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900 transition hover:border-emerald-400 hover:bg-emerald-100">
+                <ModulIkonu yol={m.yol} className="h-4 w-4" /> {m.baslik}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function Pano() {
   return (
     <div className="space-y-8">
@@ -215,6 +257,8 @@ export function Pano() {
           </div>
         </div>
       </section>
+
+      <SizinIsleriniz />
 
       <BugununOzeti />
 
