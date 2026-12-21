@@ -41,6 +41,10 @@
   body {
     background-color: var(--color-krem);
   }
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-kabuk) 100%, #94a3b8) var(--color-krem);
+  }
   ::selection {
     background: var(--color-emerald-200);
   }
@@ -134,6 +138,17 @@
   .kart table thead tr {
     border-bottom: 1px solid color-mix(in oklab, var(--color-kabuk) 90%, white);
   }
+  /* Başlık satırına hafif krem zemin: sütun adları veriden ayrılır. */
+  .kart table thead th {
+    padding-top: 0.5rem;
+    background: color-mix(in oklab, var(--color-krem) 70%, white);
+  }
+  .kart table thead th:first-child {
+    border-top-left-radius: 0.5rem;
+  }
+  .kart table thead th:last-child {
+    border-top-right-radius: 0.5rem;
+  }
   .kart table tbody tr {
     transition: background-color 0.1s;
   }
@@ -179,6 +194,46 @@
   }
   .kart table tbody tr:hover {
     background-color: color-mix(in oklab, var(--color-emerald-50) 70%, white);
+  }
+
+  /* "Kurallar / Parametreler" panelleri: çalışma kartlarından ayrılsın diye
+     krem zemin, solda yeşil şerit, küçük büyük harfli başlık, yeşil madde
+     imleri. İçerik (kurallar, etiketler) değişmez; yalnızca görünüm. */
+  .kart.kurallar {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-krem) 55%, white), white 70%);
+    border-left: 3px solid var(--color-emerald-400);
+    color: #334155;
+    line-height: 1.55;
+  }
+  .kart.kurallar > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-emerald-800);
+  }
+  .kart.kurallar > h3::before {
+    content: "";
+    width: 0.95rem;
+    height: 0.95rem;
+    flex-shrink: 0;
+    background: currentColor;
+    /* lucide "book-open" simgesi, maske olarak */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .kart.kurallar li::marker {
+    color: var(--color-emerald-500);
+  }
+
+  /* İnce kaydırma çubuğu (kenar çubuğu ve uzun listeler). */
+  .ince-kaydirma {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-kabuk) 100%, #94a3b8) transparent;
+  }
+  .ince-kaydirma.koyu {
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
   }
 }
 

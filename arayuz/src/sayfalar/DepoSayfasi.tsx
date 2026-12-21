@@ -46,7 +46,7 @@ function StokTablosu({ s }: { s: StokDurumu }) {
 
 function KurallarPaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="kurallar space-y-2 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Fıstık depoya <strong>kalite analizi kaydedilince</strong> girer: kesin net (nem ve yabancı madde düşülmüş), sınıfıyla <Etiket tur="VARSAYIM" /> (Gİ-19, S4).</li>

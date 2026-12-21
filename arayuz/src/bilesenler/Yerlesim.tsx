@@ -13,9 +13,9 @@ import { ApiGostergesi, FistikLogo, ModulIkonu, RolIkonu } from './Gorsel';
 /** Menü grupları: fıstığın sistemdeki yolculuğu sırasıyla. */
 
 function menuSinifi({ isActive }: { isActive: boolean }) {
-  return `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
+  return `group relative flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm transition ${
     isActive
-      ? 'bg-white/12 font-semibold text-white shadow-inner ring-1 ring-white/15'
+      ? 'bg-white/12 font-semibold text-white shadow-inner ring-1 ring-white/15 before:absolute before:top-2 before:bottom-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-emerald-300'
       : 'text-emerald-100/80 hover:bg-white/6 hover:text-white'
   }`;
 }
@@ -32,7 +32,7 @@ function MenuOgesi({ yol, baslik }: { yol: string; baslik: string }) {
       {({ isActive }) => (
         <>
           <span
-            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition ${
               isActive ? 'bg-emerald-300 text-emerald-950' : 'bg-white/8 text-emerald-200 group-hover:bg-white/12'
             }`}
           >
@@ -54,18 +54,18 @@ function KenarCubugu() {
   const modul = new Map(MODULLER.map((m) => [m.yol, m]));
   return (
     <div className="flex h-full flex-col bg-[radial-gradient(120%_60%_at_0%_0%,#3b5a24_0%,transparent_60%),linear-gradient(180deg,#1d3311_0%,#16260d_100%)] text-white">
-      <NavLink to="/" className="flex items-center gap-3 px-5 pt-6 pb-5">
+      <NavLink to="/" className="flex items-center gap-3 px-5 pt-5 pb-4">
         <FistikLogo className="h-11 w-11 drop-shadow" />
         <span className="leading-tight">
           <span className="block text-[15px] font-bold tracking-tight">Siirt Fıstığı</span>
           <span className="block text-xs text-emerald-200/80">Alım ve Üretici Ödeme</span>
         </span>
       </NavLink>
-      <nav aria-label="Modüller" className="flex-1 space-y-5 overflow-y-auto px-3 pb-6">
+      <nav aria-label="Modüller" className="ince-kaydirma koyu flex-1 space-y-4 overflow-y-auto px-3 pb-6">
         <MenuOgesi yol="/" baslik="Pano" />
         {GRUPLAR.map((g) => (
           <div key={g.ad}>
-            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-emerald-300/70 uppercase">{g.ad}</p>
+            <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-emerald-300/70 uppercase">{g.ad}</p>
             <ul className="space-y-0.5">
               {g.yollar.map((y) => {
                 const m = modul.get(y);
@@ -83,9 +83,12 @@ function KenarCubugu() {
           <MenuOgesi key={m.yol} yol={m.yol} baslik={m.baslik} />
         ))}
       </nav>
-      <div className="border-t border-white/10 px-5 py-4 text-xs text-emerald-200/70">
-        <p className="font-medium text-emerald-100">BMH-405 Yazılım Mühendisliği</p>
-        <p>Prototip — ders projesi</p>
+      <div className="flex items-center gap-3 border-t border-white/10 px-5 py-3.5 text-xs text-emerald-200/70">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/8 text-[10px] font-bold tracking-wide text-emerald-200">405</span>
+        <span className="leading-tight">
+          <span className="block font-medium text-emerald-100">BMH-405 Yazılım Mühendisliği</span>
+          <span className="block">Prototip — ders projesi</span>
+        </span>
       </div>
     </div>
   );
@@ -172,6 +175,12 @@ export function Yerlesim() {
         <main key={konum.pathname} className="belir mx-auto max-w-[1400px] min-w-0 px-4 py-6 sm:px-8 sm:py-8">
           <Outlet />
         </main>
+        <footer className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 border-t border-kabuk/70 px-4 py-4 text-xs text-slate-500 sm:px-8 print:hidden">
+          <span className="flex items-center gap-2">
+            <FistikLogo className="h-4 w-4" /> Siirt Fıstığı Alım ve Üretici Ödeme Sistemi
+          </span>
+          <span>Hesaplar sunucuda yapılır · ekrandaki veriler kurgusal örnektir (TASLAK VERİ)</span>
+        </footer>
       </div>
     </div>
   );

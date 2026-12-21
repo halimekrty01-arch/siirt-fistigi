@@ -179,7 +179,7 @@ function GecmisOdemeler({ odemeler, ureticiAdi }: { odemeler: Odeme[]; ureticiAd
 
 function KurallarPaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="kurallar space-y-2 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Hesap zinciri sabit (K16): fiş tutarları → ödeme brütü → kesintiler → net alacak → avans mahsubu → net ödeme.</li>

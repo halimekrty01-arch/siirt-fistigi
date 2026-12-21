@@ -254,7 +254,7 @@ function KesintiOnizlemeKutusu({ yenileme }: { yenileme: number }) {
 
 function ParametrePaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="kurallar space-y-2 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Kesinti türleri ve oranları koda yazılı değil; bu tablodaki tarihli kayıtlardan okunur (K14).

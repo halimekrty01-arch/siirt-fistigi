@@ -38,7 +38,7 @@ function hatayaCevir(err: unknown): Hatalar {
 /** Kurallar / Parametreler: sınıf listesi ve bu ekranı etkileyen VARSAYIM'lar. */
 function ParametrePaneli({ siniflar }: { siniflar: KaliteSinifi[] }) {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-3 kart p-4 text-sm">
+    <section aria-label="Kurallar ve parametreler" className="kurallar space-y-3 kart p-4 text-sm">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <div>
         <h4 className="font-medium">Kalite sınıfları <Etiket tur="TASLAK" /></h4>

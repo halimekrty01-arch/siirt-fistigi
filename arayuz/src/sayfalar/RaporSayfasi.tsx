@@ -204,7 +204,7 @@ function KesintiOzetiRaporu({ o }: { o: KesintiOzeti }) {
 
 function KurallarPaneli() {
   return (
-    <section aria-label="Kurallar ve parametreler" className="space-y-2 kart p-4 text-sm print:hidden">
+    <section aria-label="Kurallar ve parametreler" className="kurallar space-y-2 kart p-4 text-sm print:hidden">
       <h3 className="font-semibold">Kurallar / Parametreler</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>Hangi raporların istendiği <Etiket tur="ACIK" /> (S13); bu üçü geçici seçim <Etiket tur="VARSAYIM" />.</li>
