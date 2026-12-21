@@ -80,6 +80,7 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 22 Ara | "yeşil temalı olmasın tam biraz düzenle" | Rapor lacivert-gri resmî temaya geçti (kapak beyaz zemin, solda lacivert şerit); çizim boyutları ayarlandı, yarım boş sayfa ve bölünen tablo kalmadı (21 sayfa) | K58 |
 | 22 Ara | "raporda eksik bir şey kalmasın en güzel şekilde hazırla yeşil fıstık temalı olsun ya" | Rapor yeşil fıstık temasına döndü (logolu kapak, özet sayılar); eklenenler: 35 hücreli geçiş tablosu, C4 bağlam çizimi, rol-yetki tablosu, 6 ekran görüntüsü, Ek A–C (docs'tan her üretimde okunur: 84 kriter, 37 belirsizlik, 48 uç nokta), Ek D kaynakça; MİMARİ'de eskimiş iki satır (bağlamda Yönetici yok, "yetki AÇIK") düzeltildi | K58 |
 | 22 Ara | "projeyi son kez kontrol et ve eksiksiz tamamla" | Son tarama: Java 325 test metodu, `dogrula` 73 test (0 başarısız), arayüz 17/17, derleme, paket ve `.exe` duman testi (401/403 dahil) geçti. Eskimiş sayılar düzeltildi (ARA_TESLIM, Savunma Rehberi, Soru Bankası, KARARLAR: S1–S37, 48 uç nokta, 73 test); kök `README.md` eklendi | K58 |
+| 22 Ara | "bana rapor hazırladın ya onu hocaya sunmam için 10 dakıkalık bir pdf ver ki çalışayım" | Sunum çalışma notu `rapor/Siirt_Fistigi_Sunum_Notu.pdf` (8 sayfa; `npm run sunum`): 9 bölümlük 10 dakikalık plan, konuşma metinleri, ezber sayıları, demo adımları, 12 soru-cevap | K58 |
 
 ---
 

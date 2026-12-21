@@ -49,6 +49,7 @@ npm run test:arayuz               # arayüzün saf fonksiyon testleri
 .\mvnw.cmd install -DskipTests
 npm run dogrula                   # bağımsız kara kutu paketi (73 test, yalnız HTTP)
 npm run rapor                     # proje raporunun PDF'ini yeniden üretir
+npm run sunum                     # 10 dakikalık sunum çalışma notu (PDF)
 ```
 
 ## Yapı

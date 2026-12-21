@@ -1,4 +1,5 @@
 // npm run rapor — rapor/rapor.html'den rapor/Siirt_Fistigi_Proje_Raporu.pdf üretir (K58).
+// npm run sunum — rapor/sunum.html'den rapor/Siirt_Fistigi_Sunum_Notu.pdf (10 dakikalık sunum çalışma notu).
 //
 // Bilgisayardaki Chrome ya da Edge'i "headless" (penceresiz) açar, sayfayı
 // yazdırır. Çizimler (mermaid) sayfa içinde çizilir; çizimlerin bitmesi için
@@ -15,8 +16,17 @@ import { pathToFileURL } from 'node:url';
 import { ekleriYerlestir } from './rapor-ekler.mjs';
 
 const kok = resolve(import.meta.dirname, '..');
-const kaynak = resolve(kok, 'rapor/rapor.html');
-const hedef = resolve(kok, 'rapor/Siirt_Fistigi_Proje_Raporu.pdf');
+const BELGELER = {
+  rapor: ['rapor/rapor.html', 'rapor/Siirt_Fistigi_Proje_Raporu.pdf'],
+  sunum: ['rapor/sunum.html', 'rapor/Siirt_Fistigi_Sunum_Notu.pdf'],
+};
+const secim = BELGELER[process.argv[2] ?? 'rapor'];
+if (!secim) {
+  console.error(`Bilinmeyen belge: ${process.argv[2]} (rapor ya da sunum)`);
+  process.exit(1);
+}
+const kaynak = resolve(kok, secim[0]);
+const hedef = resolve(kok, secim[1]);
 const gecici = resolve(kok, 'rapor/.derlenmis.html');
 
 const { html, sayilar } = ekleriYerlestir(kok, readFileSync(kaynak, 'utf8'));

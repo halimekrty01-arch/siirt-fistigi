@@ -1478,6 +1478,11 @@ açıklayıp canlı değiştirebilmek).
     C4 bağlam ve kapsayıcı, rol-yetki tablosu (`YetkiKurali`), ADR,
     belirsizlik, doğrulama sonuçları, çalışan uygulamadan 6 ekran görüntüsü
     (`rapor/gorseller/`, örnek verilerle), kaynakça.
+  - **Sunum notu:** `rapor/sunum.html` → `npm run sunum` →
+    `rapor/Siirt_Fistigi_Sunum_Notu.pdf` (8 sayfa): raporu 10 dakikada
+    anlatmak için zaman planı, bölüm başına konuşma metni ve rapor sayfası,
+    ezberlenecek sayılar, canlı gösterim adımları (yedek planıyla), 12 olası
+    soru. Rapor sayfa numaralarına bağlıdır; rapor değişirse elle güncellenir.
   - **Görünüm:** yeşil fıstık teması (kullanıcı isteği; uygulamanın
     renkleri ve fıstık logosu), kapakta özet sayılar.
   - **Kapsam diyagramı** raporda mermaid yerine elle konumlanmış SVG'dir
