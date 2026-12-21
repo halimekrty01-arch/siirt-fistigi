@@ -157,7 +157,10 @@ function KesintiFormu({ turler, kaydedildi }: { turler: string[]; kaydedildi: (o
 
 function BitirHucresi({ p, bitti }: { p: KesintiParametresi; bitti: (o: IslemOzeti) => void }) {
   const [acik, setAcik] = useState(false);
-  const [bitis, setBitis] = useState(bugunMetni());
+  // Önerilen bitiş: bugün; oran ileri bir günde başlıyorsa o gün (aksi hâlde
+  // önerilen tarih hemen "başlangıçtan önce olamaz" hatası verirdi). Yalnızca
+  // varsayılan değer; kuralı API denetler. ISO tarihler metin olarak sıralanır.
+  const [bitis, setBitis] = useState(() => (p.baslangic > bugunMetni() ? p.baslangic : bugunMetni()));
   const [hata, setHata] = useState<string | null>(null);
 
   if (p.bitis) return null;

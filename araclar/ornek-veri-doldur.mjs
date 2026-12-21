@@ -131,9 +131,13 @@ async function main() {
     }
   }
 
-  // 3) Bugünkü tartımlar (bugün hiç tartım yoksa) ve kaliteleri
+  // 3) Bugünkü tartımlar ve kaliteleri — bu betiğin bugünkü tartımları (aynı
+  // plaka + brüt) zaten varsa eklenmez. "Bugün hiç tartım yoksa" denmez: boş
+  // veritabanının TASLAK verisinde de bugün tarihli fişler var.
   const fisler = await oku('/api/kantar-fisleri');
-  if (!fisler.some((f) => f.tartimZamani.startsWith(bugun))) {
+  const eklenmis = fisler.some((f) => f.tartimZamani.startsWith(bugun)
+    && BUGUN_TARTIMLAR.some(([, brut, , plaka]) => f.plakaVeyaPartiNo === plaka && f.brut === brut));
+  if (!eklenmis) {
     for (const [ad, brut, dara, plaka, sinif, nem, ym] of BUGUN_TARTIMLAR) {
       const y = await kaydet('/api/kantar-fisleri', { ureticiId: id(ad), brut, dara, plakaVeyaPartiNo: plaka });
       sayac.tartim++;

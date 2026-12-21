@@ -22,6 +22,7 @@ import { IslemGunluguSayfasi } from './sayfalar/IslemGunluguSayfasi';
 import { KullanicilarSayfasi } from './sayfalar/KullanicilarSayfasi';
 import { YedeklemeSayfasi } from './sayfalar/YedeklemeSayfasi';
 import { MODULLER } from './moduller';
+import { SayfaBulunamadi } from './sayfalar/SayfaBulunamadi';
 import './index.css';
 
 // Belge ekranı (Markdown kütüphanesi + bütün docs/*.md) büyük olduğu için
@@ -71,9 +72,9 @@ function OturumKapisi() {
         <Route index element={<Pano />} />
         <Route path="/hesabim" element={<HesabimSayfasi />} />
         {MODULLER.map((m) => (
-          <Route key={m.yol} path={m.yol} element={OZEL_SAYFALAR[m.yol] ?? <p>Sayfa bulunamadı.</p>} />
+          <Route key={m.yol} path={m.yol} element={OZEL_SAYFALAR[m.yol] ?? <SayfaBulunamadi />} />
         ))}
-        <Route path="*" element={<p>Sayfa bulunamadı.</p>} />
+        <Route path="*" element={<SayfaBulunamadi />} />
       </Route>
     </Routes>
   );
