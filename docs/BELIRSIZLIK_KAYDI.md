@@ -70,7 +70,7 @@ kural değiştirilir ve testi güncellenir.
 | S10 | Avans alacaktan büyükse | Eksiklik, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI) | `OdemeHesaplayici` |
 | S11 | Ödeme ne zaman, hangi fişleri kapsar? | Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tüm açık fişler | `UreticiOdemesi` (K39) |
 | S12 | Depo stoku nasıl izlenir? | Sözcüksel, Kapsam | AÇIK | VARSAYIM (DOĞRULANMALI): tek depo, sınıfa göre; çıkış ve depo firesi AÇIK | Depo stoku |
-| S13 | Hangi raporlar? | Muğlaklık | AÇIK | VARSAYIM (DOĞRULANMALI): 3 rapor, ekran + yazdırma; CSV/PDF AÇIK | Raporlama |
+| S13 | Hangi raporlar? | Muğlaklık | AÇIK | VARSAYIM (DOĞRULANMALI): 3 rapor, ekran + yazdırma + CSV (K57); PDF dosyası AÇIK | Raporlama, `csv.ts` |
 | S14 | Kesinti oranında hangi tarih? (S7 ile birlikte) | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): ödeme günü | `KesintiHesaplayici` (K14) |
 | S15 | Aynı gün birden fazla teslimat | Kapsam, Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): her tartım ayrı fiş | `KantarTartimi` |
 | S16 | Gün içinde fiyat değişimi ve tartım anı | Gönderim | AÇIK | VARSAYIM (DOĞRULANMALI): tartım zamanı saklanır, fiyat günde tek | `FiyatBelirlemeKurali` |
@@ -485,6 +485,12 @@ alacaktan büyükse ne olur ([S10](#s10)), aynı gün birden çok teslimat
   kesinti özeti; depo stok raporu Depo ekranındaki tarihli stok. Biçim: ekran
   ve tarayıcıdan yazdırma; CSV/PDF dosyası AÇIK (sütunlar, ayırıcı, kim açacak
   bilinmiyor).
+- **Ek karar (2026-12-21, kullanıcı: "Yalnız CSV ekle"):** CSV dışa aktarma
+  VARSAYIM (DOĞRULANMALI) olarak eklendi — [K57](KARARLAR.md#k57): Türkçe
+  Excel biçimi (";" ayırıcı, ondalık virgül, UTF-8 BOM), değeri olmayan hücre
+  boş. PDF dosyası hâlâ AÇIK (tarayıcının "PDF olarak kaydet"i yeterli
+  sayıldı). Müşteriye sorulacak: "Raporları hangi programda açıyorsunuz;
+  muhasebe programınız belirli bir CSV düzeni bekliyor mu?"
 - **Etkilediği yer:** Raporlama modülü.
 
 ## J. Teslimat senaryoları

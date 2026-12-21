@@ -54,7 +54,7 @@ açıklayıp canlı değiştirebilmek).
 | K38 | Avans ve kesinti: avans yalnızca nakit TL (`AvansKaydi`; tutar > 0, gelecek tarih yok); açık avans `AvansDurumu`'nda; kesinti oranları `KesintiParametresiGirisi` (aynı tür çakışamaz, "Bitir" ile kapatılır, kendiliğinden kapanma yok); `KesintiHesaplayici` (brüt üzerinden, tür başına bir kez, ödeme günü oranı) | Değişkenlik, Uyum, Görünmezlik | 2026-12-18 | Geçerli |
 | K39 | Ödeme: `OdemeHesaplayici` (K16 zinciri; avans en eskisinden, net ≥ 0); `UreticiOdemesi` ("Fiyatlandı" fişlerin hepsi, ödeme tarihi bugün; önizle / kaydet); fişler "Ödemeye Hazır" olur, ödemenin tek durumu "hesaplandı" (onay/iptal AÇIK); avans kalanı ödemelerdeki mahsuplardan | Karmaşıklık, Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
 | K40 | Depo: giriş kalite analizi kaydedilince (`KaliteSiniflandirma`), kesin net + sınıf, tarih = teslim günü; `StokHesaplayici` (sınıfa göre, tarihteki stok, kantarda bekleyen tartım neti); çıkış ve depo firesi AÇIK | Karmaşıklık, Uyum, Değişkenlik | 2026-12-18 | Geçerli |
-| K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
+| K41 | Raporlar: üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti (saf hesaplayıcılar + `RaporHazirlama`, yazma yok); dönem uç günler dahil, kayıt kendi günüyle döneme girer; ekran + yazdırma, CSV/PDF AÇIK | Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli; CSV → K57 |
 | K42 | Gereksinim ve Belirsizlik Kaydı ekranı `docs/*.md`'yi Vite ile derlemede okur (kopya yok, API'siz); Markdown `react-markdown` + `remark-gfm`; etiketler rozet, S/K/Gİ başlıkları kısa adres; sayfa ayrı parça | Görünmezlik, Sorumluluk | 2026-12-18 | Geçerli |
 | K43 | Veri katmanı SQLite + açık SQL (`JdbcClient`), JPA yok; tam sayı sütunlar (kuruş, gram, baz puan, kuruş/kg) değer tiplerinin kendi dönüşümleriyle; `schema.sql`; `ICalismaBirimi` (tek işlem); kimlik sayacı tablosu | Görünmezlik, Sorumluluk, Değişkenlik | 2026-12-18 | Geçerli |
 | K44 | Fiş durum geçişleri açık tablo (`FisDurumGecisi`); durumların iş soruları (`kantardaBekliyor`, `fiyatBekliyor`) `FisDurumu` yapıcısında; yazılış sırasına (`ordinal`/`compareTo`) dayanan karar yok; bekçi test | Görünmezlik, Değişkenlik | 2026-12-18 | Geçerli |
@@ -70,6 +70,7 @@ açıklayıp canlı değiştirebilmek).
 | K54 | Giriş ve yetki: 5 rol (`Rol`), işlem × rol tablosu (`YetkiKurali`, S22), PBKDF2 parola özeti (`ParolaOzeti`), `kullanici` tablosu, çerezli oturum (`/api/oturum`), `@Yetki` + `YetkiDenetimi` (401 `OTURUM_GEREKLI`, 403 `YETKI_YOK`); denetim ayarlı, varsayılan kapalı, pakette açık (S35); arayüzde giriş ekranı ve yetkiye göre kilitli formlar | Karmaşıklık, Uyum, Sorumluluk | 2026-12-20 | Geçerli (VARSAYIM) |
 | K55 | Kullanıcı yönetimi (`KullaniciYonetimi`: ekle, ad/rol/aktiflik, parola sıfırla, kendi parolası; silme yok, pasifleştirme; son yönetici korunur), `@Yetki(herZaman)`; kalıcı İşlem Günlüğü (`islem_kaydi`, `?yapan`/`?model`/`?enFazla`); giriş denemesi sınırı (5 yanlış → 5 dk, 429); arayüzde Kullanıcılar, İşlem Günlüğü, Hesabım | Sorumluluk, Karmaşıklık | 2026-12-21 | Geçerli (VARSAYIM) |
 | K56 | Veritabanı yedeği: günlük otomatik (`yedekler/siirtfistik-YYYY-AA-GG.db`, en yeni 7), Yönetici anlık indirir (`VACUUM INTO`), geri yükleme uygulama kapalıyken dosya değiştirerek; `/api/yedekler` her zaman denetlenir, indirme günlüğe yazılır | Sorumluluk, Görünmezlik | 2026-12-21 | Geçerli (VARSAYIM) |
+| K57 | Raporlar CSV olarak indirilir: arayüzde `csv.ts` (API'nin metinlerinden, hesap yok), Türkçe Excel biçimi (`;`, ondalık virgül, UTF-8 BOM), "yok" boş hücre, formül enjeksiyonuna karşı koruma; PDF AÇIK | Uyum, Görünmezlik | 2026-12-21 | Geçerli (VARSAYIM) |
 
 ## Ayrıntılar
 
@@ -1418,6 +1419,35 @@ açıklayıp canlı değiştirebilmek).
   günlükte).
 - **Tarih:** 2026-12-21
 
+### K57 — Raporların CSV dışa aktarımı (S13)
+- **Karar:** Üç rapor (üretici hesap dökümü, günlük alım özeti, dönemsel
+  kesinti özeti) Raporlama ekranındaki **CSV indir** düğmesiyle dosyaya
+  alınır. Kullanıcı kararı: "Yalnız CSV ekle" (2026-12-21); öteki AÇIK
+  konular (S12 depo çıkışı, S20/S28 ödeme onayı ve iptali, S24 fiş iptali,
+  S3 üretici pasifleştirme) bilerek AÇIK bırakıldı.
+  - **Nerede:** arayüzde `arayuz/src/csv.ts` (saf fonksiyonlar) — API'ye yeni
+    uç nokta eklenmedi: CSV, ekranda gösterilen API yanıtının başka bir
+    gösterimidir; rakamlar API metninden karakterle çevrilir, toplanmaz
+    (K32). Böylece arayüz sözleşmesi (K3, K45) büyümedi.
+  - **Biçim** — VARSAYIM (DOĞRULANMALI), S13: ayırıcı `;` (Türkçe Excel
+    virgülü ondalık sayar), ondalık virgül, binlik ayırıcı yok, tarih
+    GG.AA.YYYY, CRLF, başta UTF-8 BOM (Excel Türkçe harfleri bozmasın).
+  - **"Yok" ≠ 0** (K41): kalitesi/fiyatı olmayan fişin kesin net ve tutar
+    hücresi boş; toplamın kaç fişten geldiği ayrı sütunda.
+  - **Güvenlik:** "=", "+", "-", "@" ile başlayan metin hücresinin başına `'`
+    konur (Excel formül enjeksiyonu; üretici adı serbest metin).
+- **Gerekçe:** Muhasebe raporları Excel'de işler; yazdırma tek başına
+  yetmiyordu. PDF için tarayıcının "PDF olarak kaydet"i var; ayrı PDF
+  üretimi eklenmedi (AÇIK).
+- **Ölçüm (2026-12-21):** `arayuz/test/csv.test.ts` 7 test (ondalık, BOM ve
+  ayırıcı, tırnak, formül enjeksiyonu, boş ≠ 0, üç rapor); tarayıcıda
+  üretici dökümü indirildi ve içerik denetlendi.
+- **Olumsuz sonuç:** CSV yalnızca arayüzden alınır; başka bir program API'den
+  CSV isteyemez (JSON alıp kendisi çevirir). Muhasebe programının beklediği
+  özel bir düzen varsa (S13 sorusu) değişir.
+- **Brooks:** Uyum (dış program: Excel'in Türkçe biçimi), Görünmezlik.
+- **Tarih:** 2026-12-21
+
 ## Mimari karar kayıtları (ADR)
 
 Dersin karar kaydı biçiminde (Nygard 2011; Hafta 9) en önemli altı karar.
@@ -1609,7 +1639,7 @@ alacağı yeniden sorulacak.
 | "Fire" anlamı | Fire = üreticiden düşülen yabancı madde; depo firesi ayrı kavram | `NetAgirlikHesaplayici`, sözlük | S17 |
 | Depo giriş anı | Kalite analizi kaydedilince, kesin net ve sınıfla; tarih = teslim (tartım) günü | `KaliteSiniflandirma` | S4, S12 |
 | Stok ayrımı | Tek depo, kalite sınıfına göre; çıkış ve depo firesi yok (stok yalnızca artar) | `StokHesaplayici` | S12, S17 |
-| Rapor listesi | Üç rapor; ekran + yazdırma; CSV/PDF yok | `RaporHazirlama`, `RaporSayfasi` | S13 |
+| Rapor listesi | Üç rapor; ekran + yazdırma + CSV (`;`, ondalık virgül, BOM); PDF dosyası yok | `RaporHazirlama`, `RaporSayfasi`, `arayuz/src/csv.ts` | S13 |
 | Rapor dönemi tarihi | Fiş teslim günü, avans veriliş günü, ödeme/kesinti ödeme günü; uç günler dahil | `UreticiDokumuHesaplayici`, `GunlukAlimHesaplayici`, `KesintiOzetiHesaplayici` | S30 |
 | Varsayılan dönem | Dönem verilmezse ayın ilk günü – bugün | `RaporController` | S30 |
 | Üretici güncelleme | Kimlik no değişmez; eski değerler kalıcı tutulmaz (yalnızca işlem özeti) | `UreticiKaydi.guncelle`, `UreticiDegisikligi` | S3 |

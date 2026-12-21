@@ -64,6 +64,11 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 19–20 Ara | "devam et" (×12), "ben devam et demeden sen devam et" | Kural bozma taraması (66 bozma), kara kutu testleri, test saati | `c46fc3e` … `9ad3c69`; K49 |
 | 20 Ara 17:44 | "ne eklenebilirse ekle ödev çok güzel ve eksiksiz olsun" | Bağımsız doğrulama paketi; **iki gerçek hata bulundu ve düzeltildi** | `e8f70e0`; K50 |
 | 20 Ara 19:16 | "buna promptlar ekle", "en güzel şekilde sen yap" | Bu belge | — |
+| 20–21 Ara | "site eksiksiz … pdflere uygun", "daha göz alıcı …", "hocaya çalışır bir uygulama olarak göstermem için yardımcı ol" | Ara teslim sayfası, OpenAPI, tema, Windows `.exe` paketi | `892a35b`, `28d4d21`, `00eb737`; K51–K53 |
+| 21 Ara | "sitenin bizim giriş yapacağımız kısımları geliştir", "ikisi birden", "daha kapsamlı ve donanımlı olsun" | Giriş ve roller; kullanıcı yönetimi, kalıcı İşlem Günlüğü, giriş sınırı | `a9b9a29`, `6a7eb2a`; K54, K55; S35, S36 |
+| 21 Ara | "tasarımını biraz daha özenli yap … abartı durmasın", "gece modu oluşturmak istemiyorum ama … oranlı olsun" | Ortak sayfa başlığı, eşit yan sütun, taşmayan tablolar | `492d0cb`, `e921481` |
+| 21 Ara | "giriş yaparken parola yanlış diyo", "kendimi yönetici olarak giriş yapamıyorum" | Giriş ekranı yol gösterir; sunucu yokken açık uyarı (neden: sunucu kapanmıştı) | `dcba030`, `5365729` |
+| 21 Ara | "ödevin özellik açısından kusursuz olması için son özellikleri ekle" → asistan AÇIK konuları listeledi, **"Yalnız CSV ekle"** | Günlük yedek (GİO-05, karar gerektirmiyordu); raporların CSV'si; öteki AÇIK konular bilerek bırakıldı | `5365729`; K56, K57; S37 |
 
 ---
 

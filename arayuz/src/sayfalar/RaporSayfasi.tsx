@@ -1,6 +1,7 @@
 // Raporlama ekranı (Gİ-21; K41): üretici hesap dökümü, günlük alım özeti,
-// dönemsel kesinti özeti. Ekranda gösterilir ve tarayıcıdan yazdırılır
-// (menü yazdırılmaz). CSV/PDF dosyası ve müstahsil makbuzu AÇIK (S13, S23).
+// dönemsel kesinti özeti. Ekranda gösterilir, tarayıcıdan yazdırılır (menü
+// yazdırılmaz) ve CSV olarak indirilir (K57, src/csv.ts; VARSAYIM S13).
+// PDF dosyası ve müstahsil makbuzu AÇIK (S13, S23).
 //
 // Hiçbir toplam burada hesaplanmaz (K32): hepsi API'den (cekirdek rapor
 // hesaplayıcıları). Raporlar kayıt yazmaz.
@@ -11,8 +12,10 @@ import { Link, useSearchParams } from 'react-router';
 import { ApiHatasi, apiGet } from '../api';
 import { bugunMetni, kgGoster, tarihGoster, tlGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
-import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
-import type { AlimToplami, GunlukAlimOzeti, HesapOzeti, KesintiOzeti, Uretici, UreticiDokumu } from '../tipler';
+import { DURUM_ADI, DurumRozeti } from '../bilesenler/FisDurumAkisi';
+import { csvIndir, gunlukAlimCsv, kesintiOzetiCsv, ureticiDokumuCsv } from '../csv';
+import { Download, Printer } from 'lucide-react';
+import type { AlimToplami, FisDurumu, GunlukAlimOzeti, HesapOzeti, KesintiOzeti, Uretici, UreticiDokumu } from '../tipler';
 
 type RaporTuru = 'uretici' | 'gunluk' | 'kesinti';
 
@@ -210,7 +213,7 @@ function KurallarPaneli() {
         <li>Kalitesi ya da fiyatı olmayan fiş kesin net / tutar toplamına girmez, 0 sayılmaz; kaç fişten geldiği yazılır.</li>
         <li>Raporlar kayıt yazmaz; rakamlar diğer ekranlarla aynı hesaplardan gelir.</li>
         <li>Depo stok raporu: <Link to="/depo" className="text-emerald-700 hover:underline">Depo Stoku</Link> ekranında tarihli stok.</li>
-        <li>Biçim: ekran ve tarayıcıdan yazdırma. CSV/PDF dosyası <Etiket tur="ACIK" /> (S13); müstahsil makbuzu <Etiket tur="ACIK" /> (S23).</li>
+        <li>Biçim: ekran, tarayıcıdan yazdırma ve CSV <Etiket tur="VARSAYIM" /> (S13: Türkçe Excel için ";" ayırıcı, ondalık virgül; değeri olmayan hücre boş). PDF dosyası ve müstahsil makbuzu <Etiket tur="ACIK" /> (S13, S23).</li>
       </ul>
     </section>
   );
@@ -257,12 +260,26 @@ export function RaporSayfasi() {
     setParams(yeni, { replace: true });
   }
 
+  /** Ekrandaki raporun aynısını CSV olarak indirir; dosya adı rapor ve dönemi taşır. */
+  function csvAl() {
+    if (!veri) return;
+    const donem = `${baslangic}_${bitis}`;
+    if (tur === 'uretici' && 'teslimatlar' in veri) {
+      csvIndir(`uretici-dokumu-${veri.ureticiId}_${donem}.csv`,
+        ureticiDokumuCsv(veri, uretici?.adSoyad ?? '', (k) => DURUM_ADI[k as FisDurumu] ?? k));
+    } else if (tur === 'gunluk' && 'gunler' in veri) {
+      csvIndir(`gunluk-alim_${donem}.csv`, gunlukAlimCsv(veri));
+    } else if (tur === 'kesinti' && 'turler' in veri) {
+      csvIndir(`kesinti-ozeti_${donem}.csv`, kesintiOzetiCsv(veri));
+    }
+  }
+
   const girdi = 'rounded border px-2 py-1 text-sm';
   return (
     <div className="space-y-6">
       <SayfaBasligi yol="/rapor" baslik="Raporlama" ek={<Etiket tur="TASLAK" />} />
       <p className="text-sm text-slate-600 print:hidden">
-        Var olan kayıtlardan dönem raporları. Hiçbir şey kaydetmez; “Yazdır” ile kâğıda ya da tarayıcının PDF'ine alınabilir.
+        Var olan kayıtlardan dönem raporları. Hiçbir şey kaydetmez; “CSV indir” ile Excel'de açılır, “Yazdır” ile kâğıda ya da tarayıcının PDF'ine alınır.
       </p>
 
       <div className="flex flex-wrap gap-2 print:hidden" role="tablist">
@@ -294,10 +311,15 @@ export function RaporSayfasi() {
           <input type="date" value={bitis} onChange={(e) => setBitis(e.target.value)}
             className={`${girdi} ${hata?.alan === 'bitis' ? 'border-red-500' : 'border-slate-300'}`} />
         </label>
-        <button type="button" onClick={() => window.print()} disabled={!veri}
-          className="dugme-ana">
-          Yazdır
-        </button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button type="button" onClick={csvAl} disabled={!veri}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-700 px-3.5 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">
+            <Download className="h-4 w-4" /> CSV indir
+          </button>
+          <button type="button" onClick={() => window.print()} disabled={!veri} className="dugme-ana">
+            <Printer className="h-4 w-4" /> Yazdır
+          </button>
+        </div>
       </div>
 
       {hata && <p role="alert" className="text-sm text-red-700">{hata.mesaj}</p>}
