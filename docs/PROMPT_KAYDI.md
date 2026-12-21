@@ -73,6 +73,7 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 21 Ara | "sitenin görünümünde de değişiklikler yap" | Sığan kenar çubuğu (etkin sayfa şeridi), ayrışan "Kurallar / Parametreler" panelleri, tablo başlık zemini, ince kaydırma çubukları, sayfa alt bilgisi; iş kuralı değişmedi | K52 devamı |
 | 21 Ara | "giriş … parola yanlış … benim bilgilerimle yönetici yap" | Kullanıcılar ekranından öğrencinin kendi yönetici hesabı açıldı (parolayı kendisi seçti); örnek hesaplar ve kod değişmedi | — |
 | 21 Ara | "sıfır yazan yerler … dolu dolu gözüksün değerler gir" | `npm run ornek-veri`: kurgusal kayıtları gerçek iş akışlarıyla (HTTP) giren, tekrar çalıştırılabilir betik; hesap yok (K32) | K24 |
+| 21 Ara | "zeynep aslanı yönetici yapmışsın beni yapar mısın" | Örnek yönetici hesabının (`yonetici`) adı öğrencinin adı oldu (`TaslakKullanicilar`); giriş bilgisi aynı | — |
 
 ---
 

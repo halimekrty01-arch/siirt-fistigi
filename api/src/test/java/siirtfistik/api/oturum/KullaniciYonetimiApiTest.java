@@ -111,7 +111,7 @@ class KullaniciYonetimiApiTest {
         mockMvc.perform(get("/api/oturum/ornek-hesaplar")).andExpect(jsonPath("$.length()").value(4));
 
         json(put("/api/kullanicilar/yonetici"), y, """
-                {"adSoyad":"Zeynep Arslan","rol":"MUHASEBE","aktif":true}""")
+                {"adSoyad":"Halime Kurtay","rol":"MUHASEBE","aktif":true}""")
                 .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.kod").value("SON_YONETICI"));
         json(put("/api/kullanicilar/olmayan"), y, """
                 {"adSoyad":"X","rol":"MUHASEBE","aktif":true}""")
