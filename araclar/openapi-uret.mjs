@@ -26,7 +26,11 @@ const ORTAK = {
   GECERSIZ_ISTEK: 400, KAYIT_CAKISMASI: 409, BEKLENMEYEN_HATA: 500,
   // Oturum ve yetki (K54; §1 "Oturum ve yetki"): 401/403 yalnızca yetki denetimi açıkken.
   GIRIS_BASARISIZ: 401, OTURUM_GEREKLI: 401, YETKI_YOK: 403,
+  // Giriş denemesi sınırı (K55).
+  COK_FAZLA_DENEME: 429,
 };
+/** Ayardan bağımsız her zaman oturum isteyen adresler (K55; @Yetki(herZaman) ve kendi parolası). */
+const herZamanMi = (adres) => adres.startsWith('/api/kullanicilar') || adres === '/api/oturum/parola';
 /** Oturum gerektirmeyen adresler (YetkiDenetimi.serbest). */
 const serbestMi = (adres) => adres === '/api/durum' || adres === '/api/oturum' || adres.startsWith('/api/oturum/');
 
@@ -161,8 +165,14 @@ for (const [yontem, adresHucre, istek, yanit, hatalar] of ucNoktaSatirlari) {
   if (kod404) responses[404] = hataYaniti('Adresteki numarayla kayıt yok', [kod404]);
   const kural422 = kurallar.filter((k) => !(k === kod404 && !geriTirnakli(hataMetni).includes(k)));
   if (kural422.length) responses[422] = hataYaniti('İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)', kural422);
-  if (adres === '/api/oturum' && yontem === 'POST') responses[401] = hataYaniti('Kullanıcı adı ya da parola yanlış (K54)', ['GIRIS_BASARISIZ']);
-  if (!serbestMi(adres)) {
+  if (adres === '/api/oturum' && yontem === 'POST') {
+    responses[401] = hataYaniti('Kullanıcı adı ya da parola yanlış (K54)', ['GIRIS_BASARISIZ']);
+    responses[429] = hataYaniti('Üst üste yanlış parola; bekleme süresi (K55)', ['COK_FAZLA_DENEME']);
+  }
+  if (herZamanMi(adres)) {
+    responses[401] = hataYaniti('Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)', ['OTURUM_GEREKLI']);
+    if (adres.startsWith('/api/kullanicilar')) responses[403] = hataYaniti('Yalnızca Yönetici (KULLANICI_YONETIMI, S22); her zaman', ['YETKI_YOK']);
+  } else if (!serbestMi(adres)) {
     responses[401] = hataYaniti('Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)', ['OTURUM_GEREKLI']);
     if (yontem !== 'GET') responses[403] = hataYaniti('Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken', ['YETKI_YOK']);
   }
@@ -197,7 +207,7 @@ const sozlesme = {
   components: { schemas: semalar },
   'x-hata-kodlari': Object.fromEntries([
     ...hataTablosu.map((h) => [h.kod, { http: 422, alan: h.alan, anlam: h.anlam }]),
-    ...Object.entries(ORTAK).map(([kod, http]) => [kod, { http, alan: kod === 'GECERSIZ_ISTEK' ? 'parametre ya da alan adı' : kod === 'GIRIS_BASARISIZ' ? 'parola' : null }]),
+    ...Object.entries(ORTAK).map(([kod, http]) => [kod, { http, alan: kod === 'GECERSIZ_ISTEK' ? 'parametre ya da alan adı' : kod === 'GIRIS_BASARISIZ' ? 'parola' : kod === 'COK_FAZLA_DENEME' ? 'kullaniciAdi' : null }]),
   ]),
 };
 

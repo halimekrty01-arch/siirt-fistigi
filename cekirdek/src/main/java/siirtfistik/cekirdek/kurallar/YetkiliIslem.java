@@ -13,7 +13,9 @@ public enum YetkiliIslem {
     FIS_FIYATLANDIRMA("Fiş fiyatlandırma"),
     AVANS_KAYDI("Avans verme"),
     KESINTI_PARAMETRESI("Kesinti oranları"),
-    ODEME_KAYDI("Ödeme kaydı");
+    ODEME_KAYDI("Ödeme kaydı"),
+    /** Kullanıcı ekleme, rol değiştirme, pasifleştirme, parola sıfırlama (K55). */
+    KULLANICI_YONETIMI("Kullanıcı yönetimi");
 
     private final String ad;
 

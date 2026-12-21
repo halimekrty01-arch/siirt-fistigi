@@ -93,6 +93,7 @@ kural değiştirilir ve testi güncellenir.
 | S33 | Ödeme hangi IBAN'a yapıldı? | Eksiklik | AÇIK | — (ödeme IBAN saklamıyor) | `Odeme`, `UreticiOdemesi` |
 | S34 | Birim fiyatın üst sınırı var mı? | Eksiklik | AÇIK | — (yalnızca > 0 ve ≤ 2 ondalık) | `BirimFiyat`, `FiyatGirisi` |
 | S35 | Gizli testler ve dış sistemler oturum açabilecek mi? | Eksiklik, Uyum | AÇIK | VARSAYIM (DOĞRULANMALI): yetki denetimi varsayılan kapalı, pakette açık (K54) | `YetkiDenetimi` |
+| S36 | İşlem Günlüğü yazılamazsa iş kaydı da geri alınmalı mı? | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): günlük ayrı işlemde; iş kaydı kalır (K55) | `IslemGunlugu` |
 
 
 ## Müşteriye ilk üç soru (önem sırasıyla)
@@ -857,3 +858,22 @@ alacaktan büyükse ne olur ([S10](#s10)), aynı gün birden çok teslimat
   (`SIIRTFISTIK_KULLANICI` / `SIIRTFISTIK_PAROLA`).
 - **Etkilediği yer:** `YetkiDenetimi`, `araclar/paketle.mjs`,
   `dogrulama/istemci.mjs`, API Sözleşmesi §1.
+
+### S36 — İşlem Günlüğü yazılamazsa iş kaydı da geri alınmalı mı? (→ GİO-08, K55)
+- **İlgili ifade / kural:** "Bir ödemenin her kuruşu kaynağına kadar
+  izlenebilmelidir" (GİO-08). K55 günlüğü kalıcı yaptı; günlük iş kaydından
+  sonra ayrı bir işlemde yazılıyor.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Günlük, iş kaydının parçasıdır: biri yazılamazsa ikisi de geri alınır.
+  2. Günlük yardımcıdır: iş kaydı kalır, günlük satırı eksik olabilir.
+  3. Günlük ayrı bir sistemde (denetim sunucusu) tutulur.
+- **LLM'in sessiz varsayımı:** Günlüğü ya hiç düşünmez ya da her yazmayı
+  aynı işleme koyar ve hatada ne olacağını söylemez.
+- **Senaryo sorusu:** "Bir ödeme kaydedildi ama 'kim yaptı' kaydı
+  yazılamadı. Ödeme geçerli sayılsın mı, yoksa hiç olmamış mı sayılsın?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — [K55](KARARLAR.md#k55):
+  yorum 2. İstek 500 döner, iş kaydı kalır. Yorum 1 için uç noktalardaki
+  `gunluk.ekle` çağrıları iş akışının işlemine (`ICalismaBirimi`) alınır.
+- **Etkilediği yer:** `IslemGunlugu`, kayıt yapan bütün uç noktalar.

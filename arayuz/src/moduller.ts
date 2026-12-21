@@ -20,9 +20,11 @@ export interface Modul {
    * panodaki "sizin işleriniz" için. Kimin yapabileceği burada değil, API'de.
    */
   islemler?: readonly IslemKodu[];
+  /** Doluysa sekme yalnızca bu işlemi yapabilene görünür (ör. Kullanıcılar → Yönetici). */
+  gerekli?: IslemKodu;
 }
 
-/** Ders kapsamındaki 8 modül + gereksinim ve belirsizlik kaydı. */
+/** Ders kapsamındaki 8 modül + yönetim (İşlem Günlüğü, Kullanıcılar) + gereksinim ve belirsizlik kaydı. */
 export const MODULLER: readonly Modul[] = [
   { yol: '/uretici', baslik: 'Üretici Kaydı', aciklama: 'Üretici ekleme, arama, filtreleme ve detay kartı.', islemler: ['URETICI_KAYDI'] },
   { yol: '/kantar', baslik: 'Kantar Tartımı', aciklama: 'Brüt ve dara ile tartım neti; fişin durum akışı.', islemler: ['KANTAR_TARTIMI'] },
@@ -32,5 +34,7 @@ export const MODULLER: readonly Modul[] = [
   { yol: '/odeme', baslik: 'Ödeme', aciklama: 'Fiyatlanan fişlerin dökümü: brüt, kesintiler, avans mahsubu, net ödeme.', islemler: ['ODEME_KAYDI'] },
   { yol: '/depo', baslik: 'Depo Stoku', aciklama: 'Kalite sınıfına göre ambardaki fıstık; giriş hareketleri, tarihteki stok.' },
   { yol: '/rapor', baslik: 'Raporlama', aciklama: 'Üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti; yazdırılabilir.' },
+  { yol: '/islem-gunlugu', baslik: 'İşlem Günlüğü', aciklama: 'Kim, ne zaman, hangi kaydı yaptı: kalıcı denetim izi; kişiye ve modele göre süzülür.' },
+  { yol: '/kullanicilar', baslik: 'Kullanıcılar', aciklama: 'Kullanıcı ekleme, rol değiştirme, pasifleştirme, parola sıfırlama; rol × işlem tablosu.', islemler: ['KULLANICI_YONETIMI'], gerekli: 'KULLANICI_YONETIMI' },
   { yol: '/kayit', baslik: 'Gereksinim ve Belirsizlik Kaydı', aciklama: 'Ara teslim (Hafta 9), gereksinimler, belirsizlikler, kabul kriterleri, durum makinesi, mimari, kararlar, API sözleşmesi.' },
 ];

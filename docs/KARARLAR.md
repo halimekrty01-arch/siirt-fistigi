@@ -46,7 +46,7 @@ açıklayıp canlı değiştirebilmek).
 | K30 | Prototip arayüz `arayuz` modülünde, Spring MVC + Thymeleaf | Uyum, Sorumluluk | 2026-12-16 | Değiştirildi → K31 |
 | K31 | Arayüz React + TypeScript + Tailwind (Vite) `arayuz/` klasöründe; veriyi Spring Boot api'den alır; `npm run gelistir` ikisini birden başlatır | Uyum, Değişkenlik, Sorumluluk | 2026-12-16 | Geçerli |
 | K32 | Arayüz hiçbir iş hesabı yapmaz; gösterdiği her hesaplanmış sayı api üzerinden cekirdek'ten gelir. Model adları Türkçe (K2), İngilizce eşlemesi belgede | Görünmezlik, Değişkenlik | 2026-12-16 | Geçerli |
-| K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Saklama kısmı değiştirildi → K43; işlem özeti ve hata biçimi geçerli |
+| K33 | Kayıtlar şimdilik bellekte (`veri/.../bellek/`); kayıt yapan her uç nokta `IslemOzeti` döner ve İşlem Günlüğü'ne yazar; hata yanıtı `{kod, mesaj, alan}`, iş kuralı 422, okunamayan istek 400 | Görünmezlik, Değişkenlik, Uyum | 2026-12-16 | Saklama kısmı değiştirildi → K43; İşlem Günlüğü kalıcı → K55; işlem özeti ve hata biçimi geçerli |
 | K34 | Üretici kimlik ve iletişim bilgileri değer tipleriyle: `KimlikNo` (`TcKimlikNo` kontrol haneli / `VergiNo` 10 hane), `Iban` (mod-97), `Telefon` (cep); dışarıya maskeli | Karmaşıklık, Uyum | 2026-12-16 | Geçerli |
 | K35 | Net ağırlık iki aşamalı: kantarda `KantarFisi` (brüt, dara, tartım neti), kalitede ayrı kayıt (nem, yabancı madde, sınıf, kesin net). Fişin durum geçmişi var; durum yalnızca bir sonrakine ilerler (`FisDurumGecisi`). "Otomatik net" api önizlemesinden | Değişkenlik, Görünmezlik, Karmaşıklık | 2026-12-18 | Geçerli |
 | K36 | Kalite: `KaliteAnalizi` kaydı (fiş başına bir, tek sınıf); sınıf listesi parametre kaydı (`KaliteSinifi` kod/ad/aktif), koda yazılmaz; fiyat çarpanı ve sınıf firesi modele eklenmez, ekranda AÇIK. Yeni durum `KALITE_BELIRLENDI` | Değişkenlik, Karmaşıklık, Görünmezlik | 2026-12-18 | Geçerli |
@@ -68,6 +68,7 @@ açıklayıp canlı değiştirebilmek).
 | K52 | Görsel kimlik: fıstık temalı tema tek yerde (`arayuz/src/index.css`: renk ölçeği, Inter yazı tipi, `kart` / `dugme-ana` / `sayfa-basligi`); gruplu koyu kenar çubuğu, simgeler (`Gorsel.tsx`, lucide-react); Pano'da bugünün özeti yalnızca API sayılarıyla | Görünmezlik | 2026-12-20 | Geçerli |
 | K53 | Dağıtım: arayüz jar'ın içinde (tek adres, `ArayuzSunucusu`); `npm run paketle` → gömülü Java'lı `SiirtFistik.exe` + zip (`jpackage`), port 8765, açılınca tarayıcı (`TarayiciAcici`); bulut için `Dockerfile` (denenmedi) | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
 | K54 | Giriş ve yetki: 5 rol (`Rol`), işlem × rol tablosu (`YetkiKurali`, S22), PBKDF2 parola özeti (`ParolaOzeti`), `kullanici` tablosu, çerezli oturum (`/api/oturum`), `@Yetki` + `YetkiDenetimi` (401 `OTURUM_GEREKLI`, 403 `YETKI_YOK`); denetim ayarlı, varsayılan kapalı, pakette açık (S35); arayüzde giriş ekranı ve yetkiye göre kilitli formlar | Karmaşıklık, Uyum, Sorumluluk | 2026-12-20 | Geçerli (VARSAYIM) |
+| K55 | Kullanıcı yönetimi (`KullaniciYonetimi`: ekle, ad/rol/aktiflik, parola sıfırla, kendi parolası; silme yok, pasifleştirme; son yönetici korunur), `@Yetki(herZaman)`; kalıcı İşlem Günlüğü (`islem_kaydi`, `?yapan`/`?model`/`?enFazla`); giriş denemesi sınırı (5 yanlış → 5 dk, 429); arayüzde Kullanıcılar, İşlem Günlüğü, Hesabım | Sorumluluk, Karmaşıklık | 2026-12-21 | Geçerli (VARSAYIM) |
 
 ## Ayrıntılar
 
@@ -1330,6 +1331,55 @@ açıklayıp canlı değiştirebilmek).
   uyum için ayar), Sorumluluk (işlemi kimin yaptığı kayıtlı).
 - **Tarih:** 2026-12-20
 
+### K55 — Kullanıcı yönetimi, kalıcı İşlem Günlüğü, giriş denemesi sınırı
+- **Karar:**
+  - **Kullanıcı yönetimi** (`cekirdek/.../isakislari/KullaniciYonetimi`):
+    yönetici kullanıcı ekler, ad-soyad/rol/aktifliği değiştirir, parolayı
+    sıfırlar; herkes kendi parolasını (mevcut parolayı girerek) değiştirir.
+    Kurallar — **VARSAYIM (DOĞRULANMALI)**, [S22](BELIRSIZLIK_KAYDI.md#s22):
+    kullanıcı adı 3–32 karakter (harf, rakam, `.` `_` `-`), benzersiz;
+    parola en az 8 karakter ve kullanıcı adından farklı; kullanıcı
+    **silinmez, pasifleştirilir** (İşlem Günlüğü'ndeki "yapan" her zaman bir
+    kişiye karşılık gelsin); **son aktif yönetici** rolünü kaybedemez,
+    pasifleşemez (sistem yönetilemez hâle gelmesin). Yeni yetki
+    `KULLANICI_YONETIMI` (yalnız Yönetici). Pasifleşen kullanıcının ve
+    parolası sıfırlananın açık oturumları kapanır; kendi parolasını
+    değiştirenin öteki oturumları kapanır.
+  - **Her zaman denetim:** `@Yetki(herZaman = true)` — kullanıcı yönetimi ve
+    `POST /api/oturum/parola` `siirtfistik.yetki-denetimi` kapalıyken de
+    oturum ister. Yeni uç noktalar olduğu için gizli testleri (S35)
+    etkilemez; ayar kapalıyken kimsenin oturumsuz kullanıcı ekleyememesi için.
+  - **Kalıcı İşlem Günlüğü** (K33'ün "bellekte" kısmının yerine):
+    `islem_kaydi` + sıralı `islem_kaydi_alani` / `islem_kaydi_kurali`
+    tabloları (`SqliteIslemKaydiKayitlari`); yalnızca eklenir.
+    `GET /api/islemler?yapan=&model=&enFazla=` (varsayılan 500, en çok 5000).
+    Günlük iş kaydından sonra ayrı işlemde yazılır — VARSAYIM (DOĞRULANMALI),
+    [S36](BELIRSIZLIK_KAYDI.md#s36).
+  - **Giriş denemesi sınırı** (`GirisDenemeleri`): aynı kullanıcı adına üst
+    üste 5 yanlış parola → 5 dakika 429 `COK_FAZLA_DENEME`; doğru giriş
+    sayacı sıfırlar; bellekte. Sayılar VARSAYIM (S22).
+  - **Eski veritabanı:** `kullanici.aktif` sütunu yoksa açılışta eklenir
+    (`SqliteVeritabani.eksikSutunlariEkle`); eski satırlar aktif.
+  - **Arayüz:** "Yönetim" grubunda **Kullanıcılar** (yalnız Yönetici
+    menüsünde) ve **İşlem Günlüğü** (herkes); üst bantta kullanıcıya
+    tıklayınca **Hesabım** (rolün yetkileri, parola değiştirme).
+- **Gerekçe:** K54 sonrası açık kalan üç eksik: kullanıcı eklenemiyor ve
+  parola değişmiyordu (PAYDASLAR: "Sistem yöneticisi kullanıcı ve yetki
+  tanımlar"); "kim ne yaptı" bilgisi uygulama kapanınca kayboluyordu
+  (Sorumluluk, GİO-08); parola sınırsız denenebiliyordu (GİO-09).
+- **Ölçüm (2026-12-21):** cekirdek `KullaniciYonetimiTest` 13 test; veri
+  `SqliteIslemKaydiKayitlariTest` 2, `SqliteKullaniciKayitlariTest` +2
+  (eski veritabanı geçişi dahil); api `KullaniciYonetimiApiTest` 8 (ayar
+  kapalıyken 401/403, son yönetici, pasif oturumu, parola sıfırlama, 429,
+  günlük süzgeci).
+- **Olumsuz sonuç:** Kullanıcı adı bilen biri 5 yanlış denemeyle o kişiyi 5
+  dakika dışarıda bırakabilir (ödünleşim). Günlük büyüdükçe veritabanı büyür;
+  saklama süresi AÇIK (S21). "Düzeltmenin izi" (S20) hâlâ AÇIK: günlük kim
+  ne yaptı'yı tutar, düzeltme akışı yok.
+- **Brooks:** Sorumluluk (kalıcı, kişiye bağlı iz), Karmaşıklık (kullanıcı
+  yaşam döngüsü kuralları).
+- **Tarih:** 2026-12-21
+
 ## Mimari karar kayıtları (ADR)
 
 Dersin karar kaydı biçiminde (Nygard 2011; Hafta 9) en önemli altı karar.
@@ -1552,6 +1602,9 @@ alacağı yeniden sorulacak.
 | Roller ve yetkiler | 5 rol; kim hangi kayıt işlemini yapar tablosu; okuma herkese açık | `YetkiKurali` | S22 |
 | Yetki denetimi | Varsayılan kapalı (API oturumsuz çağrılır); paketlenmiş uygulamada açık | `YetkiDenetimi` (`siirtfistik.yetki-denetimi`), `araclar/paketle.mjs` | S35 |
 | Oturum süresi | 12 saat; oturumlar bellekte | `Oturumlar.OMUR` | S22 |
+| Kullanıcı ve parola kuralları | Ad 3–32 karakter (harf, rakam, . _ -); parola ≥ 8 ve addan farklı; silme yok, pasifleştirme; son yönetici korunur | `KullaniciYonetimi` | S22 |
+| Giriş denemesi | Aynı ada 5 yanlış → 5 dakika bekleme | `GirisDenemeleri` | S22 |
+| Günlük yazımı | İş kaydından sonra ayrı işlemde; günlük yazılamazsa iş kaydı geri alınmaz | `IslemGunlugu` | S36 |
 
 ## Açık Sorular
 

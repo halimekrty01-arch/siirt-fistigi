@@ -90,6 +90,21 @@ public final class SqliteVeritabani {
         ResourceDatabasePopulator betik = new ResourceDatabasePopulator(new ClassPathResource(SEMA));
         betik.setSqlScriptEncoding("UTF-8");
         betik.execute(ds);
+        eksikSutunlariEkle(ds);
+    }
+
+    /**
+     * Önceki sürümün veritabanında olmayan sütunları ekler (K55). SQLite'ta
+     * "ADD COLUMN IF NOT EXISTS" yok; sütun listesine bakılır. Yalnızca
+     * varsayılan değeri olan sütunlar eklenir: eski satırlar bozulmaz.
+     */
+    private static void eksikSutunlariEkle(DataSource ds) {
+        JdbcClient jdbc = JdbcClient.create(ds);
+        boolean aktifVar = jdbc.sql("SELECT COUNT(*) FROM pragma_table_info('kullanici') WHERE name = 'aktif'")
+                .query(Integer.class).single() > 0;
+        if (!aktifVar) {
+            jdbc.sql("ALTER TABLE kullanici ADD COLUMN aktif INTEGER NOT NULL DEFAULT 1").update();
+        }
     }
 
     private static SQLiteConfig ayar() {

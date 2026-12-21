@@ -66,7 +66,7 @@ paket bir kez giriş yapar: `$env:SIIRTFISTIK_KULLANICI` /
 | `07_odeme.test.mjs` | Gİ-14…Gİ-17, K16 | Uçtan uca ödeme; avans en eskiden (numara sırası değil); net ≥ 0; ikinci ödeme |
 | `08_depo_rapor.test.mjs` | Gİ-18…Gİ-21, K41 | Stok ve kantarda bekleyen; "yok" ≠ 0; günlük alım; kesinti özeti |
 | `09_eszamanlilik.test.mjs` | §9, S32, D6, D9 | Aynı anda ödeme/analiz/tartım: tam biri ya da hepsi, hiç 5xx yok |
-| `10_oturum.test.mjs` | §1 Oturum ve yetki, §2 Oturum, S35 | Giriş/çıkış, yanlış parola 401, çerez `HttpOnly` + `SameSite=Strict`, örnek hesaplar parola döndürmez; denetim açıksa rol 403 ve oturumsuz 401 |
+| `10_oturum.test.mjs` | §1 Oturum ve yetki, §2 Oturum, S35 | Giriş/çıkış, yanlış parola 401, çerez `HttpOnly` + `SameSite=Strict`, örnek hesaplar parola döndürmez; denetim açıksa rol 403 ve oturumsuz 401; kullanıcı yönetimi her zaman 401/403 (K55); İşlem Günlüğü süzgeci |
 
 ## Sınırları (bilerek)
 

@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ADRES, gonder, hataBekle, oku } from './istemci.mjs';
+import { ADRES, getir as gonderGet, gonder, hataBekle, oku } from './istemci.mjs';
 
 async function giris(kullaniciAdi, parola) {
   const y = await fetch(ADRES + '/api/oturum', {
@@ -20,7 +20,7 @@ test('§2 Oturum: GET /api/oturum biçimi — kullanici, yetkiler, islemler, den
   const o = await oku('/api/oturum');
   assert.deepEqual(Object.keys(o).sort(), ['denetim', 'islemler', 'kullanici', 'yetkiler']);
   assert.equal(typeof o.denetim, 'boolean');
-  assert.equal(o.islemler.length, 8, 'sekiz kayıt işlemi (§1 tablosu)');
+  assert.equal(o.islemler.length, 9, 'dokuz kayıt işlemi (§1 tablosu)');
   for (const i of o.islemler) assert.ok(i.roller.includes('Yönetici'), `${i.kod}: Yönetici her işlemi yapar`);
 });
 
@@ -75,4 +75,29 @@ test('§1: denetim açıksa — depo sorumlusu tartamaz (403 YETKI_YOK), oturums
   const oturumsuz = await fetch(ADRES + '/api/ureticiler');
   assert.equal(oturumsuz.status, 401);
   assert.equal((await oturumsuz.json()).kod, 'OTURUM_GEREKLI');
+});
+
+test('§1 / K55: kullanıcı yönetimi ayardan bağımsız oturum ister (401 OTURUM_GEREKLI)', async () => {
+  for (const [yontem, yol] of [['GET', '/api/kullanicilar'], ['POST', '/api/kullanicilar'], ['POST', '/api/oturum/parola']]) {
+    const y = await fetch(ADRES + yol, { method: yontem, headers: { 'Content-Type': 'application/json' }, body: yontem === 'GET' ? undefined : '{}' });
+    assert.equal(y.status, 401, `${yontem} ${yol}`);
+    assert.equal((await y.json()).kod, 'OTURUM_GEREKLI');
+  }
+});
+
+test('§1 / K55: Yönetici olmayan kullanıcı listesini göremez (403)', async (t) => {
+  const kantar = (await ornekler()).find((k) => k.rol === 'KANTAR_GOREVLISI');
+  if (!kantar) return t.skip('örnek kantar hesabı yok');
+  const cerez = (await giris(kantar.kullaniciAdi, kantar.kullaniciAdi)).cerez.split(';')[0];
+  const y = await fetch(ADRES + '/api/kullanicilar', { headers: { Cookie: cerez } });
+  assert.equal(y.status, 403);
+  assert.equal((await y.json()).kod, 'YETKI_YOK');
+});
+
+test('§2 / K55: İşlem Günlüğü süzgeci ve sınırı', async () => {
+  const hepsi = await oku('/api/islemler?enFazla=3');
+  assert.ok(hepsi.length <= 3);
+  const kantar = await oku('/api/islemler?model=KantarFisi');
+  assert.ok(kantar.every((g) => g.model === 'KantarFisi'));
+  hataBekle(await gonderGet('/api/islemler?enFazla=0'), 400, 'GECERSIZ_ISTEK', 'enFazla');
 });

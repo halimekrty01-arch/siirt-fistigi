@@ -9,6 +9,9 @@ public interface IKullaniciKayitlari {
 
     void ekle(Kullanici kullanici);
 
+    /** Var olan kullanıcının ad-soyad, rol, parola ve aktiflik bilgisini yazar (ad değişmez). */
+    void guncelle(Kullanici kullanici);
+
     /** Kullanıcı adı büyük/küçük harf duyarsızdır (saklarken küçük harf). */
     Optional<Kullanici> bul(String kullaniciAdi);
 

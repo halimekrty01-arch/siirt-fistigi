@@ -18,7 +18,8 @@ export type IslemKodu =
   | 'FIS_FIYATLANDIRMA'
   | 'AVANS_KAYDI'
   | 'KESINTI_PARAMETRESI'
-  | 'ODEME_KAYDI';
+  | 'ODEME_KAYDI'
+  | 'KULLANICI_YONETIMI';
 
 interface OturumBaglami {
   /** null: henüz soruluyor. */

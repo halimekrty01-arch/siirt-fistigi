@@ -111,4 +111,24 @@ public enum IsKuraliKodu {
 
     /** Rapor döneminin başlangıcı bitişinden sonra. */
     RAPOR_TARIHLERI_GECERSIZ,
+
+    // --- Kullanıcı yönetimi (GİO-09; K55; VARSAYIM S22) ---
+
+    /** Kullanıcı adı 3–32 karakter değil ya da harf/rakam/. _ - dışında karakter içeriyor. */
+    KULLANICI_ADI_GECERSIZ,
+
+    /** Bu kullanıcı adıyla kayıtlı biri zaten var (pasif olsa da). */
+    KULLANICI_ADI_ZATEN_KAYITLI,
+
+    /** Adı verilen kullanıcı yok. */
+    KULLANICI_BULUNAMADI,
+
+    /** Yeni parola en az 8 karakter değil ya da kullanıcı adıyla aynı (VARSAYIM S22). */
+    PAROLA_ZAYIF,
+
+    /** Parola değiştirirken girilen mevcut parola yanlış. */
+    PAROLA_YANLIS,
+
+    /** Son aktif yöneticinin rolü değiştirilemez, pasifleştirilemez: sisteme kimse yönetemez hâle gelirdi. */
+    SON_YONETICI,
 }

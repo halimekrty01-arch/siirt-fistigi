@@ -68,6 +68,11 @@ Yaklaşık bir dakika sürer. Sonuç `dagitim/` klasöründedir:
 
    Sunumda rol farkını göstermek için: `kantar` ile girip Fiyat sayfasını
    açın (form kilitli görünür), çıkıp `muhasebe` ile girin.
+   Yönetici (`yonetici`) ile **Yönetim → Kullanıcılar** sayfasından yeni
+   kullanıcı eklenir, rol değiştirilir, parola sıfırlanır; **İşlem
+   Günlüğü** kimin ne yaptığını gösterir. Herkes sağ üstteki adına
+   tıklayıp (**Hesabım**) kendi parolasını değiştirebilir. Gerçek kullanımda
+   örnek hesapların parolalarını değiştirin (K55).
 5. Kapatmak için siyah pencereyi kapatın.
 
 Windows "bilinmeyen yayıncı" uyarısı verirse **Ek bilgi → Yine de çalıştır**

@@ -86,7 +86,7 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 | 422 | İstek okundu, veri bir iş kuralına uymuyor | Bölüm 4'teki kodlardan biri |
 | 400 | Gövde okunamadı, bir alan eksik/biçimsiz, ya da sorgu/yol parametresi eksik veya sayı değil (`alan` = parametre adı) | `GECERSIZ_ISTEK` |
 | 409 | Veritabanı kısıtı ihlali (aynı kayıt aynı anda iki kez yazılmak istendi); iş kuralları önce denetlediği için normalde görülmez; hiçbir şey yazılmaz; `alan: null` ([S32](BELIRSIZLIK_KAYDI.md#s32)) | `KAYIT_CAKISMASI` |
-| 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
+| 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI`, `KULLANICI_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
 | 500 | Beklenmeyen hata (yazılım hatası ya da veritabanı 5 saniye içinde yanıt vermedi); ayrıntı yalnızca sunucu günlüğünde; işlem içindeki yazmalar geri alınır; `alan: null` ([K50](KARARLAR.md#k50)) | `BEKLENMEYEN_HATA` |
 
 **Oturum ve yetki** ([K54](KARARLAR.md#k54)). Giriş `POST /api/oturum` ile
@@ -102,6 +102,14 @@ bilinmiyor; kapalıyken API eskisi gibi oturumsuz çağrılır.
 | 401 | Oturum yok ya da süresi dolmuş (`/api/durum` ve `/api/oturum...` hariç her uç nokta) | `OTURUM_GEREKLI` |
 | 403 | Rol bu kayıt işlemini yapamaz; okuma (GET) giriş yapan herkese açık | `YETKI_YOK` |
 | 401 | `POST /api/oturum`: kullanıcı adı ya da parola yanlış (denetim kapalıyken de); `alan: "parola"` | `GIRIS_BASARISIZ` |
+| 429 | `POST /api/oturum`: aynı kullanıcı adına üst üste 5 yanlış parola → 5 dakika bekleme (denetim kapalıyken de; [K55](KARARLAR.md#k55)); `alan: "kullaniciAdi"` | `COK_FAZLA_DENEME` |
+
+**Her zaman denetlenen uç noktalar** ([K55](KARARLAR.md#k55)): kullanıcı
+yönetimi (`/api/kullanicilar...`, okuma dahil) ve kişinin kendi parolasını
+değiştirmesi (`POST /api/oturum/parola`) ayar kapalıyken de oturum ister
+(401 `OTURUM_GEREKLI`); kullanıcı yönetimi ayrıca Yönetici ister (403
+`YETKI_YOK`). Bunlar yeni uç noktalardır; eski uç noktaların davranışı
+değişmez.
 
 Hangi kayıt uç noktasının hangi işlem olduğu (kodda `@Yetki`) ve işlemi
 yapabilen roller (cekirdek `YetkiKurali`, VARSAYIM (DOĞRULANMALI),
@@ -117,6 +125,7 @@ yapabilen roller (cekirdek `YetkiKurali`, VARSAYIM (DOĞRULANMALI),
 | Avans verme | `/api/avanslar` | Muhasebe, Yönetici |
 | Kesinti oranları | `/api/parametreler/kesintiler`, `.../{id}/bitir`, `/api/kesintiler/onizleme` | Muhasebe, Yönetici |
 | Ödeme kaydı | `/api/odemeler` | Muhasebe, Yönetici |
+| Kullanıcı yönetimi | `/api/kullanicilar` (GET dahil), `/api/kullanicilar/{kullaniciAdi}`, `.../parola` | Yönetici |
 
 Depo sorumlusu yalnızca okur. Kayıt yapan her yanıtın `islem.yapan` alanı
 işlemi yapan kullanıcının adıdır (oturumsuz istekte `null`).
@@ -145,7 +154,7 @@ kodları; 400 her uç noktada olabilir).
 | Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
 |---|---|---|---|---|---|
 | GET | `/api/durum` | — | `{"durum": "calisiyor"}` | — | — |
-| GET | `/api/islemler` | — | `IslemOzeti[]` (bu çalıştırmadaki kayıt işlemleri) | — | [K33](KARARLAR.md#k33) |
+| GET | `/api/islemler` | `?yapan?`, `?model?`, `?enFazla?` (1–5000, varsayılan 500) | `IslemOzeti[]`, en yeni başta; kalıcı (uygulama kapanıp açılınca da durur); `enFazla` sayı değilse ya da aralık dışındaysa 400 | — | [K33](KARARLAR.md#k33), [K55](KARARLAR.md#k55) |
 
 ### Oturum
 
@@ -154,7 +163,21 @@ kodları; 400 her uç noktada olabilir).
 | GET | `/api/oturum` | — | `OturumYaniti`; giriş yoksa `kullanici: null` | — | [K54](KARARLAR.md#k54) |
 | POST | `/api/oturum` | `kullaniciAdi`, `parola` | 200 `OturumYaniti` + `Set-Cookie`; yanlışsa 401 `GIRIS_BASARISIZ` | — | [K54](KARARLAR.md#k54), [S22](BELIRSIZLIK_KAYDI.md#s22) |
 | DELETE | `/api/oturum` | — | 200 `OturumYaniti` (`kullanici: null`), çerez silinir | — | [K54](KARARLAR.md#k54) |
-| GET | `/api/oturum/ornek-hesaplar` | — | `[{kullaniciAdi, adSoyad, rol, rolAdi}]`: parolası kullanıcı adıyla aynı TASLAK hesaplar; parola dönmez | — | [K54](KARARLAR.md#k54) |
+| GET | `/api/oturum/ornek-hesaplar` | — | `[{kullaniciAdi, adSoyad, rol, rolAdi}]`: parolası hâlâ kullanıcı adıyla aynı olan aktif TASLAK hesaplar; parola dönmez | — | [K54](KARARLAR.md#k54) |
+| POST | `/api/oturum/parola` | `eskiParola`, `parola` | 200 `{islem}` (`islem.islem = "PAROLA_DEGISTI"`); kişinin öteki oturumları kapanır; oturum yoksa 401 `OTURUM_GEREKLI` | `PAROLA_YANLIS`, `PAROLA_ZAYIF` | [K55](KARARLAR.md#k55) |
+
+### Kullanıcılar
+
+Hepsi oturum ve Yönetici ister (ayar kapalıyken de). Parola hiçbir yanıtta
+ve işlem özetinde yer almaz; kullanıcıların sayı kimliği olmadığı için
+`islem.kayitId = 0`, kim olduğu `islem.alanlar`'daki `kullaniciAdi`'ndadır.
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/kullanicilar` | — | `KullaniciBilgisi[]`, eklenme sırasıyla | — | [K55](KARARLAR.md#k55) |
+| POST | `/api/kullanicilar` | `kullaniciAdi`, `adSoyad`, `rol` (`Rol` kodu; bilinmeyen 400), `parola` | 201 `{kullanici: KullaniciBilgisi, islem}` | `KULLANICI_ADI_GECERSIZ`, `KULLANICI_ADI_ZATEN_KAYITLI`, `AD_SOYAD_BOS`, `PAROLA_ZAYIF` | [K55](KARARLAR.md#k55), [S22](BELIRSIZLIK_KAYDI.md#s22) |
+| PUT | `/api/kullanicilar/{kullaniciAdi}` | `adSoyad`, `rol`, `aktif` (true/false; eksikse 400) | 200 `{kullanici, islem}`; `islem.alanlar` değişenler (`"eski → yeni"`); pasifleşen kullanıcının oturumu kapanır; yoksa 404 `KULLANICI_BULUNAMADI` | `AD_SOYAD_BOS`, `SON_YONETICI` | [K55](KARARLAR.md#k55) |
+| POST | `/api/kullanicilar/{kullaniciAdi}/parola` | `parola` | 200 `{kullanici, islem}` (`PAROLA_SIFIRLANDI`); kullanıcının bütün oturumları kapanır; yoksa 404 `KULLANICI_BULUNAMADI` | `PAROLA_ZAYIF` | [K55](KARARLAR.md#k55) |
 
 ### Üretici
 
@@ -243,6 +266,7 @@ Tüm alan adları kodla birebir aynıdır (`api/.../*Yaniti`, `*Yanitlari`).
 |---|---|
 | `IslemOzeti` | `zaman`, `model` (örn. `"Uretici"`), `islem` (`EKLENDI` / `GUNCELLENDI` …), `kayitId`, `alanlar: [{alan, deger}]`, `kurallar: [metin]`, `yapan` (kullanıcı adı \| null; K54) |
 | `OturumYaniti` | `kullanici: {kullaniciAdi, adSoyad, rol, rolAdi} \| null`, `yetkiler: [işlem kodu]`, `islemler: [{kod, ad, roller: [rol adı]}]` (YetkiKurali tablosu), `denetim` (yetki denetimi açık mı) |
+| `KullaniciBilgisi` | `kullaniciAdi`, `adSoyad`, `rol` (`KANTAR_GOREVLISI` / `KALITE_KONTROLCU` / `MUHASEBE` / `DEPO_SORUMLUSU` / `YONETICI`), `rolAdi`, `aktif` (K55) |
 | `UreticiYaniti` | `id`, `adSoyad`, `kimlikTuru` (`TC` / `VKN`), `kimlikNoMaskeli`, `kayitTuru`, `telefon`, `koyBolge`, `ibanMaskeli` |
 | `KantarFisiYaniti` | `id`, `ureticiId`, `tartimZamani`, `plakaVeyaPartiNo`, `brut`, `dara`, `tartimNeti`, `durum`, `durumGecmisi: [{durum, zaman}]` (en eski başta) |
 | `KaliteAnaliziYaniti` | `fisId`, `zaman`, `kaliteSinifiKodu`, `nemOrani`, `yabanciMaddeOrani`, `nemDusumu`, `yabanciMaddeDusumu`, `net` (kesin net) |
@@ -262,7 +286,8 @@ Fiş durumları (`durum`): `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI`,
 
 ## 4. Hata kodları
 
-Hepsi **422** döner; yalnızca iki kod detay adreslerinde 404 ile de gelir
+Hepsi **422** döner; yalnızca üç kod (`URETICI_BULUNAMADI`, `FIS_BULUNAMADI`,
+`KULLANICI_BULUNAMADI`) detay adreslerinde 404 ile de gelir
 (Bölüm 1). `alan` sütunu yanıttaki `alan` değeridir (`HataYakalayici.alan`). Bölüm 1'deki 400 kodu `GECERSIZ_ISTEK` ve 409 kodu
 `KAYIT_CAKISMASI` bu tabloda değildir; biri okuma hatası, diğeri veritabanı
 kısıtıdır, iş kuralı değil.
@@ -297,6 +322,12 @@ kısıtıdır, iş kuralı değil.
 | `AVANS_TARIHI_GELECEKTE` | 422 | `verilisTarihi` | Avans tarihi bugünden sonra olamaz ([S27](BELIRSIZLIK_KAYDI.md#s27)) | `AvansKaydi` |
 | `ODENECEK_FIS_YOK` | 422 | `ureticiId` | Üreticinin "Fiyatlandı" durumunda fişi yok | `UreticiOdemesi` |
 | `RAPOR_TARIHLERI_GECERSIZ` | 422 | `bitis` | Dönemin bitişi başlangıcından önce | `Donem` |
+| `KULLANICI_ADI_GECERSIZ` | 422 | `kullaniciAdi` | 3–32 karakter; harf, rakam, `.` `_` `-`; harf ya da rakamla başlar ([S22](BELIRSIZLIK_KAYDI.md#s22)) | `KullaniciYonetimi` |
+| `KULLANICI_ADI_ZATEN_KAYITLI` | 422 | `kullaniciAdi` | Bu ad kayıtlı (pasif kullanıcı dahil; büyük/küçük harf farkı yok) | `KullaniciYonetimi` |
+| `KULLANICI_BULUNAMADI` | 422 | — | Adı verilen kullanıcı yok; adresteki kullanıcı yoksa 404 | `KullaniciYonetimi`, `KullaniciController` |
+| `PAROLA_ZAYIF` | 422 | `parola` | Yeni parola en az 8 karakter ve kullanıcı adından farklı olmalı ([S22](BELIRSIZLIK_KAYDI.md#s22)) | `KullaniciYonetimi` |
+| `PAROLA_YANLIS` | 422 | `eskiParola` | Parola değiştirirken mevcut parola yanlış | `KullaniciYonetimi` |
+| `SON_YONETICI` | 422 | — | Son aktif yöneticinin rolü değişmez, pasifleştirilemez | `KullaniciYonetimi` |
 
 ---
 

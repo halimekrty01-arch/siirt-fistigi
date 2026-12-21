@@ -425,3 +425,17 @@ export interface OturumBilgisi {
   /** API yetkiyi denetliyor mu (siirtfistik.yetki-denetimi). */
   denetim: boolean;
 }
+
+/** Kullanıcı rolleri (cekirdek `Rol` enum adları ve ekrandaki adları; K54). */
+export const ROLLER: readonly { kod: string; ad: string }[] = [
+  { kod: 'KANTAR_GOREVLISI', ad: 'Kantar görevlisi' },
+  { kod: 'KALITE_KONTROLCU', ad: 'Kalite kontrolcü' },
+  { kod: 'MUHASEBE', ad: 'Muhasebe' },
+  { kod: 'DEPO_SORUMLUSU', ad: 'Depo sorumlusu' },
+  { kod: 'YONETICI', ad: 'Yönetici' },
+];
+
+/** GET /api/kullanicilar satırı (K55). Parola hiçbir yanıtta yok. */
+export interface KullaniciBilgisi extends OturumKullanicisi {
+  aktif: boolean;
+}

@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import siirtfistik.api.ortak.GecersizIstek;
+import siirtfistik.api.ortak.IslemGunlugu;
+import siirtfistik.api.ortak.IslemOzeti;
+import siirtfistik.cekirdek.isakislari.KullaniciYonetimi;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import siirtfistik.cekirdek.isakislari.OturumAcma;
 import siirtfistik.cekirdek.kayitlar.IKullaniciKayitlari;
 import siirtfistik.cekirdek.kurallar.YetkiKurali;
@@ -55,13 +60,49 @@ class OturumController {
     private final Oturumlar oturumlar;
     private final YetkiDenetimi denetim;
     private final IKullaniciKayitlari kullanicilar;
-    private volatile List<KullaniciYaniti> ornekler;
+    private final GirisDenemeleri denemeler;
+    private final KullaniciYonetimi yonetim;
+    private final IslemGunlugu gunluk;
+    private final Clock saat;
 
-    OturumController(OturumAcma oturumAcma, Oturumlar oturumlar, YetkiDenetimi denetim, IKullaniciKayitlari kullanicilar) {
+    OturumController(OturumAcma oturumAcma, Oturumlar oturumlar, YetkiDenetimi denetim, IKullaniciKayitlari kullanicilar,
+            GirisDenemeleri denemeler, KullaniciYonetimi yonetim, IslemGunlugu gunluk, Clock saat) {
         this.oturumAcma = oturumAcma;
         this.oturumlar = oturumlar;
         this.denetim = denetim;
         this.kullanicilar = kullanicilar;
+        this.denemeler = denemeler;
+        this.yonetim = yonetim;
+        this.gunluk = gunluk;
+        this.saat = saat;
+    }
+
+    record ParolaDegisikligi(String eskiParola, String parola) {
+    }
+
+    /**
+     * Giriş yapan kişi kendi parolasını değiştirir (K55). Ayardan bağımsız
+     * oturum ister. Kişinin öteki oturumları (başka tarayıcılar) kapanır; bu
+     * oturum açık kalır. Parola işlem özetine yazılmaz.
+     */
+    @PostMapping("/api/oturum/parola")
+    IslemYaniti parolaDegistir(@RequestBody ParolaDegisikligi istek, HttpServletRequest http) {
+        Kullanici k = denetim.kullanici(http);
+        if (k == null) {
+            throw OturumHatasi.oturumGerekli();
+        }
+        yonetim.parolaDegistir(k.kullaniciAdi(), istek.eskiParola(), istek.parola());
+        oturumlar.kapatHepsi(k.kullaniciAdi(), YetkiDenetimi.anahtar(http));
+        IslemOzeti ozet = new IslemOzeti(LocalDateTime.now(saat), "Kullanici", "PAROLA_DEGISTI", 0,
+                List.of(new IslemOzeti.AlanDegeri("kullaniciAdi", k.kullaniciAdi()),
+                        new IslemOzeti.AlanDegeri("parola", "değiştirildi (değeri kaydedilmez)")),
+                List.of("Mevcut parola doğrulandı", "Yeni parola en az " + KullaniciYonetimi.PAROLA_EN_AZ
+                        + " karakter ve kullanıcı adından farklı", "Diğer oturumlar kapatıldı"));
+        gunluk.ekle(ozet);
+        return new IslemYaniti(ozet);
+    }
+
+    record IslemYaniti(IslemOzeti islem) {
     }
 
     private OturumYaniti yanit(Kullanici k) {
@@ -85,7 +126,13 @@ class OturumController {
         if (istek.parola() == null || istek.parola().isEmpty()) {
             throw new GecersizIstek("parola", "Parola girilmelidir.");
         }
-        Kullanici k = oturumAcma.dogrula(istek.kullaniciAdi(), istek.parola()).orElseThrow(OturumHatasi::girisBasarisiz);
+        denemeler.denetle(istek.kullaniciAdi());
+        Kullanici k = oturumAcma.dogrula(istek.kullaniciAdi(), istek.parola()).orElse(null);
+        if (k == null) {
+            denemeler.basarisiz(istek.kullaniciAdi());
+            throw OturumHatasi.girisBasarisiz();
+        }
+        denemeler.basarili(istek.kullaniciAdi());
         String anahtar = oturumlar.ac(k.kullaniciAdi());
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cerez(anahtar, Oturumlar.OMUR.toSeconds()).toString())
                 .body(yanit(k));
@@ -99,18 +146,13 @@ class OturumController {
 
     /**
      * Giriş ekranındaki örnek hesaplar: parolası kullanıcı adıyla aynı olan
-     * (TASLAK VERİ) hesaplar. Parola yanıtta yoktur. Kullanıcılar uygulama
-     * açıkken değişmediği için bir kez hesaplanır.
+     * (TASLAK VERİ), aktif hesaplar. Parola yanıtta yoktur. Parolası
+     * değiştirilen örnek hesap listeden çıkar.
      */
     @GetMapping("/api/oturum/ornek-hesaplar")
     List<KullaniciYaniti> ornekHesaplar() {
-        List<KullaniciYaniti> liste = ornekler;
-        if (liste == null) {
-            liste = kullanicilar.hepsi().stream().filter(k -> k.parola().dogrula(k.kullaniciAdi()))
-                    .map(KullaniciYaniti::kaynak).toList();
-            ornekler = liste;
-        }
-        return liste;
+        return kullanicilar.hepsi().stream().filter(Kullanici::aktif).filter(k -> k.parola().dogrula(k.kullaniciAdi()))
+                .map(KullaniciYaniti::kaynak).toList();
     }
 
     private static ResponseCookie cerez(String deger, long saniye) {

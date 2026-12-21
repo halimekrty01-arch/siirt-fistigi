@@ -230,6 +230,7 @@ function SizinIsleriniz() {
 }
 
 export function Pano() {
+  const { yapabilir } = useOturum();
   return (
     <div className="space-y-8">
       {/* Karşılama bandı */}
@@ -267,7 +268,7 @@ export function Pano() {
       <section aria-label="Modüller">
         <h3 className="mb-3 text-lg font-semibold text-emerald-950">Modüller</h3>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {MODULLER.map((m) => (
+          {MODULLER.filter((m) => !m.gerekli || yapabilir(m.gerekli)).map((m) => (
             <Link key={m.yol} to={m.yol} className="kart group flex gap-4 p-5 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 transition group-hover:bg-emerald-700 group-hover:text-white">
                 <ModulIkonu yol={m.yol} className="h-5 w-5" />

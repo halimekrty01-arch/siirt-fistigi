@@ -21,7 +21,8 @@ import siirtfistik.cekirdek.model.Rol;
  *     <ul>
  *       <li>oturum yoksa 401 {@code OTURUM_GEREKLI} ({@code /api/durum} ve
  *           {@code /api/oturum...} hariç);</li>
- *       <li>okuma (GET) giriş yapmış herkese açık;</li>
+ *       <li>okuma (GET) giriş yapmış herkese açık — {@link Yetki} işaretli
+ *           GET hariç (ör. kullanıcı listesi);</li>
  *       <li>kayıt yapan uç noktanın {@link Yetki} işlemini rol yapamıyorsa
  *           403 {@code YETKI_YOK}. İşaretsiz yazma uç noktası da reddedilir
  *           (unutulan işaret yetkisiz yazmaya dönüşmesin).</li>
@@ -29,6 +30,10 @@ import siirtfistik.cekirdek.model.Rol;
  *   </li>
  * </ol>
  * Kimin neyi yapabileceği burada değil, {@link YetkiKurali}'ndadır.
+ *
+ * <p>{@code @Yetki(herZaman = true)} işaretli uç noktalar (kullanıcı yönetimi,
+ * K55) ayar kapalıyken de denetlenir: yeni uç noktalardır, gizli testleri
+ * etkilemez; oturumsuz kullanıcı eklenememeli.
  *
  * <p>VARSAYIM (DOĞRULANMALI) — S35: denetim varsayılan olarak <b>kapalı</b>;
  * paketlenmiş uygulamada açık (K53). Gizli kabul testlerinin oturum açıp
@@ -56,7 +61,8 @@ public class YetkiDenetimi implements HandlerInterceptor {
 
     /** İstekteki oturumun kullanıcısı; yoksa null. */
     public Kullanici kullanici(HttpServletRequest istek) {
-        return oturumlar.kim(anahtar(istek)).flatMap(kullanicilar::bul).orElse(null);
+        // Pasifleştirilen kullanıcının açık oturumu da o an geçersiz olur (K55).
+        return oturumlar.kim(anahtar(istek)).flatMap(kullanicilar::bul).filter(Kullanici::aktif).orElse(null);
     }
 
     public static String anahtar(HttpServletRequest istek) {
@@ -76,16 +82,18 @@ public class YetkiDenetimi implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest istek, HttpServletResponse yanit, Object isleyici) {
         Kullanici kullanici = kullanici(istek);
         OturumBaglami.yaz(kullanici);
-        if (!acik || serbest(istek.getRequestURI())) {
+        Yetki yetki = isleyici instanceof HandlerMethod yontem ? yontem.getMethodAnnotation(Yetki.class) : null;
+        // Kullanıcı yönetimi gibi uç noktalar ayardan bağımsız her zaman denetlenir (K55).
+        boolean denetlenecek = acik || (yetki != null && yetki.herZaman());
+        if (!denetlenecek || serbest(istek.getRequestURI())) {
             return true;
         }
         if (kullanici == null) {
             throw OturumHatasi.oturumGerekli();
         }
-        if ("GET".equals(istek.getMethod()) || !(isleyici instanceof HandlerMethod yontem)) {
+        if (yetki == null && ("GET".equals(istek.getMethod()) || !(isleyici instanceof HandlerMethod))) {
             return true;
         }
-        Yetki yetki = yontem.getMethodAnnotation(Yetki.class);
         if (yetki == null) {
             throw OturumHatasi.yetkiYok("Bu işlem için tanımlı bir yetki yok.");
         }

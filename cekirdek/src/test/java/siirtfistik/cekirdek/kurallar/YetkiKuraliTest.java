@@ -52,6 +52,9 @@ class YetkiKuraliTest {
         "MUHASEBE, KANTAR_TARTIMI, false",
         "MUHASEBE, KALITE_ANALIZI, false",
         "DEPO_SORUMLUSU, ODEME_KAYDI, false",
+        "YONETICI, KULLANICI_YONETIMI, true",
+        "MUHASEBE, KULLANICI_YONETIMI, false",
+        "KANTAR_GOREVLISI, KULLANICI_YONETIMI, false",
     })
     void tablo(Rol rol, YetkiliIslem islem, boolean izinli) {
         assertEquals(izinli, YetkiKurali.izinliMi(rol, islem));

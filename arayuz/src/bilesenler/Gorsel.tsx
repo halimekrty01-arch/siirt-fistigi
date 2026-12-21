@@ -8,6 +8,9 @@ import {
   Calculator,
   FileChartColumn,
   HandCoins,
+  History,
+  UserCog,
+  UserRound,
   LayoutDashboard,
   Microscope,
   Scale,
@@ -31,6 +34,9 @@ const IKONLAR: Record<string, LucideIcon> = {
   '/depo': Warehouse,
   '/rapor': FileChartColumn,
   '/kayit': BookOpenText,
+  '/islem-gunlugu': History,
+  '/kullanicilar': UserCog,
+  '/hesabim': UserRound,
 };
 
 export function ModulIkonu({ yol, className }: { yol: string; className?: string }) {

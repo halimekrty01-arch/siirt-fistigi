@@ -59,4 +59,31 @@ class SqliteKullaniciKayitlariTest {
         assertFalse(saklanan.contains("parola-ali"));
         assertTrue(saklanan.startsWith("pbkdf2$"));
     }
+
+    @Test
+    void guncelle_rolAktiflikParola() {
+        kayitlar.ekle(kullanici("veli", Rol.MUHASEBE));
+        assertTrue(kayitlar.bul("veli").orElseThrow().aktif(), "eklenen kullanıcı varsayılan aktif");
+        kayitlar.guncelle(new Kullanici("VELI", "Veli Yeni", Rol.YONETICI,
+                ParolaOzeti.olustur("yeni-parola", new SecureRandom()), false));
+        Kullanici g = kayitlar.bul("veli").orElseThrow();
+        assertEquals("Veli Yeni", g.adSoyad());
+        assertEquals(Rol.YONETICI, g.rol());
+        assertFalse(g.aktif());
+        assertTrue(g.parola().dogrula("yeni-parola"));
+        assertThrows(IllegalStateException.class, () -> kayitlar.guncelle(kullanici("olmayan", Rol.MUHASEBE)));
+    }
+
+    @Test
+    void eskiSurumVeritabani_aktifSutunuEklenir_eskiSatirlarAktif() {
+        DataSource eski = SqliteVeritabani.bellek();
+        var jdbc = SqliteVeritabani.jdbc(eski);
+        jdbc.sql("CREATE TABLE kullanici (kullanici_adi TEXT PRIMARY KEY, ad_soyad TEXT NOT NULL, rol TEXT NOT NULL, "
+                + "parola_ozeti TEXT NOT NULL)").update();
+        jdbc.sql("INSERT INTO kullanici VALUES ('eski', 'Eski', 'MUHASEBE', ?)")
+                .param(ParolaOzeti.olustur("eski-parola", new SecureRandom()).metin()).update();
+        SqliteVeritabani.semayiKur(eski);
+        SqliteVeritabani.semayiKur(eski);   // ikinci açılış da sorunsuz
+        assertTrue(new SqliteKullaniciKayitlari(eski).bul("eski").orElseThrow().aktif());
+    }
 }

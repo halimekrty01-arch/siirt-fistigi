@@ -57,10 +57,36 @@
     },
     "/api/islemler": {
       "get": {
-        "summary": "IslemOzeti[] (bu çalıştırmadaki kayıt işlemleri)",
+        "summary": "IslemOzeti[], en yeni başta",
+        "parameters": [
+          {
+            "name": "yapan",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enFazla",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "IslemOzeti[] (bu çalıştırmadaki kayıt işlemleri)",
+            "description": "IslemOzeti[], en yeni başta; kalıcı (uygulama kapanıp açılınca da durur); enFazla sayı değilse ya da aralık dışındaysa 400",
             "content": {
               "application/json": {
                 "schema": {
@@ -217,6 +243,19 @@
               }
             }
           },
+          "429": {
+            "description": "Üst üste yanlış parola; bekleme süresi (K55)",
+            "x-hata-kodlari": [
+              "COK_FAZLA_DENEME"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
             "x-hata-kodlari": [
@@ -276,10 +315,10 @@
     },
     "/api/oturum/ornek-hesaplar": {
       "get": {
-        "summary": "[{kullaniciAdi, adSoyad, rol, rolAdi}]: parolası kullanıcı adıyla aynı TASLAK hesaplar",
+        "summary": "[{kullaniciAdi, adSoyad, rol, rolAdi}]: parolası hâlâ kullanıcı adıyla aynı olan aktif TASLAK hesaplar",
         "responses": {
           "200": {
-            "description": "[{kullaniciAdi, adSoyad, rol, rolAdi}]: parolası kullanıcı adıyla aynı TASLAK hesaplar; parola dönmez",
+            "description": "[{kullaniciAdi, adSoyad, rol, rolAdi}]: parolası hâlâ kullanıcı adıyla aynı olan aktif TASLAK hesaplar; parola dönmez",
             "content": {
               "application/json": {
                 "schema": {
@@ -292,6 +331,578 @@
             "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
             "x-hata-kodlari": [
               "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/oturum/parola": {
+      "post": {
+        "summary": "200 {islem} (islem.islem = \"PAROLA_DEGISTI\")",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eskiParola": {
+                    "type": "string"
+                  },
+                  "parola": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "eskiParola",
+                  "parola"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200 {islem} (islem.islem = \"PAROLA_DEGISTI\"); kişinin öteki oturumları kapanır; oturum yoksa 401 OTURUM_GEREKLI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "PAROLA_YANLIS",
+              "PAROLA_ZAYIF"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kullanicilar": {
+      "get": {
+        "summary": "KullaniciBilgisi[], eklenme sırasıyla",
+        "responses": {
+          "200": {
+            "description": "KullaniciBilgisi[], eklenme sırasıyla",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yalnızca Yönetici (KULLANICI_YONETIMI, S22); her zaman",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "201 {kullanici: KullaniciBilgisi, islem}",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kullaniciAdi": {
+                    "type": "string"
+                  },
+                  "adSoyad": {
+                    "type": "string"
+                  },
+                  "rol": {
+                    "type": "string"
+                  },
+                  "Rol": {
+                    "type": "string"
+                  },
+                  "parola": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kullaniciAdi",
+                  "adSoyad",
+                  "rol",
+                  "Rol",
+                  "parola"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201 {kullanici: KullaniciBilgisi, islem}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yalnızca Yönetici (KULLANICI_YONETIMI, S22); her zaman",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "KULLANICI_ADI_GECERSIZ",
+              "KULLANICI_ADI_ZATEN_KAYITLI",
+              "AD_SOYAD_BOS",
+              "PAROLA_ZAYIF"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kullanicilar/{kullaniciAdi}": {
+      "put": {
+        "summary": "200 {kullanici, islem}",
+        "parameters": [
+          {
+            "name": "kullaniciAdi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adSoyad": {
+                    "type": "string"
+                  },
+                  "rol": {
+                    "type": "string"
+                  },
+                  "aktif": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "adSoyad",
+                  "rol",
+                  "aktif"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200 {kullanici, islem}; islem.alanlar değişenler (\"eski → yeni\"); pasifleşen kullanıcının oturumu kapanır; yoksa 404 KULLANICI_BULUNAMADI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yalnızca Yönetici (KULLANICI_YONETIMI, S22); her zaman",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Adresteki numarayla kayıt yok",
+            "x-hata-kodlari": [
+              "KULLANICI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "AD_SOYAD_BOS",
+              "SON_YONETICI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kullanicilar/{kullaniciAdi}/parola": {
+      "post": {
+        "summary": "200 {kullanici, islem} (PAROLA_SIFIRLANDI)",
+        "parameters": [
+          {
+            "name": "kullaniciAdi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parola": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "parola"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200 {kullanici, islem} (PAROLA_SIFIRLANDI); kullanıcının bütün oturumları kapanır; yoksa 404 KULLANICI_BULUNAMADI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yalnızca Yönetici (KULLANICI_YONETIMI, S22); her zaman",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Adresteki numarayla kayıt yok",
+            "x-hata-kodlari": [
+              "KULLANICI_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veritabanı kısıtı ihlali (normalde görülmez; S32)",
+            "x-hata-kodlari": [
+              "KAYIT_CAKISMASI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "İş kuralı ihlali; yalnızca ilk çiğnenen bildirilir (K22)",
+            "x-hata-kodlari": [
+              "PAROLA_ZAYIF"
             ],
             "content": {
               "application/json": {
@@ -3485,6 +4096,27 @@
           }
         }
       },
+      "KullaniciBilgisi": {
+        "type": "object",
+        "description": "kullaniciAdi, adSoyad, rol (KANTAR_GOREVLISI / KALITE_KONTROLCU / MUHASEBE / DEPO_SORUMLUSU / YONETICI), rolAdi, aktif (K55)",
+        "properties": {
+          "kullaniciAdi": {
+            "description": "kullaniciAdi"
+          },
+          "adSoyad": {
+            "description": "adSoyad"
+          },
+          "rol": {
+            "description": "rol (KANTAR_GOREVLISI / KALITE_KONTROLCU / MUHASEBE / DEPO_SORUMLUSU / YONETICI)"
+          },
+          "rolAdi": {
+            "description": "rolAdi"
+          },
+          "aktif": {
+            "description": "aktif (K55)"
+          }
+        }
+      },
       "UreticiYaniti": {
         "type": "object",
         "description": "id, adSoyad, kimlikTuru (TC / VKN), kimlikNoMaskeli, kayitTuru, telefon, koyBolge, ibanMaskeli",
@@ -3854,12 +4486,19 @@
               "AVANS_TARIHI_GELECEKTE",
               "ODENECEK_FIS_YOK",
               "RAPOR_TARIHLERI_GECERSIZ",
+              "KULLANICI_ADI_GECERSIZ",
+              "KULLANICI_ADI_ZATEN_KAYITLI",
+              "KULLANICI_BULUNAMADI",
+              "PAROLA_ZAYIF",
+              "PAROLA_YANLIS",
+              "SON_YONETICI",
               "GECERSIZ_ISTEK",
               "KAYIT_CAKISMASI",
               "BEKLENMEYEN_HATA",
               "GIRIS_BASARISIZ",
               "OTURUM_GEREKLI",
-              "YETKI_YOK"
+              "YETKI_YOK",
+              "COK_FAZLA_DENEME"
             ]
           },
           "mesaj": {
@@ -4016,6 +4655,36 @@
       "alan": "bitis",
       "anlam": "Dönemin bitişi başlangıcından önce"
     },
+    "KULLANICI_ADI_GECERSIZ": {
+      "http": 422,
+      "alan": "kullaniciAdi",
+      "anlam": "3–32 karakter; harf, rakam, . _ -; harf ya da rakamla başlar (S22)"
+    },
+    "KULLANICI_ADI_ZATEN_KAYITLI": {
+      "http": 422,
+      "alan": "kullaniciAdi",
+      "anlam": "Bu ad kayıtlı (pasif kullanıcı dahil; büyük/küçük harf farkı yok)"
+    },
+    "KULLANICI_BULUNAMADI": {
+      "http": 422,
+      "alan": null,
+      "anlam": "Adı verilen kullanıcı yok; adresteki kullanıcı yoksa 404"
+    },
+    "PAROLA_ZAYIF": {
+      "http": 422,
+      "alan": "parola",
+      "anlam": "Yeni parola en az 8 karakter ve kullanıcı adından farklı olmalı (S22)"
+    },
+    "PAROLA_YANLIS": {
+      "http": 422,
+      "alan": "eskiParola",
+      "anlam": "Parola değiştirirken mevcut parola yanlış"
+    },
+    "SON_YONETICI": {
+      "http": 422,
+      "alan": null,
+      "anlam": "Son aktif yöneticinin rolü değişmez, pasifleştirilemez"
+    },
     "GECERSIZ_ISTEK": {
       "http": 400,
       "alan": "parametre ya da alan adı"
@@ -4039,6 +4708,10 @@
     "YETKI_YOK": {
       "http": 403,
       "alan": null
+    },
+    "COK_FAZLA_DENEME": {
+      "http": 429,
+      "alan": "kullaniciAdi"
     }
   }
 }

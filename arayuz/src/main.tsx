@@ -17,6 +17,9 @@ import { KantarSayfasi } from './sayfalar/KantarSayfasi';
 import { OdemeSayfasi } from './sayfalar/OdemeSayfasi';
 import { RaporSayfasi } from './sayfalar/RaporSayfasi';
 import { UreticiSayfasi } from './sayfalar/UreticiSayfasi';
+import { HesabimSayfasi } from './sayfalar/HesabimSayfasi';
+import { IslemGunluguSayfasi } from './sayfalar/IslemGunluguSayfasi';
+import { KullanicilarSayfasi } from './sayfalar/KullanicilarSayfasi';
 import { MODULLER } from './moduller';
 import './index.css';
 
@@ -34,6 +37,8 @@ const OZEL_SAYFALAR: Record<string, React.ReactNode> = {
   '/odeme': <OdemeSayfasi />,
   '/depo': <DepoSayfasi />,
   '/rapor': <RaporSayfasi />,
+  '/islem-gunlugu': <IslemGunluguSayfasi />,
+  '/kullanicilar': <KullanicilarSayfasi />,
   '/kayit': (
     <Suspense fallback={<p className="text-sm text-slate-500">Belgeler yükleniyor…</p>}>
       <KayitSayfasi />
@@ -62,6 +67,7 @@ function OturumKapisi() {
     <Routes>
       <Route element={<Yerlesim />}>
         <Route index element={<Pano />} />
+        <Route path="/hesabim" element={<HesabimSayfasi />} />
         {MODULLER.map((m) => (
           <Route key={m.yol} path={m.yol} element={OZEL_SAYFALAR[m.yol] ?? <p>Sayfa bulunamadı.</p>} />
         ))}

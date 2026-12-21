@@ -58,6 +58,11 @@ public class Oturumlar {
         return Optional.of(k.kullaniciAdi());
     }
 
+    /** Kullanıcının bütün oturumlarını kapatır; {@code haric} (varsa) açık kalır. Parola değişince (K55). */
+    public void kapatHepsi(String kullaniciAdi, String haric) {
+        acik.entrySet().removeIf(e -> e.getValue().kullaniciAdi().equals(kullaniciAdi) && !e.getKey().equals(haric));
+    }
+
     public void kapat(String anahtar) {
         if (anahtar != null) {
             acik.remove(anahtar);

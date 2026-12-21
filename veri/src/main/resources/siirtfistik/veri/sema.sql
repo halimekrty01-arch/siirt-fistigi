@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS kimlik_sayaci (
 );
 INSERT OR IGNORE INTO kimlik_sayaci (tablo, son) VALUES
     ('uretici', 0), ('kantar_fisi', 0), ('avans', 0), ('kesinti_parametresi', 0),
-    ('odeme', 0), ('depo_girisi', 0);
+    ('odeme', 0), ('depo_girisi', 0), ('islem_kaydi', 0);
 
 CREATE TABLE IF NOT EXISTS uretici (
     id          INTEGER PRIMARY KEY,
@@ -152,5 +152,33 @@ CREATE TABLE IF NOT EXISTS kullanici (
     kullanici_adi TEXT PRIMARY KEY,
     ad_soyad      TEXT NOT NULL,
     rol           TEXT NOT NULL,
-    parola_ozeti  TEXT NOT NULL
+    parola_ozeti  TEXT NOT NULL,
+    aktif         INTEGER NOT NULL DEFAULT 1   -- 1 aktif, 0 pasif (K55; silme yok)
+);
+
+-- İşlem Günlüğü (K55): kayıt yapan her işlemin özeti, kalıcı. Yalnızca eklenir;
+-- güncelleme ve silme yok. Alanlar ve kurallar sıralı alt tablolarda.
+CREATE TABLE IF NOT EXISTS islem_kaydi (
+    id        INTEGER PRIMARY KEY,
+    zaman     TEXT NOT NULL,
+    model     TEXT NOT NULL,
+    islem     TEXT NOT NULL,
+    kayit_id  INTEGER NOT NULL,
+    yapan     TEXT               -- kullanıcı adı; oturumsuz istekte NULL
+);
+CREATE INDEX IF NOT EXISTS islem_kaydi_yapan ON islem_kaydi (yapan);
+
+CREATE TABLE IF NOT EXISTS islem_kaydi_alani (
+    islem_id  INTEGER NOT NULL REFERENCES islem_kaydi (id),
+    sira      INTEGER NOT NULL,
+    alan      TEXT NOT NULL,
+    deger     TEXT NOT NULL,
+    PRIMARY KEY (islem_id, sira)
+);
+
+CREATE TABLE IF NOT EXISTS islem_kaydi_kurali (
+    islem_id  INTEGER NOT NULL REFERENCES islem_kaydi (id),
+    sira      INTEGER NOT NULL,
+    kural     TEXT NOT NULL,
+    PRIMARY KEY (islem_id, sira)
 );

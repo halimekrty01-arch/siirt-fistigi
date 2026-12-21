@@ -19,6 +19,10 @@ import siirtfistik.cekirdek.isakislari.KaliteSiniflandirma;
 import siirtfistik.cekirdek.isakislari.KantarTartimi;
 import siirtfistik.cekirdek.isakislari.UreticiKaydi;
 import siirtfistik.cekirdek.isakislari.OturumAcma;
+import siirtfistik.cekirdek.isakislari.KullaniciYonetimi;
+import siirtfistik.cekirdek.kayitlar.IIslemKaydiKayitlari;
+import siirtfistik.veri.sqlite.SqliteIslemKaydiKayitlari;
+import java.security.SecureRandom;
 import siirtfistik.cekirdek.kayitlar.IKullaniciKayitlari;
 import siirtfistik.veri.sqlite.SqliteKullaniciKayitlari;
 import siirtfistik.cekirdek.isakislari.RaporHazirlama;
@@ -109,6 +113,17 @@ class Yapilandirma {
     @Bean
     OturumAcma oturumAcma(IKullaniciKayitlari kayitlar) {
         return new OturumAcma(kayitlar);
+    }
+
+    @Bean
+    KullaniciYonetimi kullaniciYonetimi(IKullaniciKayitlari kayitlar) {
+        return new KullaniciYonetimi(kayitlar, new SecureRandom());
+    }
+
+    /** Kalıcı İşlem Günlüğü (K55). */
+    @Bean
+    IIslemKaydiKayitlari islemKaydiKayitlari(DataSource ds) {
+        return new SqliteIslemKaydiKayitlari(ds);
     }
 
     @Bean

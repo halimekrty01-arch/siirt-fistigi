@@ -91,11 +91,11 @@ class ApiSozlesmesiTest {
         TreeSet<String> enumda = new TreeSet<>();
         sozlesme.at("/components/schemas/HataYaniti/properties/kod/enum").forEach(k -> enumda.add(k.asString()));
         TreeSet<String> beklenen = new TreeSet<>(Set.of("GECERSIZ_ISTEK", "KAYIT_CAKISMASI", "BEKLENMEYEN_HATA",
-                "GIRIS_BASARISIZ", "OTURUM_GEREKLI", "YETKI_YOK"));
+                "GIRIS_BASARISIZ", "OTURUM_GEREKLI", "YETKI_YOK", "COK_FAZLA_DENEME"));
         for (IsKuraliKodu kod : IsKuraliKodu.values()) {
             beklenen.add(kod.name());
         }
-        assertEquals(beklenen, enumda, "docs/openapi.json'daki hata kodları IsKuraliKodu + altı ortak kod olmalı");
+        assertEquals(beklenen, enumda, "docs/openapi.json'daki hata kodları IsKuraliKodu + yedi ortak kod olmalı");
     }
 
     @Test
