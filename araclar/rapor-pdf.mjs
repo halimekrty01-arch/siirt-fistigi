@@ -4,14 +4,24 @@
 // yazdırır. Çizimler (mermaid) sayfa içinde çizilir; çizimlerin bitmesi için
 // sanal zaman bütçesi verilir. Ek paket gerekmez. Başka tarayıcı yolu için
 // $env:TARAYICI="C:\...\chrome.exe".
+//
+// Ekler (kabul kriterleri, belirsizlikler, uç noktalar) docs/*.md'den her
+// seferinde okunur (rapor-ekler.mjs); doldurulmuş sayfa rapor/ içinde geçici
+// bir dosyaya yazılır (göreli yollar çalışsın diye), yazdırılıp silinir.
 import { spawnSync } from 'node:child_process';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ekleriYerlestir } from './rapor-ekler.mjs';
 
 const kok = resolve(import.meta.dirname, '..');
 const kaynak = resolve(kok, 'rapor/rapor.html');
 const hedef = resolve(kok, 'rapor/Siirt_Fistigi_Proje_Raporu.pdf');
+const gecici = resolve(kok, 'rapor/.derlenmis.html');
+
+const { html, sayilar } = ekleriYerlestir(kok, readFileSync(kaynak, 'utf8'));
+writeFileSync(gecici, html);
+console.log(`Ekler belgelerden okundu: ${sayilar.kriterler} kabul kriteri, ${sayilar.belirsizlikler} belirsizlik, ${sayilar['uc-noktalar']} uç nokta`);
 
 const adaylar = [
   process.env.TARAYICI,
@@ -37,8 +47,9 @@ const sonuc = spawnSync(tarayici, [
   '--no-pdf-header-footer',
   '--virtual-time-budget=20000',
   `--print-to-pdf=${hedef}`,
-  pathToFileURL(kaynak).href,
+  pathToFileURL(gecici).href,
 ], { stdio: 'inherit', timeout: 120_000 });
+rmSync(gecici, { force: true });
 
 if (sonuc.status !== 0 || !existsSync(hedef) || statSync(hedef).mtimeMs === once) {
   console.error('PDF üretilemedi.');

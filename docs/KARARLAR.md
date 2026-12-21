@@ -70,7 +70,7 @@ açıklayıp canlı değiştirebilmek).
 | K54 | Giriş ve yetki: 5 rol (`Rol`), işlem × rol tablosu (`YetkiKurali`, S22), PBKDF2 parola özeti (`ParolaOzeti`), `kullanici` tablosu, çerezli oturum (`/api/oturum`), `@Yetki` + `YetkiDenetimi` (401 `OTURUM_GEREKLI`, 403 `YETKI_YOK`); denetim ayarlı, varsayılan kapalı, pakette açık (S35); arayüzde giriş ekranı ve yetkiye göre kilitli formlar | Karmaşıklık, Uyum, Sorumluluk | 2026-12-20 | Geçerli (VARSAYIM) |
 | K55 | Kullanıcı yönetimi (`KullaniciYonetimi`: ekle, ad/rol/aktiflik, parola sıfırla, kendi parolası; silme yok, pasifleştirme; son yönetici korunur), `@Yetki(herZaman)`; kalıcı İşlem Günlüğü (`islem_kaydi`, `?yapan`/`?model`/`?enFazla`); giriş denemesi sınırı (5 yanlış → 5 dk, 429); arayüzde Kullanıcılar, İşlem Günlüğü, Hesabım | Sorumluluk, Karmaşıklık | 2026-12-21 | Geçerli (VARSAYIM) |
 | K56 | Veritabanı yedeği: günlük otomatik (`yedekler/siirtfistik-YYYY-AA-GG.db`, en yeni 7), Yönetici anlık indirir (`VACUUM INTO`), geri yükleme uygulama kapalıyken dosya değiştirerek; `/api/yedekler` her zaman denetlenir, indirme günlüğe yazılır | Sorumluluk, Görünmezlik | 2026-12-21 | Geçerli (VARSAYIM) |
-| K58 | Proje raporu uygulamadan ayrı belge: `rapor/rapor.html` → `npm run rapor` → `rapor/Siirt_Fistigi_Proje_Raporu.pdf` (Chrome/Edge headless, ek paket yok); docs'u özetler, kopyalamaz; kapsam diyagramı elle SVG, ER `sema.sql`'den | Görünmezlik, Sorumluluk | 2026-12-22 | Geçerli |
+| K58 | Proje raporu uygulamadan ayrı belge: `rapor/rapor.html` → `npm run rapor` → `rapor/Siirt_Fistigi_Proje_Raporu.pdf` (Chrome/Edge headless, ek paket yok); docs'u özetler, kopyalamaz; ekler (kriter, belirsizlik, uç nokta listeleri) her üretimde docs'tan okunur; kapsam diyagramı elle SVG, ER `sema.sql`'den | Görünmezlik, Sorumluluk | 2026-12-22 | Geçerli |
 | K57 | Raporlar CSV olarak indirilir: arayüzde `csv.ts` (API'nin metinlerinden, hesap yok), Türkçe Excel biçimi (`;`, ondalık virgül, UTF-8 BOM), "yok" boş hücre, formül enjeksiyonuna karşı koruma; PDF AÇIK | Uyum, Görünmezlik | 2026-12-21 | Geçerli (VARSAYIM) |
 
 ## Ayrıntılar
@@ -1459,8 +1459,13 @@ açıklayıp canlı değiştirebilmek).
   diyagramı, kabul kriterleri ve ER diyagramı ayrı bölümlerdir.
   - **Tek kaynak (K25):** rapor `docs/*.md`'yi **özetler**; her bölüm
     ayrıntının hangi belgede olduğunu yazar. Belgedeki bir sayı değişirse
-    rapor elle güncellenir ve yeniden üretilir — VARSAYIM (DOĞRULANMALI):
-    otomatik eşitlik denetimi yok (raporu yazarken üç belgede eskimiş satır
+    rapor elle güncellenir ve yeniden üretilir. **Ekler** (84 kabul
+    kriterinin listesi, 37 belirsizlik, 48 uç nokta ve hata kodları) ise
+    elle yazılmaz: `araclar/rapor-ekler.mjs` her üretimde
+    `KABUL_KRITERLERI.md`, `BELIRSIZLIK_KAYDI.md` ve `API_SOZLESMESI.md`'yi
+    okuyup `<!-- EK:… -->` işaretlerine yerleştirir; bir ek boş kalırsa
+    (belge biçimi değişmişse) üretim hata verir. Gövdedeki özet sayılar
+    için otomatik eşitlik denetimi yok — VARSAYIM (DOĞRULANMALI) (raporu yazarken üç belgede eskimiş satır
     bulundu ve belgeler düzeltildi: kapsamda giriş/yedek "yok" diyordu,
     MİMARİ'de İşlem Günlüğü "bellekte" diyordu, kara kutu paketi 64 değil
     73 test).
@@ -1468,11 +1473,19 @@ açıklayıp canlı değiştirebilmek).
     diye alım tarafı, ödeme tarafı ve kullanıcı/günlük olarak üçe bölündü.
     Kesikli ilişki = yabancı anahtar değil, değerin kopyalandığı mantıksal
     bağ (fiyat → fiş fiyatı, kesinti oranı → ödeme kesintisi).
+  - **İçerik:** kapsam, senaryolar, kabul kriterleri (8 tam kart + tam
+    liste), sınır değerleri, ER, durum makinesi + 35 hücreli geçiş tablosu,
+    C4 bağlam ve kapsayıcı, rol-yetki tablosu (`YetkiKurali`), ADR,
+    belirsizlik, doğrulama sonuçları, çalışan uygulamadan 6 ekran görüntüsü
+    (`rapor/gorseller/`, örnek verilerle), kaynakça.
+  - **Görünüm:** yeşil fıstık teması (kullanıcı isteği; uygulamanın
+    renkleri ve fıstık logosu), kapakta özet sayılar.
   - **Kapsam diyagramı** raporda mermaid yerine elle konumlanmış SVG'dir
     (mermaid 20 etiketli oku okunamayacak kadar küçük çiziyordu); içerik
     KAPSAM_VE_SENARYOLAR §2 ile aynıdır.
 - **Olumsuz sonuç:** rapor ile belgeler arasında ikinci bir kopya riski;
-  PDF depoya eklenir (≈2 MB) ki Chrome olmayan yerde de açılsın.
+  PDF depoya eklenir (≈5 MB, ekran görüntüleriyle) ki Chrome olmayan yerde
+  de açılsın; ekran görüntüleri arayüz değişince elle yenilenir.
 - **Brooks:** Görünmezlik (yapı tek belgede görünür), Sorumluluk (savunmada
   dağıtılacak özet).
 - **Tarih:** 2026-12-22

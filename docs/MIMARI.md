@@ -260,6 +260,7 @@ flowchart TB
     kalite(["Kalite kontrolcü"])
     muhasebe(["Muhasebe"])
     depo(["Depo sorumlusu"])
+    yonetici(["Yönetici"])
     uretici(["Üretici<br/>(sistemi kullanmaz)"])
     sistem["Siirt Fıstığı Alım ve<br/>Üretici Ödeme Sistemi"]
     banka["Banka<br/>(AÇIK)"]
@@ -270,6 +271,7 @@ flowchart TB
     kalite -- "nem, yabancı madde, sınıf" --> sistem
     muhasebe -- "günlük fiyat, avans, kesinti oranı, ödeme" --> sistem
     depo -- "stok sorgusu" --> sistem
+    yonetici -- "kullanıcılar, yedek, işlem günlüğü" --> sistem
     sistem -- "fiş, ödeme dökümü (yazdırma)" --> uretici
     sistem -. "havale — bağlantı yok, AÇIK (S20, S28)" .-> banka
     gib -. "stopaj oranı — muhasebe elle girer" .-> muhasebe
@@ -282,6 +284,7 @@ flowchart TB
 | Kalite kontrolcü | Kişi | Nem, yabancı madde, sınıf girer | [K36](KARARLAR.md#k36) |
 | Muhasebe | Kişi | Fiyat, avans, kesinti oranı, ödeme | [K37](KARARLAR.md#k37) – [K39](KARARLAR.md#k39) |
 | Depo sorumlusu | Kişi | Stoku izler (yalnızca okur) | [K40](KARARLAR.md#k40) |
+| Yönetici | Kişi | Bütün işlemler; kullanıcı ekler, yedek indirir, İşlem Günlüğü'nü izler | [K54](KARARLAR.md#k54) – [K56](KARARLAR.md#k56), [S22](BELIRSIZLIK_KAYDI.md#s22) |
 | Üretici | Kişi (dolaylı) | Sistemi kullanmaz; fişi ve dökümü alır | [K41](KARARLAR.md#k41), [S22](BELIRSIZLIK_KAYDI.md#s22) |
 | Banka | Dış sistem | Bağlantı yok; havale ve "ödendi" AÇIK | [S20](BELIRSIZLIK_KAYDI.md#s20), [S28](BELIRSIZLIK_KAYDI.md#s28) |
 | GİB, ticaret borsası | Dış kurum | Oranları belirler; sisteme otomatik bağlantı yok, oran parametre olarak girilir | [K14](KARARLAR.md#k14), [S8](BELIRSIZLIK_KAYDI.md#s8), [S23](BELIRSIZLIK_KAYDI.md#s23) |
@@ -338,8 +341,10 @@ flowchart LR
    durması ([K12](KARARLAR.md#k12), [K23](KARARLAR.md#k23)).
 3. **Güvenlik → gizlilik** (GİO-09, KS-07). Sistem TC kimlik no ve IBAN tutar;
    KVKK yasal bir zorunluluktur ve yanlış kişiye açılan veri geri alınamaz.
-   Bugün yalnızca maskeleme var; yetki AÇIK ([K34](KARARLAR.md#k34),
-   [S21](BELIRSIZLIK_KAYDI.md#s21)).
+   Kimlik ve IBAN dışarıya maskeli ([K34](KARARLAR.md#k34)); giriş, rol
+   tabanlı yetki ve kalıcı İşlem Günlüğü var ([K54](KARARLAR.md#k54),
+   [K55](KARARLAR.md#k55)); rol tablosu VARSAYIM (DOĞRULANMALI),
+   [S22](BELIRSIZLIK_KAYDI.md#s22); saklama süresi AÇIK ([S21](BELIRSIZLIK_KAYDI.md#s21)).
 
 Dördüncü aday **Uyumluluk → birlikte çalışabilirlik** idi: sistem verilecek
 sabit sözleşmeye uymalı (KS-03). Sözleşme henüz yok ([K3](KARARLAR.md#k3));
