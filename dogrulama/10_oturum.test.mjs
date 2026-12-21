@@ -20,7 +20,7 @@ test('§2 Oturum: GET /api/oturum biçimi — kullanici, yetkiler, islemler, den
   const o = await oku('/api/oturum');
   assert.deepEqual(Object.keys(o).sort(), ['denetim', 'islemler', 'kullanici', 'yetkiler']);
   assert.equal(typeof o.denetim, 'boolean');
-  assert.equal(o.islemler.length, 9, 'dokuz kayıt işlemi (§1 tablosu)');
+  assert.equal(o.islemler.length, 10, 'on işlem (§1 tablosu, K56 ile yedek)');
   for (const i of o.islemler) assert.ok(i.roller.includes('Yönetici'), `${i.kod}: Yönetici her işlemi yapar`);
 });
 
@@ -100,4 +100,24 @@ test('§2 / K55: İşlem Günlüğü süzgeci ve sınırı', async () => {
   const kantar = await oku('/api/islemler?model=KantarFisi');
   assert.ok(kantar.every((g) => g.model === 'KantarFisi'));
   hataBekle(await gonderGet('/api/islemler?enFazla=0'), 400, 'GECERSIZ_ISTEK', 'enFazla');
+});
+
+test('GİO-05 / K56: yedek yalnız Yönetici; indirilen dosya SQLite veritabanıdır', async (t) => {
+  const y = await fetch(ADRES + '/api/yedekler');
+  assert.equal(y.status, 401);
+  assert.equal((await y.json()).kod, 'OTURUM_GEREKLI');
+  const yonetici = (await ornekler()).find((k) => k.rol === 'YONETICI');
+  if (!yonetici) return t.skip('örnek yönetici hesabı yok');
+  const cerez = (await giris(yonetici.kullaniciAdi, yonetici.kullaniciAdi)).cerez.split(';')[0];
+  const durum = await fetch(ADRES + '/api/yedekler', { headers: { Cookie: cerez } });
+  assert.equal(durum.status, 200);
+  assert.ok(Array.isArray((await durum.json()).yedekler));
+  const dosya = await fetch(ADRES + '/api/yedekler/simdi', { headers: { Cookie: cerez } });
+  assert.equal(dosya.status, 200);
+  assert.match(dosya.headers.get('content-disposition') ?? '', /attachment/);
+  const bas = Buffer.from(await dosya.arrayBuffer()).subarray(0, 15).toString('ascii');
+  assert.equal(bas, 'SQLite format 3');
+  const yok = await fetch(ADRES + '/api/yedekler/siirtfistik-2000-01-01.db', { headers: { Cookie: cerez } });
+  assert.equal(yok.status, 404);
+  assert.equal((await yok.json()).kod, 'YEDEK_BULUNAMADI');
 });

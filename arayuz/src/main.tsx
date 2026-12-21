@@ -20,6 +20,7 @@ import { UreticiSayfasi } from './sayfalar/UreticiSayfasi';
 import { HesabimSayfasi } from './sayfalar/HesabimSayfasi';
 import { IslemGunluguSayfasi } from './sayfalar/IslemGunluguSayfasi';
 import { KullanicilarSayfasi } from './sayfalar/KullanicilarSayfasi';
+import { YedeklemeSayfasi } from './sayfalar/YedeklemeSayfasi';
 import { MODULLER } from './moduller';
 import './index.css';
 
@@ -39,6 +40,7 @@ const OZEL_SAYFALAR: Record<string, React.ReactNode> = {
   '/rapor': <RaporSayfasi />,
   '/islem-gunlugu': <IslemGunluguSayfasi />,
   '/kullanicilar': <KullanicilarSayfasi />,
+  '/yedekleme': <YedeklemeSayfasi />,
   '/kayit': (
     <Suspense fallback={<p className="text-sm text-slate-500">Belgeler yükleniyor…</p>}>
       <KayitSayfasi />

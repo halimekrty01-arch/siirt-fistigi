@@ -20,3 +20,6 @@ arayuz/dist/
 
 # Paketlenmiş uygulama (npm run paketle üretir; dağıtılacak dosya, repoya girmez)
 dagitim/
+
+# Günlük otomatik veritabanı yedekleri (K56; uygulama üretir)
+yedekler/

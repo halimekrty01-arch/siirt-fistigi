@@ -30,7 +30,7 @@ const ORTAK = {
   COK_FAZLA_DENEME: 429,
 };
 /** Ayardan bağımsız her zaman oturum isteyen adresler (K55; @Yetki(herZaman) ve kendi parolası). */
-const herZamanMi = (adres) => adres.startsWith('/api/kullanicilar') || adres === '/api/oturum/parola';
+const herZamanMi = (adres) => adres.startsWith('/api/kullanicilar') || adres.startsWith('/api/yedekler') || adres === '/api/oturum/parola';
 /** Oturum gerektirmeyen adresler (YetkiDenetimi.serbest). */
 const serbestMi = (adres) => adres === '/api/durum' || adres === '/api/oturum' || adres.startsWith('/api/oturum/');
 
@@ -159,7 +159,9 @@ for (const [yontem, adresHucre, istek, yanit, hatalar] of ucNoktaSatirlari) {
   });
 
   const responses = {
-    [basari]: { description: duz(yanit), content: { 'application/json': { schema: icerik } } },
+    [basari]: /^Dosya:/.test(yanit)
+      ? { description: duz(yanit), content: { 'application/vnd.sqlite3': { schema: { type: 'string', format: 'binary' } } } }
+      : { description: duz(yanit), content: { 'application/json': { schema: icerik } } },
     400: hataYaniti('Okunamayan istek, eksik/biçimsiz alan ya da parametre', ['GECERSIZ_ISTEK']),
   };
   if (kod404) responses[404] = hataYaniti('Adresteki numarayla kayıt yok', [kod404]);
@@ -172,6 +174,7 @@ for (const [yontem, adresHucre, istek, yanit, hatalar] of ucNoktaSatirlari) {
   if (herZamanMi(adres)) {
     responses[401] = hataYaniti('Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)', ['OTURUM_GEREKLI']);
     if (adres.startsWith('/api/kullanicilar')) responses[403] = hataYaniti('Yalnızca Yönetici (KULLANICI_YONETIMI, S22); her zaman', ['YETKI_YOK']);
+    if (adres.startsWith('/api/yedekler')) responses[403] = hataYaniti('Yalnızca Yönetici (YEDEKLEME, S21); her zaman', ['YETKI_YOK']);
   } else if (!serbestMi(adres)) {
     responses[401] = hataYaniti('Oturum yok ya da süresi doldu; yalnızca yetki denetimi açıkken (K54, S35)', ['OTURUM_GEREKLI']);
     if (yontem !== 'GET') responses[403] = hataYaniti('Rol bu işlemi yapamaz (YetkiKurali, S22); yalnızca yetki denetimi açıkken', ['YETKI_YOK']);

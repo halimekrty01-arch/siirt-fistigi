@@ -131,4 +131,7 @@ public enum IsKuraliKodu {
 
     /** Son aktif yöneticinin rolü değiştirilemez, pasifleştirilemez: sisteme kimse yönetemez hâle gelirdi. */
     SON_YONETICI,
+
+    /** Adı verilen yedek dosyası yok (K56); yalnızca adreste, 404. */
+    YEDEK_BULUNAMADI,
 }

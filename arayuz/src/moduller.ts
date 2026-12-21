@@ -36,6 +36,7 @@ export const MODULLER: readonly Modul[] = [
   { yol: '/rapor', baslik: 'Raporlama', aciklama: 'Üretici hesap dökümü, günlük alım özeti, dönemsel kesinti özeti; yazdırılabilir.' },
   { yol: '/islem-gunlugu', baslik: 'İşlem Günlüğü', aciklama: 'Kim, ne zaman, hangi kaydı yaptı: kalıcı denetim izi; kişiye ve modele göre süzülür.' },
   { yol: '/kullanicilar', baslik: 'Kullanıcılar', aciklama: 'Kullanıcı ekleme, rol değiştirme, pasifleştirme, parola sıfırlama; rol × işlem tablosu.', islemler: ['KULLANICI_YONETIMI'], gerekli: 'KULLANICI_YONETIMI' },
+  { yol: '/yedekleme', baslik: 'Yedekleme', aciklama: 'Günlük otomatik yedekler, anlık yedek indirme ve geri yükleme adımları.', islemler: ['YEDEKLEME'], gerekli: 'YEDEKLEME' },
   { yol: '/kayit', baslik: 'Gereksinim ve Belirsizlik Kaydı', aciklama: 'Ara teslim (Hafta 9), gereksinimler, belirsizlikler, kabul kriterleri, durum makinesi, mimari, kararlar, API sözleşmesi.' },
 ];
 
@@ -44,7 +45,7 @@ export const GRUPLAR: { ad: string; yollar: string[] }[] = [
   { ad: 'Teslim alma', yollar: ['/uretici', '/kantar', '/kalite'] },
   { ad: 'Para', yollar: ['/fiyat', '/avans-kesinti', '/odeme'] },
   { ad: 'Depo ve rapor', yollar: ['/depo', '/rapor'] },
-  { ad: 'Yönetim', yollar: ['/islem-gunlugu', '/kullanicilar'] },
+  { ad: 'Yönetim', yollar: ['/islem-gunlugu', '/kullanicilar', '/yedekleme'] },
   { ad: 'Ders teslimi', yollar: ['/kayit'] },
 ];
 

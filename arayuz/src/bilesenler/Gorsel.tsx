@@ -9,6 +9,7 @@ import {
   FileChartColumn,
   HandCoins,
   History,
+  DatabaseBackup,
   UserCog,
   UserRound,
   LayoutDashboard,
@@ -36,6 +37,7 @@ const IKONLAR: Record<string, LucideIcon> = {
   '/kayit': BookOpenText,
   '/islem-gunlugu': History,
   '/kullanicilar': UserCog,
+  '/yedekleme': DatabaseBackup,
   '/hesabim': UserRound,
 };
 

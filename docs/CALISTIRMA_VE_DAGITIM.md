@@ -157,6 +157,31 @@ Geliştirme düzeni değişmedi: `npm run gelistir` yine Vite (5173) + api
 
 ---
 
+## 6a. Yedek ve geri yükleme (K56, GİO-05)
+
+- **Günlük yedek kendiliğinden alınır:** uygulama açıkken saatte bir bakılır;
+  o günün yedeği yoksa veritabanının yanındaki `yedekler/` klasörüne
+  `siirtfistik-YYYY-AA-GG.db` yazılır. En yeni 7 gün saklanır (VARSAYIM,
+  S37). `.exe` için klasör `SiirtFistik/yedekler/`, geliştirmede proje
+  kökündeki `yedekler/` (repoya girmez).
+- **Anlık yedek:** Yönetici ile **Yönetim → Yedekleme → Yedeği indir**.
+- **Ayarlar:** `siirtfistik.otomatik-yedek=false` (kapatır),
+  `siirtfistik.yedek-klasoru=…`, `siirtfistik.yedek-sayisi=…`.
+
+**Geri yükleme (≤ 1 saat; birkaç dakika sürer):**
+
+1. Uygulamayı kapatın.
+2. `siirtfistik.db` dosyasının adını değiştirin (ör. `siirtfistik-bozuk.db`);
+   yanında `siirtfistik.db-wal` / `-shm` varsa onları da aynı şekilde
+   kenara alın.
+3. Seçtiğiniz yedeği aynı klasöre `siirtfistik.db` adıyla kopyalayın.
+4. Uygulamayı açın; veriler yedeğin alındığı andaki hâlindedir.
+
+Çalışırken dosyayı değiştirmeyin: SQLite açık dosyanın altından çekilen
+veriyi tutarlı göremez. Bu yüzden geri yükleme ekrandan yapılmaz.
+
+---
+
 ## 7. Sorun giderme
 
 | Belirti | Neden / çözüm |

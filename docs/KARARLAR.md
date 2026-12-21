@@ -69,6 +69,7 @@ açıklayıp canlı değiştirebilmek).
 | K53 | Dağıtım: arayüz jar'ın içinde (tek adres, `ArayuzSunucusu`); `npm run paketle` → gömülü Java'lı `SiirtFistik.exe` + zip (`jpackage`), port 8765, açılınca tarayıcı (`TarayiciAcici`); bulut için `Dockerfile` (denenmedi) | Uyum, Görünmezlik | 2026-12-20 | Geçerli |
 | K54 | Giriş ve yetki: 5 rol (`Rol`), işlem × rol tablosu (`YetkiKurali`, S22), PBKDF2 parola özeti (`ParolaOzeti`), `kullanici` tablosu, çerezli oturum (`/api/oturum`), `@Yetki` + `YetkiDenetimi` (401 `OTURUM_GEREKLI`, 403 `YETKI_YOK`); denetim ayarlı, varsayılan kapalı, pakette açık (S35); arayüzde giriş ekranı ve yetkiye göre kilitli formlar | Karmaşıklık, Uyum, Sorumluluk | 2026-12-20 | Geçerli (VARSAYIM) |
 | K55 | Kullanıcı yönetimi (`KullaniciYonetimi`: ekle, ad/rol/aktiflik, parola sıfırla, kendi parolası; silme yok, pasifleştirme; son yönetici korunur), `@Yetki(herZaman)`; kalıcı İşlem Günlüğü (`islem_kaydi`, `?yapan`/`?model`/`?enFazla`); giriş denemesi sınırı (5 yanlış → 5 dk, 429); arayüzde Kullanıcılar, İşlem Günlüğü, Hesabım | Sorumluluk, Karmaşıklık | 2026-12-21 | Geçerli (VARSAYIM) |
+| K56 | Veritabanı yedeği: günlük otomatik (`yedekler/siirtfistik-YYYY-AA-GG.db`, en yeni 7), Yönetici anlık indirir (`VACUUM INTO`), geri yükleme uygulama kapalıyken dosya değiştirerek; `/api/yedekler` her zaman denetlenir, indirme günlüğe yazılır | Sorumluluk, Görünmezlik | 2026-12-21 | Geçerli (VARSAYIM) |
 
 ## Ayrıntılar
 
@@ -1380,6 +1381,43 @@ açıklayıp canlı değiştirebilmek).
   yaşam döngüsü kuralları).
 - **Tarih:** 2026-12-21
 
+### K56 — Veritabanı yedeği ve geri yükleme (GİO-05)
+- **Karar:**
+  - **Tutarlı kopya:** `SqliteYedekleme.yedekAl` SQLite'ın `VACUUM INTO`
+    komutunu kullanır: uygulama çalışırken bile o anki işlenmiş verinin
+    eksiksiz kopyası; yarım işlem kopyaya girmez. Dosyayı elle kopyalamak WAL
+    dosyası yüzünden eksik kalabilirdi.
+  - **Günlük otomatik yedek** (`api/.../ortak/Yedekleme`): saatte bir
+    bakılır; o günün dosyası yoksa veritabanının yanındaki `yedekler/`
+    klasörüne `siirtfistik-YYYY-AA-GG.db` yazılır (önce `.yaziliyor` adıyla,
+    sonra taşınır: yarım dosya yedek sayılmaz). Gün uygulamanın saatinden (K7,
+    K49). **En yeni 7 dosya** saklanır — VARSAYIM (DOĞRULANMALI),
+    [S37](BELIRSIZLIK_KAYDI.md#s37). Bellek içi veritabanında (testler) yok.
+  - **Anlık yedek ve indirme:** `GET /api/yedekler` (liste),
+    `/api/yedekler/simdi` (şu anki verinin kopyası),
+    `/api/yedekler/{ad}` (yalnız `siirtfistik-YYYY-AA-GG.db` biçimi: klasör
+    dışına çıkılamaz; yoksa 404 `YEDEK_BULUNAMADI`). Yeni yetki `YEDEKLEME`
+    (yalnız Yönetici) ve `@Yetki(herZaman)`: yedekte kimlik no ve IBAN
+    maskesiz (S21). Her indirme İşlem Günlüğü'ne (`model = "Yedek"`).
+  - **Geri yükleme** ekrandan değil: uygulama kapalıyken dosya değiştirilir
+    (adımlar `CALISTIRMA_VE_DAGITIM.md` §6a ve Yedekleme sayfasında).
+    Çalışan uygulamanın altından veritabanını değiştirmek veri kaybettirir.
+- **Gerekçe:** GİO-05 "günlük yedek; geri yükleme ≤ 1 saat" diyordu, yedek
+  hiç yoktu (MIMARI ISO 25010 tablosu: "yedek yok"). İş kuralı değil,
+  işletim gereği; bu yüzden AÇIK iş konularından (S12, S13, S20, S24) farklı
+  olarak beklemeden eklendi.
+- **Ölçüm (2026-12-21):** veri `SqliteYedeklemeTest` 2 (kopya sonraki
+  yazmaları içermez; bellek veritabanı); api `YedeklemeTest` 3 (günde bir,
+  en yeni N, ad denetimi), `YedekApiTest` 3 (401/403, indirilen dosya
+  "SQLite format 3" ile başlar ve günlüğe yazılır, 404); kara kutu
+  `10_oturum` +1.
+- **Olumsuz sonuç:** Yedekler aynı diskte: disk bozulursa yedek de gider
+  (dışarı taşımak kullanıcının işi; anlık indirme bunun için). Yedek kişisel
+  veri taşır; saklama süresi S21 ile birlikte AÇIK.
+- **Brooks:** Sorumluluk (veri kaybına karşı), Görünmezlik (kim indirdi
+  günlükte).
+- **Tarih:** 2026-12-21
+
 ## Mimari karar kayıtları (ADR)
 
 Dersin karar kaydı biçiminde (Nygard 2011; Hafta 9) en önemli altı karar.
@@ -1605,6 +1643,7 @@ alacağı yeniden sorulacak.
 | Kullanıcı ve parola kuralları | Ad 3–32 karakter (harf, rakam, . _ -); parola ≥ 8 ve addan farklı; silme yok, pasifleştirme; son yönetici korunur | `KullaniciYonetimi` | S22 |
 | Giriş denemesi | Aynı ada 5 yanlış → 5 dakika bekleme | `GirisDenemeleri` | S22 |
 | Günlük yazımı | İş kaydından sonra ayrı işlemde; günlük yazılamazsa iş kaydı geri alınmaz | `IslemGunlugu` | S36 |
+| Yedek saklama | Günde bir yedek, en yeni 7 dosya, veritabanının yanında `yedekler/` | `Yedekleme` | S37 |
 
 ## Açık Sorular
 

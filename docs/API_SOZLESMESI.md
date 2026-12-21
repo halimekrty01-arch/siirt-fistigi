@@ -86,7 +86,7 @@ Biçimlendirme ("1.055,555 kg") arayüzün işidir ([K32](KARARLAR.md#k32)).
 | 422 | İstek okundu, veri bir iş kuralına uymuyor | Bölüm 4'teki kodlardan biri |
 | 400 | Gövde okunamadı, bir alan eksik/biçimsiz, ya da sorgu/yol parametresi eksik veya sayı değil (`alan` = parametre adı) | `GECERSIZ_ISTEK` |
 | 409 | Veritabanı kısıtı ihlali (aynı kayıt aynı anda iki kez yazılmak istendi); iş kuralları önce denetlediği için normalde görülmez; hiçbir şey yazılmaz; `alan: null` ([S32](BELIRSIZLIK_KAYDI.md#s32)) | `KAYIT_CAKISMASI` |
-| 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI`, `KULLANICI_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
+| 404 | Adresteki numarayla kayıt yok (yalnızca detay ve güncelleme uç noktaları); `alan: null` | `URETICI_BULUNAMADI`, `FIS_BULUNAMADI`, `KULLANICI_BULUNAMADI`, `YEDEK_BULUNAMADI` ([S31](BELIRSIZLIK_KAYDI.md#s31)) |
 | 500 | Beklenmeyen hata (yazılım hatası ya da veritabanı 5 saniye içinde yanıt vermedi); ayrıntı yalnızca sunucu günlüğünde; işlem içindeki yazmalar geri alınır; `alan: null` ([K50](KARARLAR.md#k50)) | `BEKLENMEYEN_HATA` |
 
 **Oturum ve yetki** ([K54](KARARLAR.md#k54)). Giriş `POST /api/oturum` ile
@@ -104,11 +104,11 @@ bilinmiyor; kapalıyken API eskisi gibi oturumsuz çağrılır.
 | 401 | `POST /api/oturum`: kullanıcı adı ya da parola yanlış (denetim kapalıyken de); `alan: "parola"` | `GIRIS_BASARISIZ` |
 | 429 | `POST /api/oturum`: aynı kullanıcı adına üst üste 5 yanlış parola → 5 dakika bekleme (denetim kapalıyken de; [K55](KARARLAR.md#k55)); `alan: "kullaniciAdi"` | `COK_FAZLA_DENEME` |
 
-**Her zaman denetlenen uç noktalar** ([K55](KARARLAR.md#k55)): kullanıcı
-yönetimi (`/api/kullanicilar...`, okuma dahil) ve kişinin kendi parolasını
-değiştirmesi (`POST /api/oturum/parola`) ayar kapalıyken de oturum ister
-(401 `OTURUM_GEREKLI`); kullanıcı yönetimi ayrıca Yönetici ister (403
-`YETKI_YOK`). Bunlar yeni uç noktalardır; eski uç noktaların davranışı
+**Her zaman denetlenen uç noktalar** ([K55](KARARLAR.md#k55), [K56](KARARLAR.md#k56)): kullanıcı
+yönetimi (`/api/kullanicilar...`, okuma dahil), yedekler (`/api/yedekler...`)
+ve kişinin kendi parolasını değiştirmesi (`POST /api/oturum/parola`) ayar
+kapalıyken de oturum ister (401 `OTURUM_GEREKLI`); kullanıcı yönetimi ve
+yedekler ayrıca Yönetici ister (403 `YETKI_YOK`). Bunlar yeni uç noktalardır; eski uç noktaların davranışı
 değişmez.
 
 Hangi kayıt uç noktasının hangi işlem olduğu (kodda `@Yetki`) ve işlemi
@@ -126,6 +126,7 @@ yapabilen roller (cekirdek `YetkiKurali`, VARSAYIM (DOĞRULANMALI),
 | Kesinti oranları | `/api/parametreler/kesintiler`, `.../{id}/bitir`, `/api/kesintiler/onizleme` | Muhasebe, Yönetici |
 | Ödeme kaydı | `/api/odemeler` | Muhasebe, Yönetici |
 | Kullanıcı yönetimi | `/api/kullanicilar` (GET dahil), `/api/kullanicilar/{kullaniciAdi}`, `.../parola` | Yönetici |
+| Veritabanı yedeği | `/api/yedekler` (hepsi GET) | Yönetici |
 
 Depo sorumlusu yalnızca okur. Kayıt yapan her yanıtın `islem.yapan` alanı
 işlemi yapan kullanıcının adıdır (oturumsuz istekte `null`).
@@ -256,6 +257,21 @@ Dönem verilmezse **ayın ilk günü – bugün** kullanılır. VARSAYIM
 | GET | `/api/raporlar/gunluk-alim` | `?baslangic?`, `?bitis?` | `{donem, gunler: [{gun, toplam: AlimToplamiYaniti}], toplam}`; teslimatı olmayan gün listede yok | `RAPOR_TARIHLERI_GECERSIZ` | [K41](KARARLAR.md#k41) |
 | GET | `/api/raporlar/kesinti-ozeti` | `?baslangic?`, `?bitis?` | `{donem, odemeSayisi, odemeBrutuToplami, turler: [{tur, tutar, odemeSayisi}], kesintiToplami}` | `RAPOR_TARIHLERI_GECERSIZ` | [K41](KARARLAR.md#k41) |
 
+### Yedekler
+
+Hepsi oturum ve Yönetici ister (ayar kapalıyken de; yedekte kişisel veri
+var, [S21](BELIRSIZLIK_KAYDI.md#s21)). İndirme bir SQLite dosyasıdır
+(`application/vnd.sqlite3`, `Content-Disposition: attachment`); geri yükleme
+uygulama kapalıyken dosya değiştirilerek yapılır
+([CALISTIRMA_VE_DAGITIM](CALISTIRMA_VE_DAGITIM.md)). Her indirme İşlem
+Günlüğü'ne yazılır (`model = "Yedek"`).
+
+| Yöntem | Adres | İstek | Yanıt | Hatalar | Kaynak |
+|---|---|---|---|---|---|
+| GET | `/api/yedekler` | — | `{otomatik, klasor, saklanan, yedekler: [{ad, boyutBayt, zaman}]}`: günlük otomatik yedekler, en yeni başta; bellek içi veritabanında `otomatik = false`, liste boş | — | [K56](KARARLAR.md#k56), [S37](BELIRSIZLIK_KAYDI.md#s37) |
+| GET | `/api/yedekler/simdi` | — | Dosya: şu anki verinin tutarlı kopyası (`siirtfistik-YYYY-AA-GG-SSddss.db`); `islem = "ANLIK_YEDEK_INDIRILDI"` | — | [K56](KARARLAR.md#k56) |
+| GET | `/api/yedekler/{ad}` | — | Dosya: adı verilen günlük yedek (`siirtfistik-YYYY-AA-GG.db` biçimi); yoksa ya da ad biçime uymuyorsa 404 `YEDEK_BULUNAMADI` | — | [K56](KARARLAR.md#k56) |
+
 ---
 
 ## 3. Yanıt tipleri
@@ -287,7 +303,7 @@ Fiş durumları (`durum`): `TARTILDI`, `KALITE_BEKLIYOR`, `KALITE_BELIRLENDI`,
 ## 4. Hata kodları
 
 Hepsi **422** döner; yalnızca üç kod (`URETICI_BULUNAMADI`, `FIS_BULUNAMADI`,
-`KULLANICI_BULUNAMADI`) detay adreslerinde 404 ile de gelir
+`KULLANICI_BULUNAMADI`) detay adreslerinde 404 ile de gelir; `YEDEK_BULUNAMADI` yalnızca yedek adresinde, 404 ile kullanılır
 (Bölüm 1). `alan` sütunu yanıttaki `alan` değeridir (`HataYakalayici.alan`). Bölüm 1'deki 400 kodu `GECERSIZ_ISTEK` ve 409 kodu
 `KAYIT_CAKISMASI` bu tabloda değildir; biri okuma hatası, diğeri veritabanı
 kısıtıdır, iş kuralı değil.
@@ -328,6 +344,7 @@ kısıtıdır, iş kuralı değil.
 | `PAROLA_ZAYIF` | 422 | `parola` | Yeni parola en az 8 karakter ve kullanıcı adından farklı olmalı ([S22](BELIRSIZLIK_KAYDI.md#s22)) | `KullaniciYonetimi` |
 | `PAROLA_YANLIS` | 422 | `eskiParola` | Parola değiştirirken mevcut parola yanlış | `KullaniciYonetimi` |
 | `SON_YONETICI` | 422 | — | Son aktif yöneticinin rolü değişmez, pasifleştirilemez | `KullaniciYonetimi` |
+| `YEDEK_BULUNAMADI` | 422 | — | Adı verilen yedek dosyası yok; yalnızca `/api/yedekler/{ad}` adresinde kullanılır ve orada 404 döner | `YedekController` |
 
 ---
 

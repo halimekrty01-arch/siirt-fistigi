@@ -21,6 +21,7 @@ const MODEL_ADI: Record<string, string> = {
   KesintiParametresi: 'Kesinti oranı',
   Odeme: 'Ödeme',
   Kullanici: 'Kullanıcı',
+  Yedek: 'Yedek',
 };
 
 const ISLEM_RENGI: Record<string, string> = {

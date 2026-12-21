@@ -31,7 +31,10 @@ async function yanitiOku<T>(yanit: Response): Promise<T> {
   try {
     govde = (await yanit.json()) as HataYaniti;
   } catch {
-    govde = { kod: `HTTP_${yanit.status}`, mesaj: `Sunucu ${yanit.status} döndü.`, alan: null };
+    // Gövde JSON değil: çoğunlukla API hiç çalışmıyordur (geliştirme vekili 500/502 döner).
+    govde = yanit.status >= 500
+      ? { kod: 'SUNUCU_YOK', mesaj: 'Sunucuya ulaşılamadı: uygulamanın arka ucu (API) çalışmıyor. Uygulamayı yeniden başlatıp tekrar deneyin.', alan: null }
+      : { kod: `HTTP_${yanit.status}`, mesaj: `Sunucu ${yanit.status} döndü.`, alan: null };
   }
   if (govde.kod === 'OTURUM_GEREKLI') {
     window.dispatchEvent(new Event(OTURUM_DUSTU));

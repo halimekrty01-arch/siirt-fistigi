@@ -55,6 +55,9 @@ class YetkiKuraliTest {
         "YONETICI, KULLANICI_YONETIMI, true",
         "MUHASEBE, KULLANICI_YONETIMI, false",
         "KANTAR_GOREVLISI, KULLANICI_YONETIMI, false",
+        "YONETICI, YEDEKLEME, true",
+        "MUHASEBE, YEDEKLEME, false",
+        "DEPO_SORUMLUSU, YEDEKLEME, false",
     })
     void tablo(Rol rol, YetkiliIslem islem, boolean izinli) {
         assertEquals(izinli, YetkiKurali.izinliMi(rol, islem));

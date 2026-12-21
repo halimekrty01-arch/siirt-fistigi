@@ -19,7 +19,8 @@ export type IslemKodu =
   | 'AVANS_KAYDI'
   | 'KESINTI_PARAMETRESI'
   | 'ODEME_KAYDI'
-  | 'KULLANICI_YONETIMI';
+  | 'KULLANICI_YONETIMI'
+  | 'YEDEKLEME';
 
 interface OturumBaglami {
   /** null: henüz soruluyor. */

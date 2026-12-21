@@ -353,7 +353,7 @@ bugün yapılabilen, API'yi belgelemek ve belgeyi testle kodla eşit tutmaktır
 | GİO-02 | Performans | Performans verimliliği → zaman davranışı | VARSAYIM (DOĞRULANMALI) | Tek süreç, süreç içi çağrılar; ölçüm yok (test yok) |
 | GİO-03 | Zamanlılık | İşlevsel uygunluk → işlevsel tamlık (ödeme süresi bir iş kuralıdır; 25010'a tam oturmaz) | AÇIK | Kod yok (N bilinmiyor, [S11](BELIRSIZLIK_KAYDI.md#s11)) |
 | GİO-04 | Kullanılabilirlik | Kullanılabilirlik → öğrenilebilirlik, işletilebilirlik | VARSAYIM (DOĞRULANMALI) | Arayüz: otomatik net önizlemesi, alan altında hata (`alan`) |
-| GİO-05 | Güvenilirlik | Güvenilirlik → hata toleransı, kurtarılabilirlik | VARSAYIM (DOĞRULANMALI) | `ICalismaBirimi` tek işlem, SQLite dosyası; yedek **yok** |
+| GİO-05 | Güvenilirlik | Güvenilirlik → hata toleransı, kurtarılabilirlik | VARSAYIM (DOĞRULANMALI) | `ICalismaBirimi` tek işlem, SQLite dosyası; günlük otomatik yedek + anlık indirme, geri yükleme adımları ([K56](KARARLAR.md#k56)) |
 | GİO-06 | Test edilebilirlik | Bakım yapılabilirlik → test edilebilirlik | Geçerli | `cekirdek` bağımsız; `Clock` enjekte; yerel ayardan bağımsız `toString` |
 | GİO-07 | Değiştirilebilirlik | Bakım yapılabilirlik → değiştirilebilirlik | Geçerli | Varsayımlar tek yerde; kesinti oranları parametre |
 | GİO-08 | İzlenebilirlik | Güvenlik → hesap verebilirlik (ayrıca işlevsel doğruluğu destekler) | VARSAYIM (DOĞRULANMALI) | `OdemeDokumu` her fişe ve avansa bağlı; `IslemOzeti`; kalıcı İşlem Günlüğü, kim yaptı ([K55](KARARLAR.md#k55), [S36](BELIRSIZLIK_KAYDI.md#s36)); düzeltmenin izi AÇIK ([S20](BELIRSIZLIK_KAYDI.md#s20)) |

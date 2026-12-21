@@ -4037,6 +4037,238 @@
           }
         }
       }
+    },
+    "/api/yedekler": {
+      "get": {
+        "summary": "{otomatik, klasor, saklanan, yedekler: [{ad, boyutBayt, zaman}]}: günlük otomatik yedekler, en yeni başta",
+        "responses": {
+          "200": {
+            "description": "{otomatik, klasor, saklanan, yedekler: [{ad, boyutBayt, zaman}]}: günlük otomatik yedekler, en yeni başta; bellek içi veritabanında otomatik = false, liste boş",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yalnızca Yönetici (YEDEKLEME, S21); her zaman",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/yedekler/simdi": {
+      "get": {
+        "summary": "Dosya: şu anki verinin tutarlı kopyası (siirtfistik-YYYY-AA-GG-SSddss.db)",
+        "responses": {
+          "200": {
+            "description": "Dosya: şu anki verinin tutarlı kopyası (siirtfistik-YYYY-AA-GG-SSddss.db); islem = \"ANLIK_YEDEK_INDIRILDI\"",
+            "content": {
+              "application/vnd.sqlite3": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yalnızca Yönetici (YEDEKLEME, S21); her zaman",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/yedekler/{ad}": {
+      "get": {
+        "summary": "Dosya: adı verilen günlük yedek (siirtfistik-YYYY-AA-GG.db biçimi)",
+        "parameters": [
+          {
+            "name": "ad",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dosya: adı verilen günlük yedek (siirtfistik-YYYY-AA-GG.db biçimi); yoksa ya da ad biçime uymuyorsa 404 YEDEK_BULUNAMADI",
+            "content": {
+              "application/vnd.sqlite3": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Okunamayan istek, eksik/biçimsiz alan ya da parametre",
+            "x-hata-kodlari": [
+              "GECERSIZ_ISTEK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum yok ya da süresi doldu; ayardan bağımsız her zaman (K55)",
+            "x-hata-kodlari": [
+              "OTURUM_GEREKLI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yalnızca Yönetici (YEDEKLEME, S21); her zaman",
+            "x-hata-kodlari": [
+              "YETKI_YOK"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Adresteki numarayla kayıt yok",
+            "x-hata-kodlari": [
+              "YEDEK_BULUNAMADI"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Beklenmeyen hata; yazmalar geri alınır (K50)",
+            "x-hata-kodlari": [
+              "BEKLENMEYEN_HATA"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4492,6 +4724,7 @@
               "PAROLA_ZAYIF",
               "PAROLA_YANLIS",
               "SON_YONETICI",
+              "YEDEK_BULUNAMADI",
               "GECERSIZ_ISTEK",
               "KAYIT_CAKISMASI",
               "BEKLENMEYEN_HATA",
@@ -4684,6 +4917,11 @@
       "http": 422,
       "alan": null,
       "anlam": "Son aktif yöneticinin rolü değişmez, pasifleştirilemez"
+    },
+    "YEDEK_BULUNAMADI": {
+      "http": 422,
+      "alan": null,
+      "anlam": "Adı verilen yedek dosyası yok; yalnızca /api/yedekler/{ad} adresinde kullanılır ve orada 404 döner"
     },
     "GECERSIZ_ISTEK": {
       "http": 400,

@@ -128,7 +128,7 @@ class HataYakalayici {
             case ODENECEK_FIS_YOK -> "ureticiId";
             case RAPOR_TARIHLERI_GECERSIZ -> "bitis";
             case KULLANICI_ADI_GECERSIZ, KULLANICI_ADI_ZATEN_KAYITLI -> "kullaniciAdi";
-            case KULLANICI_BULUNAMADI, SON_YONETICI -> null;
+            case KULLANICI_BULUNAMADI, SON_YONETICI, YEDEK_BULUNAMADI -> null;
             case PAROLA_ZAYIF -> "parola";
             case PAROLA_YANLIS -> "eskiParola";
         };

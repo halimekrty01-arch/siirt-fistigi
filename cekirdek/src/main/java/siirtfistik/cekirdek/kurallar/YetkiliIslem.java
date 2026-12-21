@@ -15,7 +15,9 @@ public enum YetkiliIslem {
     KESINTI_PARAMETRESI("Kesinti oranları"),
     ODEME_KAYDI("Ödeme kaydı"),
     /** Kullanıcı ekleme, rol değiştirme, pasifleştirme, parola sıfırlama (K55). */
-    KULLANICI_YONETIMI("Kullanıcı yönetimi");
+    KULLANICI_YONETIMI("Kullanıcı yönetimi"),
+    /** Veritabanı yedeğini görme ve indirme (K56, GİO-05); yedekte kişisel veri var (S21). */
+    YEDEKLEME("Veritabanı yedeği");
 
     private final String ad;
 

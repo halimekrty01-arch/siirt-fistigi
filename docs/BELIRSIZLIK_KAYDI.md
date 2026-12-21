@@ -94,6 +94,7 @@ kural değiştirilir ve testi güncellenir.
 | S34 | Birim fiyatın üst sınırı var mı? | Eksiklik | AÇIK | — (yalnızca > 0 ve ≤ 2 ondalık) | `BirimFiyat`, `FiyatGirisi` |
 | S35 | Gizli testler ve dış sistemler oturum açabilecek mi? | Eksiklik, Uyum | AÇIK | VARSAYIM (DOĞRULANMALI): yetki denetimi varsayılan kapalı, pakette açık (K54) | `YetkiDenetimi` |
 | S36 | İşlem Günlüğü yazılamazsa iş kaydı da geri alınmalı mı? | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): günlük ayrı işlemde; iş kaydı kalır (K55) | `IslemGunlugu` |
+| S37 | Yedek ne sıklıkla alınır, kaç gün saklanır, nerede durur? | Eksiklik | AÇIK | VARSAYIM (DOĞRULANMALI): günde bir, 7 gün, veritabanının yanında (K56) | `Yedekleme` |
 
 
 ## Müşteriye ilk üç soru (önem sırasıyla)
@@ -877,3 +878,23 @@ alacaktan büyükse ne olur ([S10](#s10)), aynı gün birden çok teslimat
   yorum 2. İstek 500 döner, iş kaydı kalır. Yorum 1 için uç noktalardaki
   `gunluk.ekle` çağrıları iş akışının işlemine (`ICalismaBirimi`) alınır.
 - **Etkilediği yer:** `IslemGunlugu`, kayıt yapan bütün uç noktalar.
+
+### S37 — Yedek ne sıklıkla alınır, kaç gün saklanır, nerede durur? (→ GİO-05, K56)
+- **İlgili ifade / kural:** GİO-05 "günlük yedek; geri yükleme ≤ 1 saat"
+  (bizim ölçülebilir önerimiz, S19). Saklama süresi, yeri ve kimin
+  ulaşabileceği söylenmedi.
+- **Tür:** Eksiklik.
+- **Olası yorumlar:**
+  1. Günde bir, son 7 gün, aynı bilgisayarda.
+  2. Her kayıttan sonra; aylarca saklanır; başka bir diske ya da buluta.
+  3. Yedek firmanın BT işidir; yazılım yalnızca dışa aktarmayı sağlar.
+- **LLM'in sessiz varsayımı:** "Yedek alınır" deyip nereye ve ne kadar
+  süre sorusunu atlar ya da kişisel veri taşıdığını düşünmez.
+- **Senaryo sorusu:** "Bilgisayarın diski bozuldu. Dünkü veriye mi, geçen
+  ayın verisine mi dönebilmeniz gerekir; yedek hangi cihazda olmalı?"
+- **Durum:** AÇIK
+- **Karar / Kaynak:** VARSAYIM (DOĞRULANMALI) — [K56](KARARLAR.md#k56):
+  yorum 1 + Yönetici'nin anlık indirebilmesi (dışarı taşımak için). Kişisel
+  veri saklama süresi S21 ile birlikte AÇIK.
+- **Etkilediği yer:** `Yedekleme` (`siirtfistik.yedek-sayisi`,
+  `siirtfistik.yedek-klasoru`), Yedekleme sayfası.
