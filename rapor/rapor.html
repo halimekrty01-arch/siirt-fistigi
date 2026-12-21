@@ -22,22 +22,20 @@
     unicode-range: U+0000-00FF;
   }
   :root {
-    --yesil: #2f6b3a;
-    --yesil-koyu: #1f4a28;
-    --fistik: #8db654;
-    --fistik-acik: #eef5e2;
-    --krem: #faf7ef;
-    --kahve: #7a5a2e;
-    --amber: #b7791f;
-    --gri: #5b6470;
-    --cizgi: #dfe3d6;
-    --metin: #1d2420;
+    --ana: #1f3a5f;
+    --ana-koyu: #15263f;
+    --vurgu: #4a6fa5;
+    --vurgu-acik: #eef2f8;
+    --zemin: #f7f8fb;
+    --gri: #5d6675;
+    --cizgi: #dde2ea;
+    --metin: #1c2330;
   }
   @page {
     size: A4;
     margin: 18mm 17mm 20mm 17mm;
-    @bottom-left { content: "Siirt Fıstığı Alım ve Üretici Ödeme Sistemi · Proje Raporu"; font: 8pt Inter, sans-serif; color: #8a9188; }
-    @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; color: #8a9188; }
+    @bottom-left { content: "Siirt Fıstığı Alım ve Üretici Ödeme Sistemi · Proje Raporu"; font: 8pt Inter, sans-serif; color: #8a93a3; }
+    @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; color: #8a93a3; }
   }
   @page kapak { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
   @page yatay {
@@ -47,100 +45,98 @@
   * { box-sizing: border-box; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-family: 'Inter', 'Segoe UI', sans-serif; color: var(--metin); font-size: 9.6pt; line-height: 1.5; margin: 0; }
-  h1, h2, h3, h4 { color: var(--yesil-koyu); line-height: 1.25; break-after: avoid; }
-  h2 { font-size: 17pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2.5px solid var(--fistik); display: flex; align-items: baseline; gap: 3mm; }
-  h2 .no { color: var(--fistik); font-weight: 800; }
+  h1, h2, h3, h4 { color: var(--ana-koyu); line-height: 1.25; break-after: avoid; }
+  h2 { font-size: 17pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2.5px solid var(--vurgu); display: flex; align-items: baseline; gap: 3mm; }
+  h2 .no { color: var(--vurgu); font-weight: 800; }
   h3 { font-size: 11.5pt; margin: 6mm 0 2mm; }
   h4 { font-size: 10pt; margin: 4mm 0 1.5mm; }
   p { margin: 0 0 2.4mm; }
   .bolum { break-before: page; }
   .yatay { page: yatay; break-before: page; }
-  code { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 8.4pt; background: #f1f3ec; padding: 0.2mm 1mm; border-radius: 1mm; }
+  code { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 8.4pt; background: #f1f3f7; padding: 0.2mm 1mm; border-radius: 1mm; }
   table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.6pt; break-inside: auto; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; }
-  th { background: var(--yesil); color: white; text-align: left; font-weight: 600; padding: 1.6mm 2mm; }
+  th { background: var(--ana); color: white; text-align: left; font-weight: 600; padding: 1.6mm 2mm; }
   th:first-child { border-top-left-radius: 1.5mm; }
   th:last-child { border-top-right-radius: 1.5mm; }
   td { padding: 1.5mm 2mm; border-bottom: 1px solid var(--cizgi); vertical-align: top; }
-  tbody tr:nth-child(even) td { background: #fafbf7; }
+  tbody tr:nth-child(even) td { background: #f9fafc; }
   .not { font-size: 8.4pt; color: var(--gri); }
   .etiket { display: inline-block; font-size: 7.2pt; font-weight: 700; letter-spacing: 0.02em; padding: 0.3mm 1.6mm; border-radius: 1mm; white-space: nowrap; }
   .varsayim { background: #fdf1dc; color: #8a5a12; border: 1px solid #f0d29c; }
   .acik { background: #fde7e4; color: #9b2c1f; border: 1px solid #f3bdb5; }
-  .tamam { background: var(--fistik-acik); color: var(--yesil-koyu); border: 1px solid #c9dfa8; }
-  .kutu { background: var(--krem); border: 1px solid #ece4cf; border-left: 4px solid var(--fistik); border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
-  .kutu b { color: var(--yesil-koyu); }
+  .tamam { background: var(--vurgu-acik); color: var(--ana-koyu); border: 1px solid #c8d5ea; }
+  .kutu { background: var(--zemin); border: 1px solid #e3e8f0; border-left: 4px solid var(--vurgu); border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .kutu b { color: var(--ana-koyu); }
   .sayilar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0 5mm; }
-  .sayi { background: var(--fistik-acik); border-radius: 2mm; padding: 3mm; text-align: center; }
-  .sayi b { display: block; font-size: 18pt; color: var(--yesil); line-height: 1.1; }
+  .sayi { background: var(--vurgu-acik); border-radius: 2mm; padding: 3mm; text-align: center; }
+  .sayi b { display: block; font-size: 18pt; color: var(--ana); line-height: 1.1; }
   .sayi span { font-size: 7.8pt; color: var(--gri); }
   .cizim { text-align: center; margin: 3mm 0; break-inside: avoid; }
   .cizim svg { max-width: 100% !important; height: auto; max-height: 215mm; }
   .cizim-baslik { font-size: 8.4pt; color: var(--gri); text-align: center; margin-top: -1mm; margin-bottom: 4mm; }
   .yatay .cizim svg { max-height: 158mm; }
   .yatay .cizim.er svg { height: 128mm; width: auto; max-width: 100%; }
-  .cizim.orta svg { max-height: 120mm; }
+  .cizim.orta svg { max-height: 80mm; }
+  .cizim.c4 svg { max-height: 100mm; }
   .cizim.kapsam svg { height: 138mm; width: auto; }
 
   /* Kabul kriteri kartı */
   .kriter { border: 1px solid var(--cizgi); border-radius: 2mm; margin: 0 0 3.5mm; break-inside: avoid; overflow: hidden; }
-  .kriter-ust { background: var(--fistik-acik); padding: 1.8mm 3mm; display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
-  .kriter-ust b { color: var(--yesil-koyu); font-size: 9.4pt; }
+  .kriter-ust { background: var(--vurgu-acik); padding: 1.8mm 3mm; display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
+  .kriter-ust b { color: var(--ana-koyu); font-size: 9.4pt; }
   .kriter-ust span { font-size: 7.8pt; color: var(--gri); white-space: nowrap; }
   .gwt { display: grid; grid-template-columns: 22mm 1fr; }
-  .gwt div { padding: 1.4mm 3mm; border-top: 1px solid #eef0ea; font-size: 8.8pt; }
+  .gwt div { padding: 1.4mm 3mm; border-top: 1px solid #eceff4; font-size: 8.8pt; }
   .gwt .k { font-weight: 700; font-size: 7.6pt; letter-spacing: 0.04em; color: white; display: flex; align-items: center; }
-  .gwt .verilen { background: #5f8f4a; }
-  .gwt .oldugunda { background: #b7791f; }
-  .gwt .ozaman { background: #2f6b3a; }
-  .gwt .test { background: #7b8580; }
+  .gwt .verilen { background: #5b7fb3; }
+  .gwt .oldugunda { background: #9a7340; }
+  .gwt .ozaman { background: #1f3a5f; }
+  .gwt .test { background: #7b8590; }
 
   /* Kapak */
-  .kapak { page: kapak; height: 297mm; width: 210mm; position: relative; overflow: hidden;
-    background: radial-gradient(circle at 85% 12%, #a9cf73 0, transparent 38%), linear-gradient(160deg, #24502d 0%, #2f6b3a 55%, #3f7d3f 100%); color: white; }
-  .kapak .ic { position: absolute; inset: 0; padding: 30mm 24mm; display: flex; flex-direction: column; }
-  .kapak .ders { font-size: 10pt; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; }
-  .kapak h1 { color: white; font-size: 31pt; line-height: 1.12; margin: 10mm 0 5mm; font-weight: 800; }
-  .kapak .alt { font-size: 13pt; opacity: 0.92; max-width: 140mm; }
-  .kapak .kart { margin-top: auto; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); border-radius: 3mm; padding: 6mm 7mm; display: grid; grid-template-columns: 38mm 1fr; row-gap: 2.2mm; font-size: 10pt; }
-  .kapak .kart span { opacity: 0.75; }
-  .kapak .fistik { position: absolute; right: -18mm; top: 92mm; width: 110mm; opacity: 0.16; }
-  .kapak .seritler { display: flex; gap: 2.5mm; flex-wrap: wrap; margin-top: 8mm; }
-  .kapak .seritler div { background: rgba(255,255,255,0.14); border-radius: 10mm; padding: 1.2mm 4mm; font-size: 8.6pt; }
+  .kapak { page: kapak; height: 297mm; width: 210mm; position: relative; overflow: hidden; background: #ffffff; }
+  .kapak::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14mm; background: var(--ana); }
+  .kapak::after { content: ""; position: absolute; left: 14mm; top: 0; bottom: 0; width: 2.2mm; background: var(--vurgu); }
+  .kapak .ic { position: absolute; inset: 0 0 0 16mm; padding: 34mm 22mm 26mm 20mm; display: flex; flex-direction: column; }
+  .kapak .ders { font-size: 9.5pt; letter-spacing: 0.2em; text-transform: uppercase; color: var(--vurgu); font-weight: 700; }
+  .kapak .tur { margin-top: 30mm; font-size: 11pt; color: var(--gri); letter-spacing: 0.08em; text-transform: uppercase; }
+  .kapak h1 { color: var(--ana); font-size: 30pt; line-height: 1.15; margin: 4mm 0 6mm; font-weight: 800; }
+  .kapak .cizgi { width: 34mm; height: 1.4mm; background: var(--vurgu); margin-bottom: 6mm; }
+  .kapak .alt { font-size: 12pt; color: #3a4456; max-width: 140mm; line-height: 1.55; }
+  .kapak .bilgi { margin-top: auto; border-top: 1px solid var(--cizgi); }
+  .kapak .bilgi div { display: grid; grid-template-columns: 38mm 1fr; padding: 3mm 0; border-bottom: 1px solid var(--cizgi); font-size: 10.5pt; }
+  .kapak .bilgi span { color: var(--gri); }
+  .kapak .bilgi b { color: var(--metin); font-weight: 600; }
 
   /* İçindekiler */
   .icindekiler ol { list-style: none; padding: 0; margin: 4mm 0; counter-reset: b; }
   .icindekiler li { display: flex; gap: 4mm; padding: 2.2mm 0; border-bottom: 1px dashed var(--cizgi); font-size: 10.5pt; }
-  .icindekiler li b { color: var(--fistik); width: 8mm; }
+  .icindekiler li b { color: var(--vurgu); width: 8mm; }
   .icindekiler li span { color: var(--gri); font-size: 8.6pt; margin-left: auto; }
   .iki-kolon { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
   ul.duz { margin: 0 0 3mm; padding-left: 5mm; }
   ul.duz li { margin-bottom: 1mm; }
-  .tik { color: var(--yesil); font-weight: 800; }
+  .tik { color: var(--ana); font-weight: 800; }
 </style>
 </head>
 <body>
 
 <!-- ============================ KAPAK ============================ -->
 <section class="kapak">
-  <svg class="fistik" viewBox="0 0 200 200" aria-hidden="true">
-    <ellipse cx="100" cy="100" rx="62" ry="88" fill="#ffffff"/>
-    <path d="M100 18 C 70 60, 70 140, 100 186" stroke="#2f6b3a" stroke-width="7" fill="none"/>
-  </svg>
   <div class="ic">
-    <div class="ders">BMH-405 Yazılım Mühendisliği · Dönem Projesi</div>
+    <div class="ders">BMH-405 Yazılım Mühendisliği</div>
+    <div class="tur">Dönem Projesi Raporu</div>
     <h1>Siirt Fıstığı Alım ve<br>Üretici Ödeme Sistemi</h1>
-    <div class="alt">Proje raporu: kapsam diyagramı, kabul kriterleri, ER diyagramı, durum makinesi, mimari, karar kayıtları ve kara kutu doğrulama</div>
-    <div class="seritler">
-      <div>Karmaşıklık</div><div>Uyum</div><div>Değişkenlik</div><div>Görünmezlik</div><div>Sorumluluk (Naur)</div>
-    </div>
-    <div class="kart">
-      <span>Hazırlayan</span><b>Halime Kurtay</b>
-      <span>Ders</span><b>BMH-405 Yazılım Mühendisliği</b>
-      <span>Teslim</span><b>Hafta 9 ara teslim kontrol listesine göre</b>
-      <span>Tarih</span><b>Aralık 2026</b>
-      <span>Teknoloji</span><b>Java 21 · Spring Boot · SQLite · React + TypeScript</b>
+    <div class="cizgi"></div>
+    <div class="alt">Kapsam diyagramı, kabul kriterleri, ER diyagramı, durum makinesi, mimari, karar kayıtları ve kara kutu doğrulama</div>
+    <div class="bilgi">
+      <div><span>Hazırlayan</span><b>Halime Kurtay</b></div>
+      <div><span>Ders</span><b>BMH-405 Yazılım Mühendisliği</b></div>
+      <div><span>Kapsam</span><b>Hafta 9 ara teslim kontrol listesi</b></div>
+      <div><span>Teknoloji</span><b>Java 21 · Spring Boot · SQLite · React + TypeScript</b></div>
+      <div><span>Tarih</span><b>Aralık 2026</b></div>
     </div>
   </div>
 </section>
@@ -218,12 +214,12 @@
   <b>Düz ok</b> bugün çalışan bir akış, <b>kesikli ok</b> sistem dışından geçen ya da <span class="etiket acik">AÇIK</span> olan bir akıştır.</p>
   <div class="cizim kapsam"><svg viewBox="0 0 1200 712" xmlns="http://www.w3.org/2000/svg" class="kapsam-svg">
 <defs>
-<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d5a45"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#34465e"/></marker>
 <marker id="okk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a918b"/></marker>
-<style>.kb{font:600 14px Inter,sans-serif;fill:#1d2420} .et{font:500 11.5px Inter,sans-serif;fill:#2c3a30;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round} .sis1{font:800 17px Inter,sans-serif;fill:#cfe6a8;letter-spacing:.12em} .sis2{font:700 15px Inter,sans-serif;fill:#fff}</style>
+<style>.kb{font:600 14px Inter,sans-serif;fill:#1c2330} .et{font:500 11.5px Inter,sans-serif;fill:#2a3342;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round} .sis1{font:800 17px Inter,sans-serif;fill:#c9d6ea;letter-spacing:.12em} .sis2{font:700 15px Inter,sans-serif;fill:#fff}</style>
 </defs>
-<ellipse cx="600" cy="345" rx="140" ry="74" fill="#2f6b3a" stroke="#1f4a28" stroke-width="2"/><text x="600" y="331" text-anchor="middle" class="sis1">SİSTEM</text><text x="600" y="353" text-anchor="middle" class="sis2">Siirt Fıstığı Alım ve</text><text x="600" y="372" text-anchor="middle" class="sis2">Üretici Ödeme Sistemi</text>
-<rect x="30" y="95" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6"/><text x="135.0" y="128" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Kantar görevlisi</tspan></text><line x1="243.7" y1="117.0" x2="512.6" y2="282.9" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><line x1="505.2" y1="294.8" x2="236.3" y2="129.0" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><text x="380.7" y="195.7" text-anchor="middle" class="et" transform="rotate(31.7 380.7 195.7)">üretici no, brüt, dara, plaka →</text><text x="363.4" y="223.8" text-anchor="middle" class="et" transform="rotate(31.7 363.4 223.8)">← tartım neti, fiş no</text><rect x="30" y="235" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6"/><text x="135.0" y="268" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Kalite kontrolcü</tspan></text><line x1="241.6" y1="256.2" x2="473.0" y2="308.9" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><line x1="469.9" y1="322.5" x2="238.4" y2="269.8" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><text x="358.4" y="277.7" text-anchor="middle" class="et" transform="rotate(12.8 358.4 277.7)">sınıf, nem %, yabancı madde % →</text><text x="351.1" y="309.8" text-anchor="middle" class="et" transform="rotate(12.8 351.1 309.8)">← düşümler, kesin net kg</text><rect x="30" y="420" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6"/><text x="135.0" y="446" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Muhasebe</tspan><tspan x="135.0" dy="15">(fiyat, avans, kesinti, ödeme)</tspan></text><line x1="238.1" y1="441.3" x2="475.0" y2="373.5" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><line x1="478.8" y1="387.0" x2="241.9" y2="454.7" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><text x="355.1" y="402.6" text-anchor="middle" class="et" transform="rotate(-16.0 355.1 402.6)">fiyat, avans, kesinti oranı, ödeme isteği →</text><text x="364.2" y="434.3" text-anchor="middle" class="et" transform="rotate(-16.0 364.2 434.3)">← ödeme dökümü, net ödeme, raporlar</text><rect x="30" y="560" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6" stroke-dasharray="6 4"/><text x="135.0" y="586" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Üretici</tspan><tspan x="135.0" dy="15">(sistemi kullanmaz)</tspan></text><line x1="236.1" y1="582.2" x2="509.8" y2="397.5" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><line x1="517.6" y1="409.1" x2="243.9" y2="593.8" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="370.1" y="485.7" text-anchor="middle" class="et" transform="rotate(-34.0 370.1 485.7)">kimlik, IBAN (görevli girer) →</text><text x="388.6" y="513.0" text-anchor="middle" class="et" transform="rotate(-34.0 388.6 513.0)">← hesap dökümü (yazdırılır)</text><rect x="960" y="95" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6"/><text x="1065.0" y="128" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Sistem yöneticisi</tspan></text><line x1="956.3" y1="117.0" x2="687.4" y2="282.9" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><line x1="694.8" y1="294.8" x2="963.7" y2="129.0" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><text x="819.3" y="195.7" text-anchor="middle" class="et" transform="rotate(-31.7 819.3 195.7)">← kullanıcı, rol, parola, yedek isteği</text><text x="836.6" y="223.8" text-anchor="middle" class="et" transform="rotate(-31.7 836.6 223.8)">İşlem Günlüğü, yedek dosyası →</text><rect x="960" y="235" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6"/><text x="1065.0" y="261" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Gizli kabul testleri</tspan><tspan x="1065.0" dy="15">(HTTP istemcisi)</tspan></text><line x1="958.4" y1="256.2" x2="727.0" y2="308.9" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><line x1="730.1" y1="322.5" x2="961.6" y2="269.8" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><text x="841.6" y="277.7" text-anchor="middle" class="et" transform="rotate(-12.8 841.6 277.7)">← JSON istekleri /api/…</text><text x="848.9" y="309.8" text-anchor="middle" class="et" transform="rotate(-12.8 848.9 309.8)">JSON yanıt, {kod, mesaj, alan} →</text><rect x="960" y="420" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6"/><text x="1065.0" y="453" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Depo sorumlusu</tspan></text><line x1="961.9" y1="441.3" x2="725.0" y2="373.5" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><line x1="721.2" y1="387.0" x2="958.1" y2="454.7" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><text x="844.9" y="402.6" text-anchor="middle" class="et" transform="rotate(16.0 844.9 402.6)">← tarih, sınıf süzgeci</text><text x="835.8" y="434.3" text-anchor="middle" class="et" transform="rotate(16.0 835.8 434.3)">sınıfa göre stok kg →</text><rect x="960" y="560" width="210" height="56" rx="9" fill="#eef5e2" stroke="#5f8f4a" stroke-width="1.6"/><text x="1065.0" y="593" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Firma yönetimi</tspan></text><line x1="963.9" y1="582.2" x2="690.2" y2="397.5" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><line x1="682.4" y1="409.1" x2="956.1" y2="593.8" stroke="#3d5a45" stroke-width="1.5" marker-end="url(#ok)"/><text x="829.9" y="485.7" text-anchor="middle" class="et" transform="rotate(34.0 829.9 485.7)">← rapor dönemi</text><text x="811.4" y="513.0" text-anchor="middle" class="et" transform="rotate(34.0 811.4 513.0)">alım ve kesinti özeti →</text><rect x="525" y="18" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="600.0" y="51" text-anchor="middle" class="kb"><tspan x="600.0" dy="0">Kantar cihazı</tspan></text><line x1="600.0" y1="74.0" x2="600.0" y2="271.0" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="612.0" y="112.0" text-anchor="start" class="et">gösterge değeri — bağlantı yok (AÇIK)</text><rect x="345" y="648" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="420.0" y="681" text-anchor="middle" class="kb"><tspan x="420.0" dy="0">Banka</tspan></text><line x1="558.1" y1="415.6" x2="420.0" y2="648.0" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="420.0" y="618.0" text-anchor="middle" class="et">havale</text><text x="420.0" y="634.0" text-anchor="middle" class="et">sistem dışı (S20)</text><rect x="525" y="648" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="600.0" y="681" text-anchor="middle" class="kb"><tspan x="600.0" dy="0">GİB / vergi dairesi</tspan></text><line x1="600.0" y1="419.0" x2="600.0" y2="648.0" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="600.0" y="618.0" text-anchor="middle" class="et">stopaj beyanı</text><text x="600.0" y="634.0" text-anchor="middle" class="et">sistem dışı (S23)</text><rect x="705" y="648" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="780.0" y="681" text-anchor="middle" class="kb"><tspan x="780.0" dy="0">Ticaret borsası</tspan></text><line x1="780.0" y1="648.0" x2="641.9" y2="415.6" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="780.0" y="618.0" text-anchor="middle" class="et">tescil oranı</text><text x="780.0" y="634.0" text-anchor="middle" class="et">parametre (S8)</text>
+<ellipse cx="600" cy="345" rx="140" ry="74" fill="#1f3a5f" stroke="#15263f" stroke-width="2"/><text x="600" y="331" text-anchor="middle" class="sis1">SİSTEM</text><text x="600" y="353" text-anchor="middle" class="sis2">Siirt Fıstığı Alım ve</text><text x="600" y="372" text-anchor="middle" class="sis2">Üretici Ödeme Sistemi</text>
+<rect x="30" y="95" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6"/><text x="135.0" y="128" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Kantar görevlisi</tspan></text><line x1="243.7" y1="117.0" x2="512.6" y2="282.9" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><line x1="505.2" y1="294.8" x2="236.3" y2="129.0" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><text x="380.7" y="195.7" text-anchor="middle" class="et" transform="rotate(31.7 380.7 195.7)">üretici no, brüt, dara, plaka →</text><text x="363.4" y="223.8" text-anchor="middle" class="et" transform="rotate(31.7 363.4 223.8)">← tartım neti, fiş no</text><rect x="30" y="235" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6"/><text x="135.0" y="268" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Kalite kontrolcü</tspan></text><line x1="241.6" y1="256.2" x2="473.0" y2="308.9" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><line x1="469.9" y1="322.5" x2="238.4" y2="269.8" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><text x="358.4" y="277.7" text-anchor="middle" class="et" transform="rotate(12.8 358.4 277.7)">sınıf, nem %, yabancı madde % →</text><text x="351.1" y="309.8" text-anchor="middle" class="et" transform="rotate(12.8 351.1 309.8)">← düşümler, kesin net kg</text><rect x="30" y="420" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6"/><text x="135.0" y="446" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Muhasebe</tspan><tspan x="135.0" dy="15">(fiyat, avans, kesinti, ödeme)</tspan></text><line x1="238.1" y1="441.3" x2="475.0" y2="373.5" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><line x1="478.8" y1="387.0" x2="241.9" y2="454.7" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><text x="355.1" y="402.6" text-anchor="middle" class="et" transform="rotate(-16.0 355.1 402.6)">fiyat, avans, kesinti oranı, ödeme isteği →</text><text x="364.2" y="434.3" text-anchor="middle" class="et" transform="rotate(-16.0 364.2 434.3)">← ödeme dökümü, net ödeme, raporlar</text><rect x="30" y="560" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6" stroke-dasharray="6 4"/><text x="135.0" y="586" text-anchor="middle" class="kb"><tspan x="135.0" dy="0">Üretici</tspan><tspan x="135.0" dy="15">(sistemi kullanmaz)</tspan></text><line x1="236.1" y1="582.2" x2="509.8" y2="397.5" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><line x1="517.6" y1="409.1" x2="243.9" y2="593.8" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="370.1" y="485.7" text-anchor="middle" class="et" transform="rotate(-34.0 370.1 485.7)">kimlik, IBAN (görevli girer) →</text><text x="388.6" y="513.0" text-anchor="middle" class="et" transform="rotate(-34.0 388.6 513.0)">← hesap dökümü (yazdırılır)</text><rect x="960" y="95" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6"/><text x="1065.0" y="128" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Sistem yöneticisi</tspan></text><line x1="956.3" y1="117.0" x2="687.4" y2="282.9" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><line x1="694.8" y1="294.8" x2="963.7" y2="129.0" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><text x="819.3" y="195.7" text-anchor="middle" class="et" transform="rotate(-31.7 819.3 195.7)">← kullanıcı, rol, parola, yedek isteği</text><text x="836.6" y="223.8" text-anchor="middle" class="et" transform="rotate(-31.7 836.6 223.8)">İşlem Günlüğü, yedek dosyası →</text><rect x="960" y="235" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6"/><text x="1065.0" y="261" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Gizli kabul testleri</tspan><tspan x="1065.0" dy="15">(HTTP istemcisi)</tspan></text><line x1="958.4" y1="256.2" x2="727.0" y2="308.9" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><line x1="730.1" y1="322.5" x2="961.6" y2="269.8" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><text x="841.6" y="277.7" text-anchor="middle" class="et" transform="rotate(-12.8 841.6 277.7)">← JSON istekleri /api/…</text><text x="848.9" y="309.8" text-anchor="middle" class="et" transform="rotate(-12.8 848.9 309.8)">JSON yanıt, {kod, mesaj, alan} →</text><rect x="960" y="420" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6"/><text x="1065.0" y="453" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Depo sorumlusu</tspan></text><line x1="961.9" y1="441.3" x2="725.0" y2="373.5" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><line x1="721.2" y1="387.0" x2="958.1" y2="454.7" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><text x="844.9" y="402.6" text-anchor="middle" class="et" transform="rotate(16.0 844.9 402.6)">← tarih, sınıf süzgeci</text><text x="835.8" y="434.3" text-anchor="middle" class="et" transform="rotate(16.0 835.8 434.3)">sınıfa göre stok kg →</text><rect x="960" y="560" width="210" height="56" rx="9" fill="#eef2f8" stroke="#4a6fa5" stroke-width="1.6"/><text x="1065.0" y="593" text-anchor="middle" class="kb"><tspan x="1065.0" dy="0">Firma yönetimi</tspan></text><line x1="963.9" y1="582.2" x2="690.2" y2="397.5" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><line x1="682.4" y1="409.1" x2="956.1" y2="593.8" stroke="#34465e" stroke-width="1.5" marker-end="url(#ok)"/><text x="829.9" y="485.7" text-anchor="middle" class="et" transform="rotate(34.0 829.9 485.7)">← rapor dönemi</text><text x="811.4" y="513.0" text-anchor="middle" class="et" transform="rotate(34.0 811.4 513.0)">alım ve kesinti özeti →</text><rect x="525" y="18" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="600.0" y="51" text-anchor="middle" class="kb"><tspan x="600.0" dy="0">Kantar cihazı</tspan></text><line x1="600.0" y1="74.0" x2="600.0" y2="271.0" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="612.0" y="112.0" text-anchor="start" class="et">gösterge değeri — bağlantı yok (AÇIK)</text><rect x="345" y="648" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="420.0" y="681" text-anchor="middle" class="kb"><tspan x="420.0" dy="0">Banka</tspan></text><line x1="558.1" y1="415.6" x2="420.0" y2="648.0" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="420.0" y="618.0" text-anchor="middle" class="et">havale</text><text x="420.0" y="634.0" text-anchor="middle" class="et">sistem dışı (S20)</text><rect x="525" y="648" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="600.0" y="681" text-anchor="middle" class="kb"><tspan x="600.0" dy="0">GİB / vergi dairesi</tspan></text><line x1="600.0" y1="419.0" x2="600.0" y2="648.0" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="600.0" y="618.0" text-anchor="middle" class="et">stopaj beyanı</text><text x="600.0" y="634.0" text-anchor="middle" class="et">sistem dışı (S23)</text><rect x="705" y="648" width="150" height="56" rx="9" fill="#ffffff" stroke="#9aa39b" stroke-width="1.6" stroke-dasharray="6 4"/><text x="780.0" y="681" text-anchor="middle" class="kb"><tspan x="780.0" dy="0">Ticaret borsası</tspan></text><line x1="780.0" y1="648.0" x2="641.9" y2="415.6" stroke="#8a918b" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#okk)"/><text x="780.0" y="618.0" text-anchor="middle" class="et">tescil oranı</text><text x="780.0" y="634.0" text-anchor="middle" class="et">parametre (S8)</text>
 </svg></div>
   <div class="cizim-baslik">Şekil 1 — Kapsam (bağlam) diyagramı. Kaynak: docs/KAPSAM_VE_SENARYOLAR.md §2</div>
 </section>
@@ -684,7 +680,7 @@ stateDiagram-v2
       <tr><td>Ödeme kaydet</td><td>Üreticinin en az bir "Fiyatlandı" fişi; kesintiler ≤ brüt</td><td>Ödeme kaydı; fişler "Ödemeye Hazır"; açık avans mahsup kadar azalır</td></tr>
     </tbody>
   </table>
-  <h3>7.2 Sistem değişmezleri (her an doğru olması gerekenler)</h3>
+  <h3 style="break-before: page; margin-top: 0">7.2 Sistem değişmezleri (her an doğru olması gerekenler)</h3>
   <table>
     <thead><tr><th style="width:7%">#</th><th style="width:45%">Değişmez</th><th>Nasıl korunuyor</th></tr></thead>
     <tbody>
@@ -706,7 +702,7 @@ stateDiagram-v2
   <p><b>Stil:</b> modüler monolit, içi hexagonal (ADR-001). İş kuralları ortadaki <code>cekirdek</code> modülündedir ve hiçbir çatıyı,
   veritabanını ya da HTTP'yi tanımaz; dış dünya bağdaştırıcıların arkasındadır. Bağımlılık yönü:
   <code>arayuz ──HTTP──▶ api → veri → cekirdek</code>.</p>
-  <div class="cizim"><pre class="mermaid">
+  <div class="cizim c4"><pre class="mermaid">
 flowchart TB
     kullanici(["Kullanıcılar<br/>(5 rol)"])
     subgraph tarayici["Tarayıcı"]
@@ -875,15 +871,15 @@ flowchart TB
     themeVariables: {
       fontFamily: 'Inter, Segoe UI, sans-serif',
       fontSize: '13px',
-      primaryColor: '#eef5e2',
-      primaryBorderColor: '#5f8f4a',
-      primaryTextColor: '#1d2420',
+      primaryColor: '#eef2f8',
+      primaryBorderColor: '#4a6fa5',
+      primaryTextColor: '#1c2330',
       lineColor: '#5b6470',
-      secondaryColor: '#faf7ef',
+      secondaryColor: '#f7f8fb',
       tertiaryColor: '#ffffff',
       edgeLabelBackground: '#ffffff',
       attributeBackgroundColorOdd: '#ffffff',
-      attributeBackgroundColorEven: '#f6f8f1'
+      attributeBackgroundColorEven: '#f5f7fb'
     },
     flowchart: { curve: 'basis', nodeSpacing: 28, rankSpacing: 55, htmlLabels: true },
     er: { layoutDirection: 'TB', entityPadding: 8, minEntityWidth: 80, fontSize: 13 },

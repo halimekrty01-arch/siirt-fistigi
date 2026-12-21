@@ -77,6 +77,7 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 21 Ara | "yönetim kısmı ana ekranda yok ki" | Pano'ya yalnız Yöneticiye görünen Yönetim bölümü: kullanıcılar, son işlem, son yedek (API'den) | K55, K56 |
 | 21 Ara | "programın çalışmayan bir kısmı kalmasın" | Uçtan uca tarama: Maven testleri, kara kutu paketi (72/73, 1 bilerek atlanır), arayüz testleri, 16 belge, her sayfa, her form ekrandan, rol kısıtları, .exe (denetim açık). Düzeltilen: örnek veri betiği boş veritabanında bugünkü tartımları atlıyordu; "Bitir" ileri tarihli oranda hatalı tarih öneriyordu; olmayan adres için düzgün sayfa | — |
 | 22 Ara | "kabul kriterleri, er diyagramları ve kapsam diyagramı kullanarak bi de pdf te istenilenlere göre rapor hazırla" + "güzel bir raporum olsun hocaya göstericem" + "uygulamadan ayrı rapor olcak" | Ders slaytlarından Hafta 9 ara teslim kontrol listesi çıkarıldı; ona göre 12 bölümlük, 22 sayfalık PDF rapor (kapsam diyagramı, 84 kriterden seçilmiş Verilen/Olduğunda/O zaman kartları, sınır tabloları, `sema.sql`'den ER diyagramları, durum makinesi, C4, ADR, belirsizlik, doğrulama sonuçları); yazarken eskimiş üç belge satırı düzeltildi | K58 |
+| 22 Ara | "yeşil temalı olmasın tam biraz düzenle" | Rapor lacivert-gri resmî temaya geçti (kapak beyaz zemin, solda lacivert şerit); çizim boyutları ayarlandı, yarım boş sayfa ve bölünen tablo kalmadı (21 sayfa) | K58 |
 
 ---
 
