@@ -123,6 +123,7 @@ modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 - `araclar/paketle.mjs` — `npm run paketle`: arayüz + Java → `dagitim/` (`SiirtFistik.exe` gömülü Java'lı, `SiirtFistik-Windows.zip`, `SiirtFistik.jar`; K53); simge `araclar/paket/siirtfistik.ico`
 - `Dockerfile` — bulut için kap (K53; denenmedi)
 - `araclar/openapi-uret.mjs` — API Sözleşmesi belgesinden `docs/openapi.json` (`--denetle`: güncel mi)
+- `README.md` — repoyu ilk açan için giriş: nereden başlanır, çalıştırma, doğrulama komutları
 - `rapor/` — hocaya verilecek proje raporu (K58): `rapor.html` kaynak, `gorseller/` ekran görüntüleri, `Siirt_Fistigi_Proje_Raporu.pdf` çıktı; `araclar/rapor-pdf.mjs` üretir, `araclar/rapor-ekler.mjs` ekleri docs'tan doldurur
 - `araclar/dogrula.mjs` — `npm run dogrula`: sunucuyu geçici veritabanıyla açıp `dogrulama/`'yı çalıştırır (ya da `HEDEF_ADRES`'e yöneltir)
 - `araclar/kural_bozma_taramasi.py` — kuralları tek tek bozup testlerin yakaladığını ölçer (66 bozma: çekirdek, API, veri, şema; 65 yakalanır, 1 bilinçli; `kara-kutu` kipi yalnız HTTP testleriyle: 48 yakalanır, 17 dışarıdan görülemez; SAVUNMA_REHBERI §3; `dis-paket` kipi: bozuk jar + gerçek sunucu + yalnız `dogrulama/`: 48 / 48)

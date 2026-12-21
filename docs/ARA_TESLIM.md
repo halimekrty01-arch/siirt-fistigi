@@ -3,6 +3,8 @@
 Bu sayfa ara teslimin **giriş kapısıdır**. Dersin kontrol listesindeki her
 parça için cevabımızı ve kanıtın yerini gösterir. Hiçbir şeyi burada
 yeniden anlatmaz; her satır asıl belgeye bağlanır (tek kaynak, [K25](KARARLAR.md#k25)).
+Aynı içeriğin basılı özeti, uygulamadan ayrı **proje raporu**dur:
+`rapor/Siirt_Fistigi_Proje_Raporu.pdf` ([K58](KARARLAR.md#k58)).
 
 > Ders (Hafta 3): *"Ara teslimde (H9): kapsam diyagramı, kabul kriterleri,
 > durum makineleri, karar kayıtları ve kara kutu doğrulama paketi."*
@@ -28,7 +30,7 @@ yeniden anlatmaz; her satır asıl belgeye bağlanır (tek kaynak, [K25](KARARLA
 | **Durum makineleri ve sözleşmeler** (6) | Geçiş tablosundaki "?" hücreleri soruldu mu? Değişmezler yazıldı mı? | Fiş durum makinesi (çizim + 5 durum × 7 olay = 35 hücrelik tablo). **11 "?" hücresi** müşteri sorusuna bağlı (S24, S28, S20). 8 işlemin ön/son koşulu; **16 değişmez**, her birinin testi. Tip tasarımı ("geçersiz durum yazılamaz"). | [Durumlar ve Sözleşmeler](DURUM_VE_SOZLESMELER.md) §2 (çizim), §3 (tablo), §6 (sözleşmeler), §7 (değişmezler) |
 | **Modül listesi ve C4 çizimleri** (7–9) | Her modülün gizlediği karar tek cümleyle yazılı mı? | Evet: her modülün yanında gizlediği karar ve "değişirse ne değişir" tablosu. C4 bağlam ve kapsayıcı düzeyi çizimli; bileşen düzeyi modül listesidir. | [Mimari](MIMARI.md) §2 (modüller), §3 (değişiklik etki tablosu), §5 (C4 çizimleri) |
 | **Karar kayıtları** (9) | En az üç kayıt; seçenekler, gerekçe ve olumsuz sonuçlar var mı? | **6 ADR** (Nygard biçimi: bağlam, seçenekler, karar, olumsuz sonuçlar) ve 58 numaralı karar (K1–K58), her biri tarih, gerekçe ve Brooks zorluğuyla. Gerekçesi kayıtta olmayan bir red uydurulmadı. | [Kararlar → ADR](KARARLAR.md#mimari-karar-kayıtları-adr), [Kararlar](KARARLAR.md) |
-| **Kara kutu doğrulama paketi** (5–6) | Testler arayüz sözleşmesi üzerinden, kabul kriterleri ve durum makinelerinden türetildi mi? | Evet. `dogrulama/`: Java'dan ve koddan bağımsız, **yalnız HTTP**, 64 test; her test adı kaynağını (Gİ / D / S numarası) söyler. **Her istek ve her hata kodu makinece okunabilir sözleşmeye (`docs/openapi.json`) karşı denetlenir.** Beklenen sayılar ayrı bir kâhinden gelir. Ölçüm: bilerek bozulmuş sürümlerin dışarıdan görülebilen **48'inin 48'ini** yakalar; ilk çalıştırmada sistemde **2 gerçek hata** buldu. | [Kabul Kriterleri](KABUL_KRITERLERI.md) (son bölüm), [API Sözleşmesi](API_SOZLESMESI.md) (+ "openapi.json indir"), [K50](KARARLAR.md#k50), [Savunma Rehberi §3](SAVUNMA_REHBERI.md) |
+| **Kara kutu doğrulama paketi** (5–6) | Testler arayüz sözleşmesi üzerinden, kabul kriterleri ve durum makinelerinden türetildi mi? | Evet. `dogrulama/`: Java'dan ve koddan bağımsız, **yalnız HTTP**, 73 test (11 dosya); her test adı kaynağını (Gİ / D / S numarası) söyler. **Her istek ve her hata kodu makinece okunabilir sözleşmeye (`docs/openapi.json`) karşı denetlenir.** Beklenen sayılar ayrı bir kâhinden gelir. Ölçüm: bilerek bozulmuş sürümlerin dışarıdan görülebilen **48'inin 48'ini** yakalar; ilk çalıştırmada sistemde **2 gerçek hata** buldu. | [Kabul Kriterleri](KABUL_KRITERLERI.md) (son bölüm), [API Sözleşmesi](API_SOZLESMESI.md) (+ "openapi.json indir"), [K50](KARARLAR.md#k50), [Savunma Rehberi §3](SAVUNMA_REHBERI.md) |
 
 ---
 
@@ -72,9 +74,10 @@ Proje kökünde (PowerShell). Hepsi Maven kurulu olmasa da çalışır.
 | Başka bilgisayarda göstermek için paket | `npm run paketle` → `dagitim/SiirtFistik-Windows.zip` | Zip'i açıp `SiirtFistik.exe`; Java gerekmez ([Çalıştırma ve Dağıtım](CALISTIRMA_VE_DAGITIM.md)) |
 | Bütün Java testleri | `.\mvnw.cmd verify` | `BUILD SUCCESS` |
 | Arayüz testleri | `npm run test:arayuz` | hepsi geçer |
-| Bağımsız kara kutu paketi | `.\mvnw.cmd install -DskipTests` sonra `npm run dogrula` | 64 / 64; önce `openapi.json güncel` |
+| Bağımsız kara kutu paketi | `.\mvnw.cmd install -DskipTests` sonra `npm run dogrula` | 73 test, 0 başarısız (verinin durumuna göre 1 test atlanabilir); önce `openapi.json güncel` |
 | Paketi başka bir sisteme yönelt | `$env:HEDEF_ADRES="http://…"; npm run dogrula` | o sistemin sözleşmeye uyup uymadığı |
 | Makinece okunabilir sözleşmeyi yeniden üret | `npm run openapi` | `docs/openapi.json` |
+| Hocaya verilecek PDF rapor | `npm run rapor` → `rapor/Siirt_Fistigi_Proje_Raporu.pdf` | 31 sayfa; ekler `docs/`'tan okunur ([K58](KARARLAR.md#k58)) |
 | Hatalı sürüm taraması | `python araclar/kural_bozma_taramasi.py` (tümü) / `kara-kutu` / `dis-paket` | 65 / 66; 48; 48 / 48 |
 
 ---
@@ -87,7 +90,7 @@ Ara teslimde **bilerek yapılmamış** ya da bizim elimizde olmayanlar:
   [S1](BELIRSIZLIK_KAYDI.md#s1)). `openapi.json` bizim API'mizin bugünkü
   hâlidir; resmî sözleşme gelince ikisi yan yana konup farklar listelenecek.
   Bağımsız paket o sözleşmeye `SOZLESME` ortam değişkeniyle yöneltilebilir.
-- **Müşteri cevapları gelmedi:** 34 belirsizliğin 34'ü AÇIK. Geçici seçimler
+- **Müşteri cevapları gelmedi:** 37 belirsizliğin 37'si AÇIK. Geçici seçimler
   VARSAYIM (DOĞRULANMALI) ve kodda tek yerde; cevap gelince yalnızca orası
   değişir.
 - **Problem tanımı belgesinin kendisi** repoda yok; gereksinimler dersin

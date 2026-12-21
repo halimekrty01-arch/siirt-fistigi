@@ -1611,7 +1611,7 @@ onu kodla karşılaştıran bekçi test.
 
 **Karar:** (c) — [K45](#k45), [K46](#k46).
 
-**Gerekçe:** (a) 35 (bugün 36) uç nokta ve 28 hata kodu yalnızca koddan okunabiliyordu
+**Gerekçe:** (a) 35 (bugün 48) uç nokta ve 28 hata kodu yalnızca koddan okunabiliyordu
 ([K45](#k45)). (b) Yeni bağımlılık ister; Türkçe açıklamaları ve K/S
 bağlantılarını taşımaz ([K45](#k45)). Ek not: OpenAPI kütüphanesinin Spring
 Boot 4.2 ile uyumu doğrulanmadı.

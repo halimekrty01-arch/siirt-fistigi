@@ -130,7 +130,7 @@ yerde.
   7, API'de 37 test kırılır ([Savunma Rehberi §3](SAVUNMA_REHBERI.md)).
 
 **Kanıt:** `FiyatBelirlemeKuraliTest.kabulOrnegi_gi10_teslimGunununFiyatiUygulanir_odemeGunununDegil`;
-[Belirsizlik Kaydı](BELIRSIZLIK_KAYDI.md) (S1–S34).
+[Belirsizlik Kaydı](BELIRSIZLIK_KAYDI.md) (S1–S37).
 
 **Ek soru:** "VARSAYIM ile AÇIK farkı ne?" → VARSAYIM: geçici bir seçim
 yaptım, kodda tek yerde duruyor, doğrulanmalı (ör. S7 teslim günü). AÇIK:
@@ -704,7 +704,7 @@ sınırda örnekler, durum tablosu, bekçi testler, belirsizlik kaydı.
   66 bozmanın (çekirdek, API, veri, şema) ilk ölçümde 6'sı yakalanmıyordu;
   5 gerçek boşluk kapatıldı, kalan 1'i bilinçli → 65 / 66; sınır tabloları kuralın iki yanını sınar;
   35 hücreli geçiş tablosu düşünülmemiş durumu "?" olarak gösterir; bekçi
-  testler (`ApiSozlesmesiTest`, `herDurumunGecisSatiriVar`); 34 belirsizlik,
+  testler (`ApiSozlesmesiTest`, `herDurumunGecisSatiriVar`); 37 belirsizlik,
   her varsayım kodda tek yerde.
 - **Diğer zorluklarla bağı:** değişkenlikte neyin kırılacağını testler
   gösterir; sorumlulukta (Naur) teori yalnızca kafada kalırsa başkası onu
@@ -740,9 +740,9 @@ Savunmada sayı söylerken yanılmak, hiç söylememekten kötüdür. Bunlar
 | Kural bozma taraması | 66 bozma (çekirdek, API, veri, şema): ilk ölçümde 6 yakalanmadı; 5 boşluk kapatıldı → **65 / 66**, kalan 1 bilinçli (ödeme listesi sırası, Hyrum). Yalnız kara kutu (HTTP) testleriyle: önce 17, şimdi **48 / 65**; kalan 17 dışarıdan görülemez | Soru 14, 20; Rehber §3 |
 | Geçiş tablosu | 5 durum × 7 olay = **35** hücre, **11** "?" | Soru 5 |
 | Kabul kriterleri | **84** kriter, **84**'ü testli | Soru 3 |
-| Bağımsız doğrulama paketi (`dogrulama/`, yalnız HTTP) | **64** test; gerçek sunucuda hatalı sürümler: dışarıdan görülebilen **48 / 48** (ilk ölçüm 42); ilk çalıştırmada **2 gerçek hata** buldu (açılışta çökme, aynı anda iki yazma) | Rehber §3, K50 |
-| Belirsizlikler | **34** (S1–S34), 6 tür | Soru 2 |
-| API | **36** uç nokta | Soru 14 |
+| Bağımsız doğrulama paketi (`dogrulama/`, yalnız HTTP) | **73** test (11 dosya); gerçek sunucuda hatalı sürümler: dışarıdan görülebilen **48 / 48** (ilk ölçüm 42); ilk çalıştırmada **2 gerçek hata** buldu (açılışta çökme, aynı anda iki yazma) | Rehber §3, K50 |
+| Belirsizlikler | **37** (S1–S37), 6 tür | Soru 2 |
+| API | **48** uç nokta; 35 iş kuralı + 7 ortak hata kodu | Soru 14 |
 
 ## Yapılmaması gerekenler
 

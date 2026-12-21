@@ -287,7 +287,7 @@ Kendi cümlelerinizle anlatmak için işaretler:
 - **Uyum** (dış kurallar, sabit sözleşme)
   - Değer tipleri dış kuralları içine alır: `KimlikNo` (TC kontrol haneleri), `Iban` (mod-97), `Telefon`.
   - Hata sözleşmesi: `{kod, mesaj, alan}`, 422/400 ([K33](KARARLAR.md#k33)); kodlar sabit `IsKuraliKodu`. K45'te ölçülen istisnalar K46 ile giderildi; artık parametre hataları ve 404'ler de bu biçimde ([API Sözleşmesi → Bilinen tutarsızlıklar](API_SOZLESMESI.md#5-bilinen-tutarsızlıklar), [K46](KARARLAR.md#k46)).
-  - [API Sözleşmesi](API_SOZLESMESI.md): 36 uç nokta ve 28 hata kodu tek yerde; `ApiSozlesmesiTest` belgeyle kodun ayrışmasını engeller ([K45](KARARLAR.md#k45)). Resmî sözleşme gelince karşılaştırma tabanı.
+  - [API Sözleşmesi](API_SOZLESMESI.md): 48 uç nokta, 35 iş kuralı ve 7 ortak hata kodu tek yerde; `ApiSozlesmesiTest` belgeyle kodun ayrışmasını engeller ([K45](KARARLAR.md#k45)). Resmî sözleşme gelince karşılaştırma tabanı.
   - `KayitlarSozlesmeTest`: arayüz sözleşmesini her uygulamaya dayatır.
 - **Değişkenlik** (Hafta 11)
   - Varsayımlar tek yerde: [Bekleyen VARSAYIMlar](KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde).
