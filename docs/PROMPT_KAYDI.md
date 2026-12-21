@@ -71,6 +71,8 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 21 Ara | "ödevin özellik açısından kusursuz olması için son özellikleri ekle" → asistan AÇIK konuları listeledi, **"Yalnız CSV ekle"** | Günlük yedek (GİO-05, karar gerektirmiyordu); raporların CSV'si; öteki AÇIK konular bilerek bırakıldı | `5365729`, `e8d0761`; K56, K57; S37 |
 | 21 Ara | "giriş ekranları çok eksik projenin tasarımını tamamla" | Giriş ekranı: kart içinde form, simgeli alanlar, "Parolamı unuttum" yönlendirmesi, API göstergesi, fıstığın yolu ve güvenceler, yönetici kartı öne çıkar; iş kuralı değişmedi | K52 devamı |
 | 21 Ara | "sitenin görünümünde de değişiklikler yap" | Sığan kenar çubuğu (etkin sayfa şeridi), ayrışan "Kurallar / Parametreler" panelleri, tablo başlık zemini, ince kaydırma çubukları, sayfa alt bilgisi; iş kuralı değişmedi | K52 devamı |
+| 21 Ara | "giriş … parola yanlış … benim bilgilerimle yönetici yap" | Kullanıcılar ekranından öğrencinin kendi yönetici hesabı açıldı (parolayı kendisi seçti); örnek hesaplar ve kod değişmedi | — |
+| 21 Ara | "sıfır yazan yerler … dolu dolu gözüksün değerler gir" | `npm run ornek-veri`: kurgusal kayıtları gerçek iş akışlarıyla (HTTP) giren, tekrar çalıştırılabilir betik; hesap yok (K32) | K24 |
 
 ---
 

@@ -134,6 +134,7 @@ Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - `npm run dogrula` — önce `openapi.json` belgeyle aynı mı, sonra bağımsız kara kutu paketi; her istek ve hata kodu `openapi.json`'a karşı denetlenir (önce `.\mvnw.cmd install -DskipTests`); başka sunucu için `$env:HEDEF_ADRES="http://…"`, başka sözleşme için `$env:SOZLESME="…json"`
 - `npm run openapi` — `docs/API_SOZLESMESI.md`'den `docs/openapi.json` üretir
 - `npm run paketle` — başka bilgisayarda çalışacak uygulama: `dagitim/SiirtFistik-Windows.zip` (Java gerektirmez; `SiirtFistik.exe` → http://localhost:8765); ayrıntı `docs/CALISTIRMA_VE_DAGITIM.md`
+- `npm run ornek-veri` — sunum için ekranları kurgusal kayıtlarla doldurur (gerçek iş akışlarıyla, HTTP; tekrar çalıştırılabilir; `.exe` için `$env:HEDEF_ADRES="http://localhost:8765"`)
 - `npm run test:arayuz` — arayüzün saf fonksiyon testleri (`arayuz/test/`: arama Gİ-03, gösterim biçimi, CSV; Node test aracı, ek paket yok)
 
 ## Teknoloji

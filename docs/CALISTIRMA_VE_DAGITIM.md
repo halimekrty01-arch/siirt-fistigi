@@ -157,6 +157,24 @@ Geliştirme düzeni değişmedi: `npm run gelistir` yine Vite (5173) + api
 
 ---
 
+## 5a. Sunumdan önce ekranları doldurmak (örnek kayıtlar)
+
+Pano'nun "bugün" kartları, ödemeler ve kesinti raporu, o gün kayıt yoksa
+sıfır gösterir. Sunum günü uygulama açıkken proje kökünde:
+
+```powershell
+$env:HEDEF_ADRES="http://localhost:8765"; npm run ornek-veri
+```
+
+(`HEDEF_ADRES` verilmezse geliştirme sunucusu, 8080.) Betik
+(`araclar/ornek-veri-doldur.mjs`) **kurgusal** kayıtları gerçek iş
+akışlarıyla girer: 3 üretici, son üç günün fiyatları, bugün 7 tartım (2'si
+kalitede bekler), kalite analizleri, fiyatlandırma, 4 avans, 4 ödeme. Hesap
+yapmaz; her kuralı API denetler, her kayıt İşlem Günlüğü'ne düşer. Örnek
+yönetici hesabıyla girer (başka hesap: `$env:KULLANICI`, `$env:PAROLA`).
+Tekrar çalıştırmak güvenlidir: o gün tartım varsa yenisini eklemez.
+Silme yoktur; geri dönmek için önceki yedeği yükleyin (§6a).
+
 ## 6a. Yedek ve geri yükleme (K56, GİO-05)
 
 - **Günlük yedek kendiliğinden alınır:** uygulama açıkken saatte bir bakılır;

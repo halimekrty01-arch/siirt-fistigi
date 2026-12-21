@@ -11,7 +11,8 @@
     "test:arayuz": "npm --prefix arayuz test",
     "dogrula": "node araclar/openapi-uret.mjs --denetle && node araclar/dogrula.mjs",
     "openapi": "node araclar/openapi-uret.mjs",
-    "paketle": "node araclar/paketle.mjs"
+    "paketle": "node araclar/paketle.mjs",
+    "ornek-veri": "node araclar/ornek-veri-doldur.mjs"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
