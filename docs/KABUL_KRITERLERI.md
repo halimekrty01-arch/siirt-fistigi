@@ -853,7 +853,7 @@ var: Node'un test aracı, ek paket yok; sistemi yalnızca HTTP adresiyle görür
 kendi verisini kurar, beklenen sayıları kendi kâhininden (`kahin.mjs`) alır.
 Testler bu belgeden, [Durum ve Sözleşmeler](DURUM_VE_SOZLESMELER.md)'deki geçiş
 tablosundan ve [API Sözleşmesi](API_SOZLESMESI.md)'nden türetildi; her test adı
-kaynağını (Gİ/D/S numarası) söyler. 64 test, 10 dosya:
+kaynağını (Gİ/D/S numarası) söyler. 73 test, 11 dosya:
 
 | Dosya | Kaynak |
 |---|---|
@@ -862,6 +862,7 @@ kaynağını (Gİ/D/S numarası) söyler. 64 test, 10 dosya:
 | `02_uretici` … `08_depo_rapor` | Gİ-01 … Gİ-21 kriterleri ve sınırları |
 | `04_durum_makinesi` | Geçiş tablosunun B, C, D sütunları (yasak geçişler) |
 | `09_eszamanlilik` | S32: aynı anda ödeme, analiz, tartım |
+| `10_oturum` | K54, K55: giriş, 401/403, rol kısıtları, kullanıcı yönetimi (yetki denetimi açık sunucuda) |
 
 Çalıştırma: `npm run dogrula` (bizim sunucu, boş veritabanı) ya da
 `$env:HEDEF_ADRES="http://…"; npm run dogrula` (başka bir sistem). Paketin

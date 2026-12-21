@@ -316,8 +316,9 @@ flowchart LR
 | Gereksinim belgeleri | `docs/*.md` | Tek kaynak; arayüz derlemede okur | — | [K25](KARARLAR.md#k25), [K42](KARARLAR.md#k42) |
 | Banka | — | AÇIK | — | [S20](BELIRSIZLIK_KAYDI.md#s20) |
 
-İşlem Günlüğü bir kapsayıcı değildir: API sürecinin belleğindedir, uygulama
-kapanınca boşalır ([K33](KARARLAR.md#k33)).
+İşlem Günlüğü ayrı bir kapsayıcı değildir: aynı SQLite dosyasında
+(`islem_kaydi` tabloları) kalıcı tutulur ([K55](KARARLAR.md#k55)); yedekler
+`yedekler/` klasöründe aynı biçimde birer `.db` dosyasıdır ([K56](KARARLAR.md#k56)).
 
 ---
 

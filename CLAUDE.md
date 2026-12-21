@@ -89,6 +89,7 @@ Ayrıntı ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md)
 | K55 | Kullanıcı yönetimi (`KullaniciYonetimi`: ekle, rol/aktiflik, parola; silme yok; son yönetici korunur; S22), `@Yetki(herZaman)`; kalıcı İşlem Günlüğü (`islem_kaydi`, `?yapan`/`?model`; S36); giriş denemesi sınırı 429; arayüzde Kullanıcılar, İşlem Günlüğü, Hesabım. |
 | K56 | Yedek (GİO-05): günlük otomatik `yedekler/siirtfistik-YYYY-AA-GG.db` (en yeni 7; S37), Yönetici anlık indirir (`VACUUM INTO`, `SqliteYedekleme`), `/api/yedekler` her zaman denetlenir; geri yükleme uygulama kapalıyken dosya değiştirerek. |
 | K57 | Raporlar CSV indirilir (`arayuz/src/csv.ts`, hesap yok): `;` ayırıcı, ondalık virgül, UTF-8 BOM, "yok" boş hücre, formül enjeksiyonu koruması; PDF AÇIK (S13). |
+| K58 | Proje raporu uygulamadan ayrı: `rapor/rapor.html` → `npm run rapor` → `rapor/Siirt_Fistigi_Proje_Raporu.pdf` (Chrome/Edge headless); docs'u özetler (K25), Hafta 9 kontrol listesi sırasıyla; kapsam diyagramı elle SVG, ER `sema.sql`'den. |
 
 Bekleyen VARSAYIMlar ve koddaki tek yerleri: [docs/KARARLAR.md](docs/KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)
 
@@ -122,6 +123,7 @@ modülü ve hiçbir çatıyı tanımaz). Java paketleri `siirtfistik.<modul>`.
 - `araclar/paketle.mjs` — `npm run paketle`: arayüz + Java → `dagitim/` (`SiirtFistik.exe` gömülü Java'lı, `SiirtFistik-Windows.zip`, `SiirtFistik.jar`; K53); simge `araclar/paket/siirtfistik.ico`
 - `Dockerfile` — bulut için kap (K53; denenmedi)
 - `araclar/openapi-uret.mjs` — API Sözleşmesi belgesinden `docs/openapi.json` (`--denetle`: güncel mi)
+- `rapor/` — hocaya verilecek proje raporu (K58): `rapor.html` kaynak, `Siirt_Fistigi_Proje_Raporu.pdf` çıktı; `araclar/rapor-pdf.mjs` üretir
 - `araclar/dogrula.mjs` — `npm run dogrula`: sunucuyu geçici veritabanıyla açıp `dogrulama/`'yı çalıştırır (ya da `HEDEF_ADRES`'e yöneltir)
 - `araclar/kural_bozma_taramasi.py` — kuralları tek tek bozup testlerin yakaladığını ölçer (66 bozma: çekirdek, API, veri, şema; 65 yakalanır, 1 bilinçli; `kara-kutu` kipi yalnız HTTP testleriyle: 48 yakalanır, 17 dışarıdan görülemez; SAVUNMA_REHBERI §3; `dis-paket` kipi: bozuk jar + gerçek sunucu + yalnız `dogrulama/`: 48 / 48)
 - Testler her modülün `src/test/java` klasöründe (`ParaTest`, `AgirlikTest` …); `KayitlarSozlesmeTest` kayıt sınıflarının sözleşmesi (SQLite); `KaliciVeritabaniTest` kapat-aç kalıcılığı; `ApiSozlesmesiTest` API belgesi ile kodun eşitliği; `KaraKutuKabulTest` kabul kriterlerini, `KaraKutuSinirTest` sınır değerlerini yalnızca HTTP üzerinden sınar; `ZamanaBagliKabulTest` tarihe bağlı kuralları ileri alınabilen test saatiyle (`AyarlanabilirSaat`, K7) sınar; `EszamanliIstekTest` gerçek sunucu + dosya veritabanıyla aynı anda gelen istekleri (K50)
@@ -135,6 +137,7 @@ Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - `npm run openapi` — `docs/API_SOZLESMESI.md`'den `docs/openapi.json` üretir
 - `npm run paketle` — başka bilgisayarda çalışacak uygulama: `dagitim/SiirtFistik-Windows.zip` (Java gerektirmez; `SiirtFistik.exe` → http://localhost:8765); ayrıntı `docs/CALISTIRMA_VE_DAGITIM.md`
 - `npm run ornek-veri` — sunum için ekranları kurgusal kayıtlarla doldurur (gerçek iş akışlarıyla, HTTP; tekrar çalıştırılabilir; `.exe` için `$env:HEDEF_ADRES="http://localhost:8765"`)
+- `npm run rapor` — proje raporunun PDF'ini yeniden üretir (`rapor/Siirt_Fistigi_Proje_Raporu.pdf`; Chrome ya da Edge gerekir)
 - `npm run test:arayuz` — arayüzün saf fonksiyon testleri (`arayuz/test/`: arama Gİ-03, gösterim biçimi, CSV; Node test aracı, ek paket yok)
 
 ## Teknoloji

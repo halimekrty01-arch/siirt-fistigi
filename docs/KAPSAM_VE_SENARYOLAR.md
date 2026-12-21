@@ -68,14 +68,17 @@ kullanılır ([API_SOZLESMESI.md](API_SOZLESMESI.md)).
 - **Ticaret borsası.** Tescil sistem dışında yapılır. Borsa tescil oranı
   sistemde yalnızca bir kesinti parametresidir; değerini muhasebe girer
   ([K14](KARARLAR.md#k14), [S8](BELIRSIZLIK_KAYDI.md#s8)).
-- **Kullanıcı girişi ve yetki.** Sistemde oturum açma ya da rol yoktur; ekranı
-  açan herkes her işlemi yapabilir. Kim neyi görür **AÇIK** —
-  [S21](BELIRSIZLIK_KAYDI.md#s21), [S22](BELIRSIZLIK_KAYDI.md#s22)
+- **Kullanıcı girişi ve yetki artık sistemin içinde** ([K54](KARARLAR.md#k54),
+  [K55](KARARLAR.md#k55)): beş rol, parolalı oturum, rolün yapamadığı işlem
+  403. Rollerin sorumluluk dağılımı **VARSAYIM (DOĞRULANMALI)** —
+  [S22](BELIRSIZLIK_KAYDI.md#s22); dış sistemlerin oturum açması
+  [S35](BELIRSIZLIK_KAYDI.md#s35); tam kişisel veriyi kimin göreceği ve
+  saklama süresi **AÇIK** — [S21](BELIRSIZLIK_KAYDI.md#s21)
   ([GİO-09](GEREKSINIMLER.md)).
-- **Yedekleme.** Veriler tek bir SQLite dosyasındadır
-  ([K43](KARARLAR.md#k43)); yedek alma ve geri yükleme sistemde yoktur
-  (GİO-05'teki "günlük yedek" hedefi **VARSAYIM (DOĞRULANMALI)**,
-  [S19](BELIRSIZLIK_KAYDI.md#s19); ölçülmedi).
+- **Yedek alma sistemin içinde, geri yükleme dışında** ([K56](KARARLAR.md#k56)):
+  günlük otomatik yedek ve Yöneticinin anlık indirmesi var; geri yükleme
+  uygulama kapalıyken dosya değiştirilerek, elle yapılır. Sıklık ve saklama
+  süresi **VARSAYIM (DOĞRULANMALI)** — [S37](BELIRSIZLIK_KAYDI.md#s37).
 - **Stok çıkışı ve depo firesi.** Satış ya da kayıp girilmez; stok yalnızca
   artar. **AÇIK** — [S12](BELIRSIZLIK_KAYDI.md#s12),
   [S17](BELIRSIZLIK_KAYDI.md#s17).
@@ -141,7 +144,8 @@ flowchart LR
     GIB -. "stopaj oranı (muhasebe parametre olarak girer — S8)" .-> MU
     BO -. "borsa tescil oranı (muhasebe parametre olarak girer — S8, S14)" .-> MU
 
-    SY -. "yedek, kullanıcı ve yetki (sistemde yok — AÇIK: S21, S22)" .-> SIS
+    SY -- "kullanıcı ekle / rol / parola, yedek indir (K54–K56)" --> SIS
+    SIS -- "kullanıcı listesi, İşlem Günlüğü, yedek dosyası (.db)" --> SY
 
     KT -- "JSON istekleri (/api/...)" --> SIS
     SIS -- "JSON yanıtlar; hata gövdesi {kod, mesaj, alan}" --> KT
@@ -162,7 +166,7 @@ Aynı diyagramın tablo hâli (mermaid çizilemeyen ekranlar için):
 | Banka | — | — | Havale sistem dışında. Bağlantı ve "ödendi" bilgisi **AÇIK** — [S20](BELIRSIZLIK_KAYDI.md#s20), [S21](BELIRSIZLIK_KAYDI.md#s21) |
 | GİB / vergi dairesi | — (stopaj oranını muhasebe girer) | — (kesinti özeti muhasebeye verilir; beyan sistem dışında) | Müstahsil makbuzu **AÇIK** — [S23](BELIRSIZLIK_KAYDI.md#s23); oranlar [S8](BELIRSIZLIK_KAYDI.md#s8) |
 | Ticaret borsası | — (borsa tescil oranını muhasebe girer) | — | Oranın tarihi [S14](BELIRSIZLIK_KAYDI.md#s14); tescil sistem dışında |
-| Sistem yöneticisi | — | — | Yedek, kullanıcı ve yetki sistemde yok — **AÇIK**, [S21](BELIRSIZLIK_KAYDI.md#s21), [S22](BELIRSIZLIK_KAYDI.md#s22) |
+| Sistem yöneticisi | Kullanıcı ekleme, rol ve aktiflik değişikliği, parola sıfırlama; anlık yedek isteği | Kullanıcı listesi, İşlem Günlüğü, yedek dosyası (`.db`) | [K54](KARARLAR.md#k54)–[K56](KARARLAR.md#k56); rol dağılımı VARSAYIM — [S22](BELIRSIZLIK_KAYDI.md#s22); yedek sıklığı [S37](BELIRSIZLIK_KAYDI.md#s37); geri yükleme sistem dışında |
 | Gizli kabul testleri (HTTP istemcisi) | JSON istekleri (`/api/...`, sayılar metin) | JSON yanıtlar; hata gövdesi `{kod, mesaj, alan}` (400/404/422) | Çağırma biçimi VARSAYIM (DOĞRULANMALI) — [S2](BELIRSIZLIK_KAYDI.md#s2); resmî sözleşme AÇIK — [S1](BELIRSIZLIK_KAYDI.md#s1) |
 
 ---
@@ -325,7 +329,7 @@ bağlanır ve nasıl doğrulandığı yazılır ("ölçülmedi" = bugün kanıt 
 | Ne zaman? | Bir ödeme (ödeme + fiş durumları + avans mahsupları) ya da kalite analizi (analiz + fiş durumu + depo girişi) kaydedilirken; ya da uygulama kapatılıp yeniden açılınca. |
 | Ne olunca? | Kaydın ortasında bir hata olur (ör. veritabanı bir satırı reddeder) ya da program kapanır. |
 | Sistem ne yapmalı? | Bir iş akışının tüm değişikliklerini tek işlemde yazmalı: ya hepsi ya hiçbiri. Kaydı onaylanmış veri yeniden açılışta yerinde olmalı. |
-| Ne kadar iyi? | Yarım kalan kayıt **0**; kapat-aç sonrası kayıt kaybı **0**. Günlük yedek ve geri yükleme **≤ 1 saat** — VARSAYIM (DOĞRULANMALI); yedekleme sistemde yok (**AÇIK**). |
+| Ne kadar iyi? | Yarım kalan kayıt **0**; kapat-aç sonrası kayıt kaybı **0**. Günlük yedek ve geri yükleme **≤ 1 saat** — VARSAYIM (DOĞRULANMALI); günlük otomatik yedek ve anlık indirme var ([K56](KARARLAR.md#k56), [S37](BELIRSIZLIK_KAYDI.md#s37)), geri yükleme elle ve ölçülmedi. |
 | ISO/IEC 25010 | **Güvenilirlik** (hata toleransı, kurtarılabilirlik) |
 | Nasıl doğrulanır? | `KayitlarSozlesmeTest.sqlite_odemeYariYoldaHataVerirse_hicbirParcasiKalmaz`, `SqliteAltyapiTest.tekIslem_hatadaHepsiGeriAlinir_basariliysaKalir_icIceKatilir`, `SqliteAltyapiTest.dosyadakiVeritabani_kapanipAcilincaVeriDurur`, HTTP üzerinden `KaliciVeritabaniTest.ikinciAcilis_kayitDurur_taslakTekrarYuklenmez`. Gerçek elektrik kesintisi ve yedekten dönüş **ölçülmedi**. |
 
@@ -347,9 +351,9 @@ bağlanır ve nasıl doğrulandığı yazılır ("ölçülmedi" = bugün kanıt 
 | Ne zaman? | Herhangi bir ekran ya da istemci üretici bilgisi istediğinde. |
 | Ne olunca? | `GET /api/ureticiler` çağrılır. |
 | Sistem ne yapmalı? | Kimlik numarasını `100******46`, IBAN'ı `TR46 **** 1001` biçiminde maskeli vermeli; tam değer hiçbir yanıtta yer almamalı. |
-| Ne kadar iyi? | Tam kimlik no / IBAN içeren yanıt **0** ([K34](KARARLAR.md#k34), VARSAYIM (DOĞRULANMALI)). Hangi rolün tam veriyi göreceği, saklama süresi ve kullanıcı girişi **AÇIK** — [S21](BELIRSIZLIK_KAYDI.md#s21), [S22](BELIRSIZLIK_KAYDI.md#s22). |
+| Ne kadar iyi? | Tam kimlik no / IBAN içeren yanıt **0** ([K34](KARARLAR.md#k34), VARSAYIM (DOĞRULANMALI)). Hangi rolün tam veriyi göreceği ve saklama süresi **AÇIK** (kullanıcı girişi K54 ile geldi) — [S21](BELIRSIZLIK_KAYDI.md#s21), [S22](BELIRSIZLIK_KAYDI.md#s22). |
 | ISO/IEC 25010 | **Güvenlik** (gizlilik) |
-| Nasıl doğrulanır? | `UreticiControllerTest.taslakUreticilerYuklenirVeMaskeliListelenir`, `KimlikNoTest.maskelemeOrtayiGizler`, `IbanTest.maskeleme`. Yetki (kim görür) **ölçülmedi** — yetki sistemi yok. |
+| Nasıl doğrulanır? | `UreticiControllerTest.taslakUreticilerYuklenirVeMaskeliListelenir`, `KimlikNoTest.maskelemeOrtayiGizler`, `IbanTest.maskeleme`. Rol kısıtı (403 `YETKI_YOK`, oturumsuz 401) `OturumVeYetkiTest` ile sınanır ([K54](KARARLAR.md#k54)); tam veriyi hangi rolün göreceği AÇIK ([S21](BELIRSIZLIK_KAYDI.md#s21)). |
 
 ### KAL-6 · Sonuç bilgisayarın yerel ayarına bağlı değil — [GİO-06](GEREKSINIMLER.md)
 
