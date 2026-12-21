@@ -233,7 +233,7 @@ export function OdemeSayfasi() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/odeme" baslik="Ödeme" ek={<Etiket tur="TASLAK" />}>
         Fiyatlandırılmış fişlerin tutarından kesintiler ve açık avanslar düşülür; kalan net ödemedir. Önce dökümü
         görün, sonra kaydedin.
@@ -242,7 +242,7 @@ export function OdemeSayfasi() {
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="iki-sutun">
         <div className="space-y-4">
           <section aria-label="Üreticiler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Üreticilere göre ödenecek</h3>

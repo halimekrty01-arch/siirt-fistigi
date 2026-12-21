@@ -13,7 +13,7 @@ import { kgGoster, tarihGoster, tlGoster } from '../bicim';
 import { EtiketAciklamasi } from '../bilesenler/Etiket';
 import { DURUM_ADI } from '../bilesenler/FisDurumAkisi';
 import { FistikLogo, ModulIkonu, RolIkonu } from '../bilesenler/Gorsel';
-import { MODULLER } from '../moduller';
+import { GRUPLAR, MODULLER } from '../moduller';
 import { useOturum } from '../oturum';
 import type { GunlukAlimOzeti, StokDurumu } from '../tipler';
 
@@ -201,17 +201,17 @@ function SizinIsleriniz() {
   const sekmeler = MODULLER.filter((m) => m.islemler?.some(yapabilir));
   return (
     <section aria-label="Sizin işleriniz" className="kart flex flex-col gap-4 p-5 md:flex-row md:items-center">
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3 md:w-60">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-white shadow-md">
           <RolIkonu rol={k.rol} className="h-6 w-6" />
         </span>
         <div className="leading-tight">
           <p className="text-sm text-slate-500">Hoş geldiniz,</p>
-          <p className="font-semibold text-emerald-950">{k.adSoyad}</p>
+          <p className="truncate font-semibold text-emerald-950">{k.adSoyad}</p>
           <p className="text-xs text-emerald-700">{k.rolAdi}</p>
         </div>
       </div>
-      <div className="md:ml-auto">
+      <div className="min-w-0 flex-1 md:border-l md:border-kabuk/80 md:pl-5">
         {sekmeler.length === 0 ? (
           <p className="text-sm text-slate-600">Rolünüz kayıt yapmaz; listeleri, stoku ve raporları görebilirsiniz.</p>
         ) : (
@@ -267,21 +267,33 @@ export function Pano() {
 
       <section aria-label="Modüller">
         <h3 className="mb-3 text-lg font-semibold text-emerald-950">Modüller</h3>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {MODULLER.filter((m) => !m.gerekli || yapabilir(m.gerekli)).map((m) => (
-            <Link key={m.yol} to={m.yol} className="kart group flex gap-4 p-5 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 transition group-hover:bg-emerald-700 group-hover:text-white">
-                <ModulIkonu yol={m.yol} className="h-5 w-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1 font-semibold text-emerald-950">
-                  {m.baslik}
-                  <ArrowRight className="h-4 w-4 -translate-x-1 text-emerald-600 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
-                </span>
-                <span className="mt-1 block text-sm leading-relaxed text-slate-600">{m.aciklama}</span>
-              </span>
-            </Link>
-          ))}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {GRUPLAR.filter((g) => g.ad !== 'Ders teslimi').map((g) => {
+            const moduller = MODULLER.filter((m) => g.yollar.includes(m.yol) && (!m.gerekli || yapabilir(m.gerekli)));
+            return (
+              <div key={g.ad} className="kart flex flex-col p-4">
+                <p className="mb-2 px-2 text-[11px] font-semibold tracking-[0.14em] text-emerald-700/80 uppercase">{g.ad}</p>
+                <ul className="space-y-1">
+                  {moduller.map((m) => (
+                    <li key={m.yol}>
+                      <Link to={m.yol} className="group flex gap-3 rounded-xl p-2 transition hover:bg-emerald-50">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 transition group-hover:bg-emerald-700 group-hover:text-white">
+                          <ModulIkonu yol={m.yol} className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1 text-sm font-semibold text-emerald-950">
+                            {m.baslik}
+                            <ArrowRight className="h-3.5 w-3.5 -translate-x-1 text-emerald-600 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
+                          </span>
+                          <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-slate-600">{m.aciklama}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </section>
 

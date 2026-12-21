@@ -252,7 +252,7 @@ export function KaliteSayfasi() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/kalite" baslik="Kalite Sınıflandırması" ek={<Etiket tur="TASLAK" />}>
         Kantarda tartılan fişler burada bekler. Sınıf, nem ve yabancı madde girilince kesin net hesaplanır.
       </SayfaBasligi>
@@ -260,7 +260,7 @@ export function KaliteSayfasi() {
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="iki-sutun">
         <div className="space-y-4">
           <section aria-label="Kalite bekleyen fişler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Kalite bekleyen fişler ({bekleyenler.length})</h3>
@@ -297,7 +297,7 @@ export function KaliteSayfasi() {
               <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2">
                 <thead className="text-left text-slate-500">
                   <tr>
-                    <th>Fiş</th><th>Analiz</th><th>Sınıf</th><th className="text-right">Nem</th>
+                    <th>Fiş</th><th className="hidden 2xl:table-cell">Analiz</th><th>Sınıf</th><th className="text-right">Nem</th>
                     <th className="text-right">Y. madde</th><th className="text-right">Nem düş.</th>
                     <th className="text-right">Y.m. düş.</th><th className="text-right">Net</th>
                   </tr>
@@ -306,7 +306,7 @@ export function KaliteSayfasi() {
                   {analizler.map((a) => (
                     <tr key={a.fisId} className="border-t border-slate-100">
                       <td className="py-1.5">#{a.fisId}</td>
-                      <td>{zamanGoster(a.zaman)}</td>
+                      <td className="hidden 2xl:table-cell">{zamanGoster(a.zaman)}</td>
                       <td>{sinifAdi.get(a.kaliteSinifiKodu) ?? a.kaliteSinifiKodu}</td>
                       <td className="text-right">{yuzdeGoster(a.nemOrani)}</td>
                       <td className="text-right">{yuzdeGoster(a.yabanciMaddeOrani)}</td>

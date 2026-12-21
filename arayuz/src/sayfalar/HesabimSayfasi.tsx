@@ -73,9 +73,9 @@ export function HesabimSayfasi() {
   const k = bilgi?.kullanici;
   if (!bilgi || !k) return null;
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/hesabim" baslik="Hesabım" />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="iki-sutun">
         <div className="space-y-4">
           <section className="kart flex items-center gap-4 p-5">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-white shadow-md">

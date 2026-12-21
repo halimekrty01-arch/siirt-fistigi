@@ -305,7 +305,7 @@ export function KantarSayfasi() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/kantar" baslik="Kantar Tartımı" ek={<Etiket tur="TASLAK" />}>
         Kantarda yalnızca brüt ve dara alınır; fiş <strong>Kalite Bekliyor</strong> durumunda kaydedilir. İlk yedi fiş
         kurgusal örnek veridir.
@@ -313,7 +313,7 @@ export function KantarSayfasi() {
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="iki-sutun">
         <div className="space-y-4">
           <section aria-label="Fiş listesi" className="kart p-4">
             <div className="mb-3 flex flex-wrap gap-2">

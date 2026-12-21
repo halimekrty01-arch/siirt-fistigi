@@ -178,7 +178,7 @@ export function FiyatSayfasi() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/fiyat" baslik="Günlük Fiyat" ek={<Etiket tur="TASLAK" />}>
         Her gün her kalite sınıfı için TL/kg fiyat girilir. Kalitesi belirlenen fiş, teslim gününün fiyatıyla
         fiyatlandırılır; tutarı sistem hesaplar.
@@ -187,7 +187,7 @@ export function FiyatSayfasi() {
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="iki-sutun">
         <div className="space-y-4">
           <section aria-label="Fiyatlandırılmayı bekleyen fişler" className="kart p-4">
             <h3 className="mb-2 font-semibold">Fiyatlandırılmayı bekleyen fişler ({bekleyenler?.length ?? 0})</h3>
@@ -209,7 +209,7 @@ export function FiyatSayfasi() {
                     {bekleyenler.map((b) => (
                       <tr key={b.fisId} className="border-t border-slate-100 align-top">
                         <td className="py-1.5">#{b.fisId}</td>
-                        <td className="min-w-32 whitespace-normal">{ureticiAdi.get(b.ureticiId) ?? `#${b.ureticiId}`}</td>
+                        <td className="min-w-28 whitespace-normal">{ureticiAdi.get(b.ureticiId) ?? `#${b.ureticiId}`}</td>
                         <td>{tarihGoster(b.fiyatTarihi)}</td>
                         {b.onizleme ? (
                           <>
@@ -220,7 +220,7 @@ export function FiyatSayfasi() {
                             <td>
                               <YetkiliDugme islem="FIS_FIYATLANDIRMA">
                                 <button type="button" disabled={isleniyor !== null} onClick={() => fiyatlandir(b.fisId)}
-                                  className="rounded bg-emerald-700 px-2 py-0.5 text-white hover:bg-emerald-800 disabled:opacity-50">
+                                  className="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50">
                                   {isleniyor === b.fisId ? 'İşleniyor…' : 'Fiyatlandır'}
                                 </button>
                               </YetkiliDugme>
@@ -243,7 +243,7 @@ export function FiyatSayfasi() {
           <section aria-label="Günlük fiyatlar" className="kart p-4">
             <h3 className="mb-2 font-semibold">Günlük fiyatlar (TL/kg)</h3>
             <div className="overflow-x-auto">
-              <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2">
+              <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2 [&_th]:whitespace-normal [&_th]:align-bottom">
                 <thead className="text-left text-slate-500">
                   <tr>
                     <th>Gün</th>
@@ -275,7 +275,7 @@ export function FiyatSayfasi() {
               <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2">
                 <thead className="text-left text-slate-500">
                   <tr>
-                    <th>Fiş</th><th>Fiyatlandırma</th><th>Fiyat günü</th><th>Sınıf</th>
+                    <th>Fiş</th><th className="hidden 2xl:table-cell">Fiyatlandırma</th><th>Fiyat günü</th><th>Sınıf</th>
                     <th className="text-right">Kesin net</th><th className="text-right">Birim fiyat</th>
                     <th className="text-right">Tutar</th>
                   </tr>
@@ -284,7 +284,7 @@ export function FiyatSayfasi() {
                   {fisFiyatlari.map((f) => (
                     <tr key={f.fisId} className="border-t border-slate-100">
                       <td className="py-1.5">#{f.fisId}</td>
-                      <td>{zamanGoster(f.zaman)}</td>
+                      <td className="hidden 2xl:table-cell">{zamanGoster(f.zaman)}</td>
                       <td>{tarihGoster(f.fiyatTarihi)}</td>
                       <td>{sinifAdi.get(f.kaliteSinifiKodu) ?? f.kaliteSinifiKodu}</td>
                       <td className="text-right">{kgGoster(f.net)}</td>

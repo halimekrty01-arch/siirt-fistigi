@@ -259,7 +259,7 @@ export function RaporSayfasi() {
 
   const girdi = 'rounded border px-2 py-1 text-sm';
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/rapor" baslik="Raporlama" ek={<Etiket tur="TASLAK" />} />
       <p className="text-sm text-slate-600 print:hidden">
         Var olan kayıtlardan dönem raporları. Hiçbir şey kaydetmez; “Yazdır” ile kâğıda ya da tarayıcının PDF'ine alınabilir.
@@ -274,7 +274,7 @@ export function RaporSayfasi() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 kart p-3 print:hidden">
+      <div className="flex flex-wrap items-end gap-3 kart p-4 print:hidden">
         {tur === 'uretici' && (
           <label className="flex flex-col text-sm">
             Üretici
@@ -303,7 +303,7 @@ export function RaporSayfasi() {
       {hata && <p role="alert" className="text-sm text-red-700">{hata.mesaj}</p>}
       {tur === 'uretici' && ureticiId === null && <p className="bos-durum">Döküm için bir üretici seçin.</p>}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="iki-sutun">
         <section aria-label="Rapor" className="min-w-0 kart p-4 print:border-0 print:p-0">
           {veri && tur === 'uretici' && 'teslimatlar' in veri && <UreticiDokumuRaporu d={veri} uretici={uretici} />}
           {veri && tur === 'gunluk' && 'gunler' in veri && <GunlukAlimRaporu o={veri} />}

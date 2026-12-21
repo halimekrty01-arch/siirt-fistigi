@@ -201,7 +201,7 @@ export function KullanicilarSayfasi() {
   const k = liste?.find((x) => x.kullaniciAdi === secili) ?? null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/kullanicilar" baslik="Kullanıcılar">
         Sisteme kimlerin girebileceğini ve hangi rolle çalıştığını yönetin. Kullanıcı silinmez, pasifleştirilir: İşlem
         Günlüğü'ndeki her kayıt bir kişiye bağlı kalır. Son aktif yönetici korunur.
@@ -209,7 +209,7 @@ export function KullanicilarSayfasi() {
       <YetkiliAlan islem="KULLANICI_YONETIMI">
         {hata && <p role="alert" className="text-sm text-red-700">Liste alınamadı: {hata}</p>}
         {ozet && <div className="mb-4"><IslemOzetiPaneli ozet={ozet} kapat={() => setOzet(null)} /></div>}
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="iki-sutun">
           <div className="space-y-4">
             <section aria-label="Kullanıcı listesi" className="kart overflow-x-auto p-0">
               <table className="w-full text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2">

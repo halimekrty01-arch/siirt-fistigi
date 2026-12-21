@@ -67,7 +67,7 @@ export function IslemGunluguSayfasi() {
   }, [kisiler, liste, yapan]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SayfaBasligi yol="/islem-gunlugu" baslik="İşlem Günlüğü">
         Kayıt yapan her işlem burada kalıcı olarak durur: ne zaman, hangi kayıt, kim yaptı, hangi alanlar yazıldı ve
         hangi kurallar denetlendi. Kayıtlar değiştirilemez, silinemez. Ayrıntı için satıra tıklayın.

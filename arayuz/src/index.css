@@ -141,6 +141,26 @@
     border-top: 1px solid color-mix(in oklab, var(--color-kabuk) 45%, white);
   }
 
+  /* İç sayfaların iki sütunlu düzeni: solda liste, sağda form/ayrıntı.
+     Yan sütun her sayfada aynı genişlikte (oran tek yerde). */
+  .iki-sutun {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (width >= 80rem) {
+    .iki-sutun {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+    }
+  }
+  @media (width >= 96rem) {
+    .iki-sutun {
+      grid-template-columns: minmax(0, 1fr) 25rem;
+      gap: 1.25rem;
+    }
+  }
+
   /* Kart içi bölüm başlıkları: aynı ağırlık ve renk. */
   .kart h3 {
     font-weight: 650;
