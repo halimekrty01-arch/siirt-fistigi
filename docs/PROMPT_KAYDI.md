@@ -68,7 +68,8 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 21 Ara | "sitenin bizim giriş yapacağımız kısımları geliştir", "ikisi birden", "daha kapsamlı ve donanımlı olsun" | Giriş ve roller; kullanıcı yönetimi, kalıcı İşlem Günlüğü, giriş sınırı | `a9b9a29`, `6a7eb2a`; K54, K55; S35, S36 |
 | 21 Ara | "tasarımını biraz daha özenli yap … abartı durmasın", "gece modu oluşturmak istemiyorum ama … oranlı olsun" | Ortak sayfa başlığı, eşit yan sütun, taşmayan tablolar | `492d0cb`, `e921481` |
 | 21 Ara | "giriş yaparken parola yanlış diyo", "kendimi yönetici olarak giriş yapamıyorum" | Giriş ekranı yol gösterir; sunucu yokken açık uyarı (neden: sunucu kapanmıştı) | `dcba030`, `5365729` |
-| 21 Ara | "ödevin özellik açısından kusursuz olması için son özellikleri ekle" → asistan AÇIK konuları listeledi, **"Yalnız CSV ekle"** | Günlük yedek (GİO-05, karar gerektirmiyordu); raporların CSV'si; öteki AÇIK konular bilerek bırakıldı | `5365729`; K56, K57; S37 |
+| 21 Ara | "ödevin özellik açısından kusursuz olması için son özellikleri ekle" → asistan AÇIK konuları listeledi, **"Yalnız CSV ekle"** | Günlük yedek (GİO-05, karar gerektirmiyordu); raporların CSV'si; öteki AÇIK konular bilerek bırakıldı | `5365729`, `e8d0761`; K56, K57; S37 |
+| 21 Ara | "giriş ekranları çok eksik projenin tasarımını tamamla" | Giriş ekranı: kart içinde form, simgeli alanlar, "Parolamı unuttum" yönlendirmesi, API göstergesi, fıstığın yolu ve güvenceler, yönetici kartı öne çıkar; iş kuralı değişmedi | K52 devamı |
 
 ---
 
