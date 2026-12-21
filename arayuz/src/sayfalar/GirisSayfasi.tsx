@@ -3,8 +3,8 @@
 // yanıtta yoktur — örnek hesaplarda parola kullanıcı adıyla aynıdır, bu
 // TASLAK VERİ kuralı ekranda yazılı). Parola denetimi API'dedir.
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Info, LogIn } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { ArrowRight, Eye, EyeOff, Info, LogIn, TriangleAlert } from 'lucide-react';
 import { ApiHatasi, apiGet } from '../api';
 import { FistikLogo, RolIkonu } from '../bilesenler/Gorsel';
 import { useOturum } from '../oturum';
@@ -27,6 +27,9 @@ export function GirisSayfasi() {
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const [ornekler, setOrnekler] = useState<OturumKullanicisi[]>([]);
   const parolaKutusu = useRef<HTMLInputElement>(null);
+  const [parolaGorunur, setParolaGorunur] = useState(false);
+  const [buyukHarfKilidi, setBuyukHarfKilidi] = useState(false);
+  const harfKilidiniOku = (e: KeyboardEvent<HTMLInputElement>) => setBuyukHarfKilidi(e.getModifierState('CapsLock'));
 
   // Sunucuya ulaşılınca (bilgi geldiğinde) örnek hesapları sor.
   const sunucuHazir = bilgi !== null;
@@ -104,6 +107,10 @@ export function GirisSayfasi() {
 
           <h2 className="text-2xl font-bold tracking-tight text-emerald-950">Giriş yap</h2>
           <p className="mt-1 text-sm text-slate-600">Her rol yalnızca kendi işlemlerini kaydedebilir; listeleri herkes görür.</p>
+          <p className="mt-2 text-sm text-slate-600">
+            Kayıt olmak gerekmez: hesapları <strong>Yönetici</strong> açar. Denemek için aşağıdaki{' '}
+            <strong>örnek hesaplardan</strong> birine tıklayın.
+          </p>
 
           {(not || baglantiHatasi) && (
             <p role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -115,16 +122,40 @@ export function GirisSayfasi() {
             <label className="block text-sm">
               <span className="font-medium text-slate-700">Kullanıcı adı</span>
               <input value={ad} onChange={(e) => setAd(e.target.value)} autoComplete="username" autoFocus
+                autoCapitalize="none" autoCorrect="off" spellCheck={false} onKeyUp={harfKilidiniOku}
                 aria-invalid={hata?.alan === 'kullaniciAdi'} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
               {hata?.alan === 'kullaniciAdi' && <span className="mt-1 block text-xs text-red-700">{hata.mesaj}</span>}
             </label>
             <label className="block text-sm">
               <span className="font-medium text-slate-700">Parola</span>
-              <input ref={parolaKutusu} type="password" value={parola} onChange={(e) => setParola(e.target.value)}
-                autoComplete="current-password" aria-invalid={hata?.alan === 'parola'}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
+              <span className="relative mt-1 block">
+                <input ref={parolaKutusu} type={parolaGorunur ? 'text' : 'password'} value={parola} onChange={(e) => setParola(e.target.value)}
+                  autoComplete="current-password" aria-invalid={hata?.alan === 'parola'}
+                  autoCapitalize="none" autoCorrect="off" spellCheck={false} onKeyUp={harfKilidiniOku} onKeyDown={harfKilidiniOku}
+                  className="w-full rounded-xl border border-slate-300 py-2 pr-10 pl-3" />
+                <button type="button" onClick={() => setParolaGorunur((g) => !g)}
+                  aria-label={parolaGorunur ? 'Parolayı gizle' : 'Parolayı göster'} title={parolaGorunur ? 'Parolayı gizle' : 'Parolayı göster'}
+                  className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-xl text-slate-400 hover:text-emerald-700">
+                  {parolaGorunur ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </span>
+              {buyukHarfKilidi && (
+                <span className="mt-1 flex items-center gap-1 text-xs text-amber-700">
+                  <TriangleAlert className="h-3.5 w-3.5" /> Büyük harf kilidi (Caps Lock) açık; parolada büyük/küçük harf fark eder.
+                </span>
+              )}
               {hata?.alan === 'parola' && <span className="mt-1 block text-xs text-red-700">{hata.mesaj}</span>}
             </label>
+            {hata?.alan === 'parola' && (
+              <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900 ring-1 ring-amber-200">
+                <p className="font-semibold">Hesabınız yok mu?</p>
+                <p>
+                  Bu sistemde kendi kendine kayıt yoktur; hesabı Yönetici açar. Denemek için aşağıdaki örnek hesap
+                  kartlarından birine tıklayın. Örnek hesaplarda parola, kullanıcı adının <strong>küçük harfle</strong>{' '}
+                  yazılışıdır: <code>yonetici</code> / <code>yonetici</code>.
+                </p>
+              </div>
+            )}
             {hata && hata.alan !== 'parola' && hata.alan !== 'kullaniciAdi' && (
               <p role="alert" className="text-sm text-red-700">{hata.mesaj}</p>
             )}
