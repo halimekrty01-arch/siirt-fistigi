@@ -12,6 +12,9 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    // 127.0.0.1: Node "localhost"u yalnızca IPv6'ya (::1) bağlayabiliyor;
+    // localhost'u 127.0.0.1 diye çözen tarayıcıda sayfa açılmıyordu.
+    host: '127.0.0.1',
     port: 5173,
     strictPort: true,
     fs: { allow: ['.', '../docs'] },
