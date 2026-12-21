@@ -6,6 +6,7 @@
 // tutarı API'den (cekirdek: FiyatBelirlemeKurali, BirimFiyat.tutar) gelir.
 // Fiyatlandırma fiş başına, kullanıcının düğmesiyle olur (K37).
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiHatasi, apiGet, apiPost } from '../api';
 import { bugunMetni, kgGoster, tarihGoster, tlGoster, tlKgGoster, zamanGoster } from '../bicim';
@@ -13,7 +14,6 @@ import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { BekleyenFis, FisFiyati, FiyatIstegi, GunlukFiyat, IslemOzeti, KaliteSinifi, Uretici } from '../tipler';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 import { YetkiliAlan, YetkiliDugme } from '../bilesenler/YetkiliAlan';
 
 type Hatalar = Partial<Record<'tarih' | 'kaliteSinifiKodu' | 'birimFiyat' | 'genel', string>>;
@@ -179,15 +179,10 @@ export function FiyatSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/fiyat" />
-        <h2 className="sayfa-basligi">Günlük Fiyat</h2>
-        <Etiket tur="TASLAK" />
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/fiyat" baslik="Günlük Fiyat" ek={<Etiket tur="TASLAK" />}>
         Her gün her kalite sınıfı için TL/kg fiyat girilir. Kalitesi belirlenen fiş, teslim gününün fiyatıyla
         fiyatlandırılır; tutarı sistem hesaplar.
-      </p>
+      </SayfaBasligi>
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}

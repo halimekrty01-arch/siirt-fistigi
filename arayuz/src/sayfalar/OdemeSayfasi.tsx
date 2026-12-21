@@ -5,6 +5,7 @@
 // Hiçbir tutar burada hesaplanmaz (K32): döküm, net ödeme ve açık avans API'den
 // (cekirdek: OdemeHesaplayici, UreticiOdemesi, AvansDurumu) gelir.
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { apiGet, apiPost } from '../api';
@@ -13,7 +14,6 @@ import { Etiket } from '../bilesenler/Etiket';
 import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { BekleyenFis, HesapOzeti, IslemOzeti, Odeme, OdemeDokumu, Uretici } from '../tipler';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 import { YetkiliDugme } from '../bilesenler/YetkiliAlan';
 
 const DUGME = 'dugme-ana';
@@ -139,7 +139,7 @@ function SeciliUretici({ uretici, odendi }: { uretici: Uretici; odendi: (o: Isle
 // ---------------------------------------------------------------- geçmiş
 
 function GecmisOdemeler({ odemeler, ureticiAdi }: { odemeler: Odeme[]; ureticiAdi: Map<number, string> }) {
-  if (odemeler.length === 0) return <p className="text-sm text-slate-500">Henüz ödeme yok.</p>;
+  if (odemeler.length === 0) return <p className="bos-durum">Henüz ödeme yok. "Dökümü gör" ile bir üreticinin ödemesini hesaplayıp kaydedin.</p>;
   return (
     <ul className="space-y-2">
       {odemeler.map((o) => (
@@ -234,15 +234,10 @@ export function OdemeSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/odeme" />
-        <h2 className="sayfa-basligi">Ödeme</h2>
-        <Etiket tur="TASLAK" />
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/odeme" baslik="Ödeme" ek={<Etiket tur="TASLAK" />}>
         Fiyatlandırılmış fişlerin tutarından kesintiler ve açık avanslar düşülür; kalan net ödemedir. Önce dökümü
         görün, sonra kaydedin.
-      </p>
+      </SayfaBasligi>
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}

@@ -38,3 +38,16 @@ export const MODULLER: readonly Modul[] = [
   { yol: '/kullanicilar', baslik: 'Kullanıcılar', aciklama: 'Kullanıcı ekleme, rol değiştirme, pasifleştirme, parola sıfırlama; rol × işlem tablosu.', islemler: ['KULLANICI_YONETIMI'], gerekli: 'KULLANICI_YONETIMI' },
   { yol: '/kayit', baslik: 'Gereksinim ve Belirsizlik Kaydı', aciklama: 'Ara teslim (Hafta 9), gereksinimler, belirsizlikler, kabul kriterleri, durum makinesi, mimari, kararlar, API sözleşmesi.' },
 ];
+
+/** Kenar çubuğundaki gruplar; sayfa başlığındaki üst satır da buradan gelir. */
+export const GRUPLAR: { ad: string; yollar: string[] }[] = [
+  { ad: 'Teslim alma', yollar: ['/uretici', '/kantar', '/kalite'] },
+  { ad: 'Para', yollar: ['/fiyat', '/avans-kesinti', '/odeme'] },
+  { ad: 'Depo ve rapor', yollar: ['/depo', '/rapor'] },
+  { ad: 'Yönetim', yollar: ['/islem-gunlugu', '/kullanicilar'] },
+  { ad: 'Ders teslimi', yollar: ['/kayit'] },
+];
+
+export function grupAdi(yol: string): string | undefined {
+  return GRUPLAR.find((g) => g.yollar.some((y) => yol.startsWith(y)))?.ad;
+}

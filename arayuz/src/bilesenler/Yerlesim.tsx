@@ -6,18 +6,11 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { Eye, LogOut, Menu, X } from 'lucide-react';
-import { MODULLER } from '../moduller';
+import { GRUPLAR, MODULLER, grupAdi } from '../moduller';
 import { useOturum } from '../oturum';
 import { ApiGostergesi, FistikLogo, ModulIkonu, RolIkonu } from './Gorsel';
 
 /** Menü grupları: fıstığın sistemdeki yolculuğu sırasıyla. */
-const GRUPLAR: { ad: string; yollar: string[] }[] = [
-  { ad: 'Teslim alma', yollar: ['/uretici', '/kantar', '/kalite'] },
-  { ad: 'Para', yollar: ['/fiyat', '/avans-kesinti', '/odeme'] },
-  { ad: 'Depo ve rapor', yollar: ['/depo', '/rapor'] },
-  { ad: 'Yönetim', yollar: ['/islem-gunlugu', '/kullanicilar'] },
-  { ad: 'Ders teslimi', yollar: ['/kayit'] },
-];
 
 function menuSinifi({ isActive }: { isActive: boolean }) {
   return `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
@@ -162,6 +155,12 @@ export function Yerlesim() {
             <div className="flex min-w-0 items-center gap-2 text-sm">
               <NavLink to="/" className="text-slate-500 hover:text-emerald-800">Siirt Fıstığı</NavLink>
               <span className="text-slate-300">/</span>
+              {grupAdi(konum.pathname) && (
+                <>
+                  <span className="hidden text-slate-500 sm:inline">{grupAdi(konum.pathname)}</span>
+                  <span className="hidden text-slate-300 sm:inline">/</span>
+                </>
+              )}
               <span className="truncate font-semibold text-emerald-950">{simdiki?.baslik ?? 'Pano'}</span>
             </div>
             <div className="ml-auto flex items-center gap-3">

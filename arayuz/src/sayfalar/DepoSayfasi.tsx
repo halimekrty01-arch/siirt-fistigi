@@ -6,13 +6,13 @@
 // gelir. Girişler kalite analiziyle kendiliğinden oluşur; bu ekranda yazma yok.
 // Çıkışlar (satış) ve depo firesi AÇIK (S12, S17).
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { apiGet } from '../api';
 import { bugunMetni, kgGoster, tarihGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import type { DepoGirisi, KaliteSinifi, StokDurumu, Uretici } from '../tipler';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 const TABLO = 'w-full whitespace-nowrap text-sm tabular-nums [&_td]:px-2 [&_th]:px-2';
 
@@ -96,14 +96,9 @@ export function DepoSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/depo" />
-        <h2 className="sayfa-basligi">Depo Stoku</h2>
-        <Etiket tur="TASLAK" />
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/depo" baslik="Depo Stoku" ek={<Etiket tur="TASLAK" />}>
         Kalitesi belirlenen her fişin kesin net ağırlığı ambara girer. Çıkışlar ve depo firesi bu sistemde izlenmiyor <Etiket tur="ACIK" />.
-      </p>
+      </SayfaBasligi>
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">

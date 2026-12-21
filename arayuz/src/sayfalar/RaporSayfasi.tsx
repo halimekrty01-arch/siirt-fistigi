@@ -5,6 +5,7 @@
 // Hiçbir toplam burada hesaplanmaz (K32): hepsi API'den (cekirdek rapor
 // hesaplayıcıları). Raporlar kayıt yazmaz.
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ApiHatasi, apiGet } from '../api';
@@ -12,7 +13,6 @@ import { bugunMetni, kgGoster, tarihGoster, tlGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { DurumRozeti } from '../bilesenler/FisDurumAkisi';
 import type { AlimToplami, GunlukAlimOzeti, HesapOzeti, KesintiOzeti, Uretici, UreticiDokumu } from '../tipler';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 
 type RaporTuru = 'uretici' | 'gunluk' | 'kesinti';
 
@@ -260,11 +260,7 @@ export function RaporSayfasi() {
   const girdi = 'rounded border px-2 py-1 text-sm';
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/rapor" />
-        <h2 className="sayfa-basligi">Raporlama</h2>
-        <Etiket tur="TASLAK" />
-      </div>
+      <SayfaBasligi yol="/rapor" baslik="Raporlama" ek={<Etiket tur="TASLAK" />} />
       <p className="text-sm text-slate-600 print:hidden">
         Var olan kayıtlardan dönem raporları. Hiçbir şey kaydetmez; “Yazdır” ile kâğıda ya da tarayıcının PDF'ine alınabilir.
       </p>
@@ -305,7 +301,7 @@ export function RaporSayfasi() {
       </div>
 
       {hata && <p role="alert" className="text-sm text-red-700">{hata.mesaj}</p>}
-      {tur === 'uretici' && ureticiId === null && <p className="text-sm text-slate-500">Döküm için bir üretici seçin.</p>}
+      {tur === 'uretici' && ureticiId === null && <p className="bos-durum">Döküm için bir üretici seçin.</p>}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-label="Rapor" className="min-w-0 kart p-4 print:border-0 print:p-0">

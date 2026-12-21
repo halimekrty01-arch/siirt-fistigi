@@ -82,8 +82,8 @@
 
   /* Sayfa başlığı. */
   .sayfa-basligi {
-    font-size: 1.75rem;
-    line-height: 2.25rem;
+    font-size: 1.625rem;
+    line-height: 2.125rem;
     font-weight: 750;
     letter-spacing: -0.02em;
     color: var(--color-emerald-950);
@@ -128,8 +128,34 @@
     text-transform: uppercase;
     color: #6b7280;
   }
+  .kart table {
+    font-variant-numeric: tabular-nums;
+  }
+  .kart table thead tr {
+    border-bottom: 1px solid color-mix(in oklab, var(--color-kabuk) 90%, white);
+  }
   .kart table tbody tr {
     transition: background-color 0.1s;
+  }
+  .kart table tbody tr + tr {
+    border-top: 1px solid color-mix(in oklab, var(--color-kabuk) 45%, white);
+  }
+
+  /* Kart içi bölüm başlıkları: aynı ağırlık ve renk. */
+  .kart h3 {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--color-emerald-950);
+  }
+
+  /* Boş durum ve "yükleniyor" satırları için sakin kutu. */
+  .bos-durum {
+    border-radius: 0.75rem;
+    border: 1px dashed color-mix(in oklab, var(--color-kabuk) 100%, var(--color-emerald-200));
+    background: color-mix(in oklab, var(--color-krem) 60%, white);
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    color: #64748b;
   }
   .kart table tbody tr:hover {
     background-color: color-mix(in oklab, var(--color-emerald-50) 70%, white);

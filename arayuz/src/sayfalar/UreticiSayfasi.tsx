@@ -3,6 +3,7 @@
 // denetlenir (K9, K32); bu ekran yalnızca "boş bırakılamaz" denetimini kendisi
 // yapar ve API'nin hatasını ilgili alanın altında gösterir.
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiHatasi, apiGet, apiPost, apiPut } from '../api';
@@ -13,7 +14,6 @@ import { Etiket } from '../bilesenler/Etiket';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import type { AvansDurumu, FisFiyati, HesapOzeti, IslemOzeti, KaliteAnalizi, KantarFisi, KayitTuru, Uretici, UreticiGuncellemeIstegi, UreticiIstegi } from '../tipler';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 import { YetkiliAlan, YetkiliDugme } from '../bilesenler/YetkiliAlan';
 
 const KAYIT_TURLERI: { deger: KayitTuru; ad: string }[] = [
@@ -416,15 +416,10 @@ export function UreticiSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/uretici" />
-        <h2 className="sayfa-basligi">Üretici Kaydı</h2>
-        <Etiket tur="TASLAK" />
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/uretici" baslik="Üretici Kaydı" ek={<Etiket tur="TASLAK" />}>
         İlk beş kayıt kurgusal örnek veridir. Kayıtlar veritabanında kalıcıdır; uygulama
         yeniden başlatılınca silinmez (K43).
-      </p>
+      </SayfaBasligi>
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
 
@@ -487,7 +482,7 @@ export function UreticiSayfasi() {
           {secili ? (
             <DetayKarti u={secili} duzenle={() => setDuzenleniyor(true)} />
           ) : (
-            <p className="text-sm text-slate-500">Detay için listeden bir üretici seçin.</p>
+            <p className="bos-durum">Detay için listeden bir üretici seçin.</p>
           )}
         </div>
 

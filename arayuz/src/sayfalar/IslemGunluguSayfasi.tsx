@@ -3,11 +3,11 @@
 // denetlenen kurallar. Süzme API'de yapılır (`?yapan`, `?model`, `?enFazla`);
 // burada hesap yok (K32).
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
 import { apiGet } from '../api';
 import { zamanGoster } from '../bicim';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 import type { IslemOzeti, OturumKullanicisi } from '../tipler';
 
 /** Model adlarının ekrandaki karşılığı; yalnız gösterim (bilinmeyen ad olduğu gibi). */
@@ -68,14 +68,10 @@ export function IslemGunluguSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/islem-gunlugu" />
-        <h2 className="sayfa-basligi">İşlem Günlüğü</h2>
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/islem-gunlugu" baslik="İşlem Günlüğü">
         Kayıt yapan her işlem burada kalıcı olarak durur: ne zaman, hangi kayıt, kim yaptı, hangi alanlar yazıldı ve
         hangi kurallar denetlendi. Kayıtlar değiştirilemez, silinemez. Ayrıntı için satıra tıklayın.
-      </p>
+      </SayfaBasligi>
 
       <section aria-label="Süzgeç" className="kart flex flex-wrap items-end gap-3 p-4 text-sm">
         <label className="flex flex-col gap-1">

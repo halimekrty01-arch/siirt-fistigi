@@ -3,11 +3,12 @@
 // Parola kuralını API denetler; burada yalnızca iki kutunun aynı olması
 // sorulur (yazım hatasına karşı, iş kuralı değil).
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, KeyRound, XCircle } from 'lucide-react';
 import { ApiHatasi, apiPost } from '../api';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
-import { RolIkonu, SayfaIkonu } from '../bilesenler/Gorsel';
+import { RolIkonu } from '../bilesenler/Gorsel';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { useOturum } from '../oturum';
 import type { IslemOzeti } from '../tipler';
@@ -73,10 +74,7 @@ export function HesabimSayfasi() {
   if (!bilgi || !k) return null;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/hesabim" />
-        <h2 className="sayfa-basligi">Hesabım</h2>
-      </div>
+      <SayfaBasligi yol="/hesabim" baslik="Hesabım" />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="space-y-4">
           <section className="kart flex items-center gap-4 p-5">

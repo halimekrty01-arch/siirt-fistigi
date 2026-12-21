@@ -3,6 +3,7 @@
 // dara yazıldıkça API'nin önizleme uç noktası çağrılır, kaydetmeden tartım
 // netini döner. Kurallar (brüt > 0, dara < brüt …) yalnızca cekirdek'te.
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ApiHatasi, apiGet, apiPost } from '../api';
@@ -12,7 +13,6 @@ import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { DURUM_ADI, DurumRozeti, FisDurumAkisi } from '../bilesenler/FisDurumAkisi';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import type { DepoGirisi, FisDurumu, FisFiyati, IslemOzeti, KaliteAnalizi, KantarFisi, KantarIstegi, KantarOnizlemesi, Uretici } from '../tipler';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 import { YetkiliAlan } from '../bilesenler/YetkiliAlan';
 
 const BOS_FORM: KantarIstegi = { ureticiId: null, brut: '', dara: '', plakaVeyaPartiNo: '' };
@@ -306,19 +306,14 @@ export function KantarSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/kantar" />
-        <h2 className="sayfa-basligi">Kantar Tartımı</h2>
-        <Etiket tur="TASLAK" />
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/kantar" baslik="Kantar Tartımı" ek={<Etiket tur="TASLAK" />}>
         Kantarda yalnızca brüt ve dara alınır; fiş <strong>Kalite Bekliyor</strong> durumunda kaydedilir. İlk yedi fiş
         kurgusal örnek veridir.
-      </p>
+      </SayfaBasligi>
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
           <section aria-label="Fiş listesi" className="kart p-4">
             <div className="mb-3 flex flex-wrap gap-2">
@@ -343,10 +338,9 @@ export function KantarSayfasi() {
                   <tr>
                     <th className="py-1">Fiş</th>
                     <th>Zaman</th>
-                    <th>Üretici</th>
-                    <th>Plaka / parti</th>
+                    <th>Üretici / plaka</th>
                     <th className="text-right">Brüt</th>
-                    <th className="text-right">Dara</th>
+                    <th className="hidden text-right 2xl:table-cell">Dara</th>
                     <th className="text-right">Tartım neti</th>
                     <th className="pl-3">Durum</th>
                   </tr>
@@ -360,16 +354,18 @@ export function KantarSayfasi() {
                         <button type="button" className="hover:underline" onClick={() => sec(f.id)}>#{f.id}</button>
                       </td>
                       <td>{zamanGoster(f.tartimZamani)}</td>
-                      <td>{ureticiAdi.get(f.ureticiId) ?? `#${f.ureticiId}`}</td>
-                      <td>{f.plakaVeyaPartiNo ?? '—'}</td>
+                      <td className="max-w-[12rem] py-1.5">
+                        <span className="block truncate" title={ureticiAdi.get(f.ureticiId)}>{ureticiAdi.get(f.ureticiId) ?? `#${f.ureticiId}`}</span>
+                        <span className="block text-xs text-slate-500">{f.plakaVeyaPartiNo ?? 'plaka yok'}</span>
+                      </td>
                       <td className="text-right">{kgGoster(f.brut)}</td>
-                      <td className="text-right">{kgGoster(f.dara)}</td>
+                      <td className="hidden text-right 2xl:table-cell">{kgGoster(f.dara)}</td>
                       <td className="text-right font-medium">{kgGoster(f.tartimNeti)}</td>
                       <td className="pl-3"><DurumRozeti durum={f.durum} /></td>
                     </tr>
                   ))}
                   {gorunen.length === 0 && (
-                    <tr><td colSpan={8} className="py-3 text-center text-slate-500">Eşleşen fiş yok.</td></tr>
+                    <tr><td colSpan={7} className="py-3 text-center text-slate-500">Eşleşen fiş yok.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -391,7 +387,7 @@ export function KantarSayfasi() {
               </p>
             </section>
           ) : (
-            <p className="text-sm text-slate-500">Durum akışı için listeden bir fiş seçin.</p>
+            <p className="bos-durum">Durum akışı için listeden bir fiş seçin.</p>
           )}
         </div>
 

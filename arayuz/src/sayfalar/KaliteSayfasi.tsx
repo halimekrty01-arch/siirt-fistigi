@@ -5,6 +5,7 @@
 // Hiçbir sayı burada hesaplanmaz (K32): düşümler ve net, API'nin önizleme
 // uç noktasından gelir. Sınıf listesi koda yazılı değil, parametreden okunur.
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { ApiHatasi, apiGet, apiPost } from '../api';
@@ -12,7 +13,6 @@ import { kgGoster, yuzdeGoster, zamanGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 import { YetkiliAlan } from '../bilesenler/YetkiliAlan';
 import type {
   IslemOzeti,
@@ -253,14 +253,9 @@ export function KaliteSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/kalite" />
-        <h2 className="sayfa-basligi">Kalite Sınıflandırması</h2>
-        <Etiket tur="TASLAK" />
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/kalite" baslik="Kalite Sınıflandırması" ek={<Etiket tur="TASLAK" />}>
         Kantarda tartılan fişler burada bekler. Sınıf, nem ve yabancı madde girilince kesin net hesaplanır.
-      </p>
+      </SayfaBasligi>
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}
@@ -334,7 +329,7 @@ export function KaliteSayfasi() {
               uretici={ureticiAdi.get(secili.ureticiId) ?? `Üretici #${secili.ureticiId}`} kaydedildi={kaydedildi} />
           </YetkiliAlan>
         ) : (
-          <p className="text-sm text-slate-500">Analiz girmek için bekleyen bir fiş seçin.</p>
+          <p className="bos-durum">Analiz girmek için bekleyen bir fiş seçin.</p>
         )}
       </div>
     </div>

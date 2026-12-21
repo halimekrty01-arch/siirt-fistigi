@@ -4,12 +4,13 @@
 // KullaniciYonetimi; burada yalnızca hata alanın altında gösterilir (K32).
 // Tablo GET /api/oturum'daki `islemler`den gelir (YetkiKurali), kopya değil.
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Check, Minus, UserPlus } from 'lucide-react';
 import { ApiHatasi, apiGet, apiPost, apiPut } from '../api';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
-import { RolIkonu, SayfaIkonu } from '../bilesenler/Gorsel';
+import { RolIkonu } from '../bilesenler/Gorsel';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
 import { YetkiliAlan } from '../bilesenler/YetkiliAlan';
 import { useOturum } from '../oturum';
@@ -201,14 +202,10 @@ export function KullanicilarSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/kullanicilar" />
-        <h2 className="sayfa-basligi">Kullanıcılar</h2>
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/kullanicilar" baslik="Kullanıcılar">
         Sisteme kimlerin girebileceğini ve hangi rolle çalıştığını yönetin. Kullanıcı silinmez, pasifleştirilir: İşlem
         Günlüğü'ndeki her kayıt bir kişiye bağlı kalır. Son aktif yönetici korunur.
-      </p>
+      </SayfaBasligi>
       <YetkiliAlan islem="KULLANICI_YONETIMI">
         {hata && <p role="alert" className="text-sm text-red-700">Liste alınamadı: {hata}</p>}
         {ozet && <div className="mb-4"><IslemOzetiPaneli ozet={ozet} kapat={() => setOzet(null)} /></div>}

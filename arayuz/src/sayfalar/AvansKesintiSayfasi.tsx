@@ -6,13 +6,13 @@
 // API'den (cekirdek: AvansDurumu, KesintiHesaplayici) gelir. Mahsup ve net
 // ödeme Ödeme ekranında (K39).
 
+import { SayfaBasligi } from '../bilesenler/SayfaBasligi';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiHatasi, apiGet, apiPost } from '../api';
 import { bugunMetni, tarihGoster, tlGoster, yuzdeGoster } from '../bicim';
 import { Etiket } from '../bilesenler/Etiket';
 import { Alan, girdiSinifi } from '../bilesenler/FormAlani';
 import { IslemOzetiPaneli } from '../bilesenler/IslemOzetiPaneli';
-import { SayfaIkonu } from '../bilesenler/Gorsel';
 import { YetkiliAlan, YetkiliDugme } from '../bilesenler/YetkiliAlan';
 import type {
   Avans,
@@ -314,15 +314,10 @@ export function AvansKesintiSayfasi() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <SayfaIkonu yol="/avans-kesinti" />
-        <h2 className="sayfa-basligi">Avans ve Kesintiler</h2>
-        <Etiket tur="TASLAK" />
-      </div>
-      <p className="text-sm text-slate-600">
+      <SayfaBasligi yol="/avans-kesinti" baslik="Avans ve Kesintiler" ek={<Etiket tur="TASLAK" />}>
         Üreticiye verilen nakit avanslar ve ödemeden yapılacak kesintilerin tarihli oranları. Mahsup ve net ödeme
         Ödeme modülünde hesaplanır.
-      </p>
+      </SayfaBasligi>
 
       {sonIslem && <IslemOzetiPaneli ozet={sonIslem} kapat={() => setSonIslem(null)} />}
       {hata && <p role="alert" className="text-sm text-red-700">Veri alınamadı: {hata}</p>}
