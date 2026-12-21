@@ -11,7 +11,7 @@ import { zamanGoster } from '../bicim';
 import type { IslemOzeti, OturumKullanicisi } from '../tipler';
 
 /** Model adlarının ekrandaki karşılığı; yalnız gösterim (bilinmeyen ad olduğu gibi). */
-const MODEL_ADI: Record<string, string> = {
+export const MODEL_ADI: Record<string, string> = {
   Uretici: 'Üretici',
   KantarFisi: 'Kantar fişi',
   KaliteAnalizi: 'Kalite analizi',

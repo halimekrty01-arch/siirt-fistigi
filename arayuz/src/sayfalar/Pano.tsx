@@ -9,13 +9,14 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, BookOpenText, ClipboardCheck, GraduationCap, ShieldCheck, Sparkles } from 'lucide-react';
 import { apiGet } from '../api';
-import { kgGoster, tarihGoster, tlGoster } from '../bicim';
+import { kgGoster, tarihGoster, tlGoster, zamanGoster } from '../bicim';
 import { EtiketAciklamasi } from '../bilesenler/Etiket';
 import { DURUM_ADI } from '../bilesenler/FisDurumAkisi';
 import { FistikLogo, ModulIkonu, RolIkonu } from '../bilesenler/Gorsel';
 import { GRUPLAR, MODULLER } from '../moduller';
 import { useOturum } from '../oturum';
-import type { GunlukAlimOzeti, StokDurumu } from '../tipler';
+import type { GunlukAlimOzeti, IslemOzeti, KullaniciBilgisi, StokDurumu } from '../tipler';
+import { MODEL_ADI } from './IslemGunluguSayfasi';
 
 // ---------------------------------------------------------------- bugünün özeti
 
@@ -229,6 +230,73 @@ function SizinIsleriniz() {
   );
 }
 
+// ---------------------------------------------------------------- yönetim
+
+interface YedekDurumu { otomatik: boolean; saklanan: number; yedekler: { ad: string; zaman: string }[] }
+
+function YonetimKarti({ yol, baslik, deger, alt }: { yol: string; baslik: string; deger: string; alt: string }) {
+  return (
+    <Link to={yol} className="group flex items-start gap-3 rounded-2xl border border-kabuk bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-white">
+        <ModulIkonu yol={yol} className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1 text-sm font-semibold text-emerald-950">
+          {baslik}
+          <ArrowRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" aria-hidden />
+        </span>
+        <span className="mt-0.5 block truncate text-base font-bold text-emerald-900">{deger}</span>
+        <span className="block truncate text-xs text-slate-500">{alt}</span>
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * Yalnızca kullanıcı yönetimi yetkisi olana (Yönetici) görünür: kullanıcılar,
+ * son işlem ve son yedek API'den. Sayılar listelerin uzunluğudur, iş hesabı değil.
+ */
+function YonetimPaneli() {
+  const { yapabilir } = useOturum();
+  const yetkili = yapabilir('KULLANICI_YONETIMI');
+  const [kullanicilar, setKullanicilar] = useState<KullaniciBilgisi[] | null>(null);
+  const [sonIslem, setSonIslem] = useState<IslemOzeti | null | undefined>(undefined);
+  const [yedek, setYedek] = useState<YedekDurumu | null>(null);
+
+  useEffect(() => {
+    if (!yetkili) return;
+    apiGet<KullaniciBilgisi[]>('/api/kullanicilar').then(setKullanicilar).catch(() => setKullanicilar([]));
+    apiGet<IslemOzeti[]>('/api/islemler').then((l) => setSonIslem(l[0] ?? null)).catch(() => setSonIslem(null));
+    apiGet<YedekDurumu>('/api/yedekler').then(setYedek).catch(() => setYedek(null));
+  }, [yetkili]);
+
+  if (!yetkili) return null;
+  const aktif = kullanicilar?.filter((k) => k.aktif).length ?? 0;
+  const yonetici = kullanicilar?.filter((k) => k.aktif && k.rol === 'YONETICI').length ?? 0;
+  const sonYedek = yedek?.yedekler[0];
+  return (
+    <section aria-label="Yönetim" className="kart p-5">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-lg font-semibold text-emerald-950">
+          <ShieldCheck className="h-5 w-5 text-emerald-700" aria-hidden /> Yönetim
+        </h3>
+        <p className="text-xs text-slate-500">Yalnızca Yönetici görür</p>
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        <YonetimKarti yol="/kullanicilar" baslik="Kullanıcılar"
+          deger={kullanicilar ? `${aktif} aktif kullanıcı` : '…'}
+          alt={kullanicilar ? `${yonetici} yönetici · ${kullanicilar.length - aktif} pasif` : 'yükleniyor'} />
+        <YonetimKarti yol="/islem-gunlugu" baslik="İşlem Günlüğü"
+          deger={sonIslem === undefined ? '…' : sonIslem ? `${MODEL_ADI[sonIslem.model] ?? sonIslem.model} · ${sonIslem.islem.toLocaleLowerCase('tr').replace(/_/g, ' ')}` : 'Henüz kayıt yok'}
+          alt={sonIslem ? `Son: ${zamanGoster(sonIslem.zaman)}${sonIslem.yapan ? ` · ${sonIslem.yapan}` : ''}` : 'kim, ne zaman, ne yaptı'} />
+        <YonetimKarti yol="/yedekleme" baslik="Yedekleme"
+          deger={sonYedek ? `Son yedek ${zamanGoster(sonYedek.zaman)}` : yedek?.otomatik ? 'Günlük yedek açık' : 'Anlık yedek indir'}
+          alt={yedek ? `${yedek.yedekler.length} yedek saklanıyor (en çok ${yedek.saklanan})` : 'veritabanının kopyası'} />
+      </div>
+    </section>
+  );
+}
+
 export function Pano() {
   const { yapabilir } = useOturum();
   return (
@@ -260,6 +328,8 @@ export function Pano() {
       </section>
 
       <SizinIsleriniz />
+
+      <YonetimPaneli />
 
       <BugununOzeti />
 

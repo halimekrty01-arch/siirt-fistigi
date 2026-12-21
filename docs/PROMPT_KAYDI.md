@@ -74,6 +74,7 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 21 Ara | "giriş … parola yanlış … benim bilgilerimle yönetici yap" | Kullanıcılar ekranından öğrencinin kendi yönetici hesabı açıldı (parolayı kendisi seçti); örnek hesaplar ve kod değişmedi | — |
 | 21 Ara | "sıfır yazan yerler … dolu dolu gözüksün değerler gir" | `npm run ornek-veri`: kurgusal kayıtları gerçek iş akışlarıyla (HTTP) giren, tekrar çalıştırılabilir betik; hesap yok (K32) | K24 |
 | 21 Ara | "zeynep aslanı yönetici yapmışsın beni yapar mısın" | Örnek yönetici hesabının (`yonetici`) adı öğrencinin adı oldu (`TaslakKullanicilar`); giriş bilgisi aynı | — |
+| 21 Ara | "yönetim kısmı ana ekranda yok ki" | Pano'ya yalnız Yöneticiye görünen Yönetim bölümü: kullanıcılar, son işlem, son yedek (API'den) | K55, K56 |
 
 ---
 
