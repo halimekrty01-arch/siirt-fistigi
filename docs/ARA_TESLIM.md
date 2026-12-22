@@ -77,7 +77,7 @@ Proje kökünde (PowerShell). Hepsi Maven kurulu olmasa da çalışır.
 | Bağımsız kara kutu paketi | `.\mvnw.cmd install -DskipTests` sonra `npm run dogrula` | 73 test, 0 başarısız (verinin durumuna göre 1 test atlanabilir); önce `openapi.json güncel` |
 | Paketi başka bir sisteme yönelt | `$env:HEDEF_ADRES="http://…"; npm run dogrula` | o sistemin sözleşmeye uyup uymadığı |
 | Makinece okunabilir sözleşmeyi yeniden üret | `npm run openapi` | `docs/openapi.json` |
-| Hocaya verilecek PDF rapor | `npm run rapor` → `rapor/Siirt_Fistigi_Proje_Raporu.pdf` | 31 sayfa; ekler `docs/`'tan okunur ([K58](KARARLAR.md#k58)) |
+| Hocaya verilecek PDF rapor | `npm run rapor` → `rapor/Siirt_Fistigi_Proje_Raporu.pdf` | 34 sayfa; ekler ve kod parçaları `docs/`'tan ve kaynak koddan okunur ([K58](KARARLAR.md#k58)) |
 | Hatalı sürüm taraması | `python araclar/kural_bozma_taramasi.py` (tümü) / `kara-kutu` / `dis-paket` | 65 / 66; 48; 48 / 48 |
 
 ---

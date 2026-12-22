@@ -18,7 +18,7 @@ Hazırlayan: Halime Kurtay
 
 | Ne arıyorsunuz? | Nerede? |
 |---|---|
-| Basılı özet (31 sayfa: kapsam diyagramı, kabul kriterleri, ER, durum makinesi, C4, ADR, ekran görüntüleri) | [`rapor/Siirt_Fistigi_Proje_Raporu.pdf`](rapor/Siirt_Fistigi_Proje_Raporu.pdf) |
+| Basılı özet (34 sayfa: kapsam diyagramı, kabul kriterleri, ER, durum makinesi, C4, ADR, önemli kod parçaları, ekran görüntüleri) | [`rapor/Siirt_Fistigi_Proje_Raporu.pdf`](rapor/Siirt_Fistigi_Proje_Raporu.pdf) |
 | Ara teslim (Hafta 9) kontrol listesi ve kanıtların yeri | [`docs/ARA_TESLIM.md`](docs/ARA_TESLIM.md) |
 | Kararlar (K1–K58) ve mimari karar kayıtları (ADR-001…006) | [`docs/KARARLAR.md`](docs/KARARLAR.md) |
 | Belirsizlik kaydı (S1–S37) | [`docs/BELIRSIZLIK_KAYDI.md`](docs/BELIRSIZLIK_KAYDI.md) |

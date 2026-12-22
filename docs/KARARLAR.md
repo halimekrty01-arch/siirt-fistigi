@@ -1476,8 +1476,13 @@ açıklayıp canlı değiştirebilmek).
   - **İçerik:** kapsam, senaryolar, kabul kriterleri (8 tam kart + tam
     liste), sınır değerleri, ER, durum makinesi + 35 hücreli geçiş tablosu,
     C4 bağlam ve kapsayıcı, rol-yetki tablosu (`YetkiKurali`), ADR,
-    belirsizlik, doğrulama sonuçları, çalışan uygulamadan 6 ekran görüntüsü
+    belirsizlik, doğrulama sonuçları, önemli kod parçaları, çalışan
+    uygulamadan 6 ekran görüntüsü
     (`rapor/gorseller/`, örnek verilerle), kaynakça.
+  - **Kod parçaları (bölüm 12):** elle kopyalanmaz; `rapor.html`'deki
+    `<!-- KOD:dosya|ilk|son -->` işaretleri `rapor-ekler.mjs` ile her üretimde
+    kaynak dosyadan doldurulur. Aranan satır yoksa ya da birden çoksa üretim
+    durur; böylece rapordaki kod gerçek koddan ayrışamaz.
   - **Sunum notu:** `rapor/sunum.html` → `npm run sunum` →
     `rapor/Siirt_Fistigi_Sunum_Notu.pdf` (8 sayfa): raporu 10 dakikada
     anlatmak için zaman planı, bölüm başına konuşma metni ve rapor sayfası,

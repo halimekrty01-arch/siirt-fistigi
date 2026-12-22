@@ -156,6 +156,15 @@
     box-shadow: 0 1.5mm 4mm rgba(30, 61, 35, 0.12); }
   figure.ekran figcaption { font-size: 8pt; color: var(--gri); text-align: center; margin-top: 1.6mm; }
   .ekran-ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  /* Kod parçaları */
+  .kod { border: 1px solid var(--cizgi); border-left: 4px solid var(--ana); border-radius: 2mm; margin: 2mm 0 2mm; break-inside: avoid; overflow: hidden; }
+  .kod .dosya { background: var(--vurgu-acik); color: var(--ana-koyu); font: 600 7.4pt 'Cascadia Mono', Consolas, monospace; padding: 1.2mm 3mm; border-bottom: 1px solid var(--cizgi); }
+  .kod pre { margin: 0; padding: 2mm 3mm; font: 7.1pt/1.45 'Cascadia Mono', Consolas, monospace; white-space: pre-wrap; background: #fcfdf9; }
+  .kod .yorum { color: #6f7d6c; font-style: italic; } .kod .metin { color: #8a5a12; }
+  .kod .anahtar { color: var(--ana); font-weight: 700; } .kod .etk { color: var(--murdum); font-weight: 700; }
+  .kod .atla { color: var(--gri); }
+  .kod-grup { break-inside: avoid; }
+  .kod-grup p { margin: 1mm 0 1.5mm; }
   /* Ekler */
   .ek-kolonlu { column-count: 2; column-gap: 7mm; font-size: 7.9pt; line-height: 1.38; }
   .ek-grup { break-after: avoid; font-weight: 800; color: var(--ana); font-size: 8.8pt; margin: 2.6mm 0 1mm; padding-bottom: 0.6mm; border-bottom: 1.5px solid var(--vurgu); }
@@ -233,8 +242,9 @@
     <li><b>9</b> Karar kayıtları (ADR) <span>Hafta 9</span></li>
     <li><b>10</b> Belirsizlik kaydı <span>Hafta 4</span></li>
     <li><b>11</b> Kara kutu doğrulama ve test sonuçları <span>Hafta 5–6, 10</span></li>
-    <li><b>12</b> Uygulamadan ekranlar <span>Çalışan sistem</span></li>
-    <li><b>13</b> Ara teslim kontrol listesi karşılığı ve sonuç <span>Hafta 9</span></li>
+    <li><b>12</b> Önemli kod parçaları <span>Kaynak koddan otomatik</span></li>
+    <li><b>13</b> Uygulamadan ekranlar <span>Çalışan sistem</span></li>
+    <li><b>14</b> Ara teslim kontrol listesi karşılığı ve sonuç <span>Hafta 9</span></li>
     <li class="ara">Ekler (docs/ belgelerinden otomatik)</li>
     <li class="ek"><b>A</b> Kabul kriterlerinin tam listesi <span>KABUL_KRITERLERI.md</span></li>
     <li class="ek"><b>B</b> Belirsizlik kaydının tamamı <span>BELIRSIZLIK_KAYDI.md</span></li>
@@ -996,9 +1006,74 @@ flowchart TB
     Uçtan uca son taramada ise üç küçük arayüz sorunu bulunup düzeltildi.</div>
 </section>
 
+<!-- ============================ 12 KOD ============================ -->
+<section class="bolum">
+  <h2><span class="no">12</span> Önemli kod parçaları</h2>
+  <p>Sistemin kararlarını taşıyan kodlar, hesabın sırasıyla. Parçalar elle yazılmadı; bu PDF üretilirken kaynak
+    dosyalardan okundu. "…" atlanan satırları gösterir. Kodun tamamı proje klasöründedir.</p>
+  <div class="kod-grup">
+    <h3>12.1 Para: yuvarlamanın tek yeri</h3>
+    <p>Para hiçbir yerde <code>double</code> değildir. Yapıcı gizlidir; hesap sonucu yalnızca <code>yuvarla</code> kapısından geçer. Yuvarlama kuralı değişirse tek satır değişir (K5, K20, S9).</p>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/degerler/Para.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/degerler/Para.java|private static final RoundingMode YUVARLAMA_KURALI|HALF_UP -->
+<span class="atla">…</span>
+<!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/degerler/Para.java|public static Para yuvarla(|    } --></pre></div>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/degerler/BirimFiyat.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/degerler/BirimFiyat.java|public Para tutar(Agirlik agirlik)|    } --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.2 Net ağırlık: brütten kesin nete</h3>
+    <p>Nem ve yabancı madde aynı tabandan (tartım neti) düşülür, zincirleme değil (S4). Net sıfır ya da eksi çıkarsa sonuç üretilmez, kural ihlali bildirilir.</p>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/hesaplayicilar/NetAgirlikHesaplayici.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/hesaplayicilar/NetAgirlikHesaplayici.java|public static NetAgirlikSonucu hesapla(|return new NetAgirlikSonucu( --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.3 Fiyat seçimi</h3>
+    <p>Ödeme gününün değil, <b>teslim gününün</b> fiyatı uygulanır (S7). O gün fiyat yoksa önceki güne bakılmaz; hesap yapılmaz.</p>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/kurallar/FiyatBelirlemeKurali.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/kurallar/FiyatBelirlemeKurali.java|return fiyatlar.stream()|fiş tutarı hesaplanamaz --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.4 Kesintiler: oran koda yazılmaz</h3>
+    <p>Oranlar geçerlilik tarihli kayıtlardan okunur (K14). Her tür, ödeme brütü üzerinden bir kez hesaplanır. Yeni bir kesinti türü için kod değişmez; ekrandan kayıt girilir.</p>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/hesaplayicilar/KesintiHesaplayici.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/hesaplayicilar/KesintiHesaplayici.java|public static boolean gecerliMi(|    } -->
+<span class="atla">…</span>
+<!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/hesaplayicilar/KesintiHesaplayici.java|for (KesintiParametresi p : parametreler)|odemeBrutu.yuzdesi(p.oran()) --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.5 Avans mahsubu: net ödeme eksiye düşmez</h3>
+    <p>Avanslar en eskisinden başlayarak düşülür. Alacak biterse döngü durur, kalan avans sonraki ödemeye açık kalır (S10).</p>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/hesaplayicilar/OdemeHesaplayici.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/hesaplayicilar/OdemeHesaplayici.java|List<AcikAvans> sirali|.toList(); -->
+<span class="atla">…</span>
+<!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/hesaplayicilar/OdemeHesaplayici.java|for (AcikAvans a : sirali)|kalanAlacak = kalanAlacak.cikar(mahsup); --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.6 Fişin durum makinesi</h3>
+    <p>İzin verilen geçişler açık bir tablodadır (K44). Tabloda olmayan her geçiş reddedilir: adım atlama ve geri dönüş yoktur (S24).</p>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/kurallar/FisDurumGecisi.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/kurallar/FisDurumGecisi.java|private static final Map<FisDurumu|ODEMEYE_HAZIR, Set.of()) -->
+<span class="atla">…</span>
+<!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/kurallar/FisDurumGecisi.java|if (!gecilebilecekler(simdiki).contains(hedef))|yalnızca bir sonraki duruma --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.7 Ya hepsi ya hiçbiri</h3>
+    <p>Kalite analizi üç kaydı birden değiştirir. Hepsi tek veritabanı işlemindedir; biri başarısız olursa üçü de geri alınır (K43).</p>
+    <div class="kod"><div class="dosya">cekirdek/…/cekirdek/isakislari/KaliteSiniflandirma.java</div><pre><!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/isakislari/KaliteSiniflandirma.java|return birim.tekIslemde(|kaydetIslemde -->
+<span class="atla">…</span>
+<!-- KOD:cekirdek/src/main/java/siirtfistik/cekirdek/isakislari/KaliteSiniflandirma.java|analizler.ekle(analiz);|return new KaliteSonucu( --></pre></div>
+    <div class="kod"><div class="dosya">veri/…/veri/sqlite/SqliteCalismaBirimi.java</div><pre><!-- KOD:veri/src/main/java/siirtfistik/veri/sqlite/SqliteCalismaBirimi.java|public <T> T tekIslemde(|    } --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.8 API ince, veritabanı ikinci bekçi</h3>
+    <p>Uç noktada hesap yoktur; yetkiyi denetler ve iş akışını çağırır (K9, K54). Bir fişin iki kez ödenmesini veritabanı da engeller: <code>fis_id UNIQUE</code>.</p>
+    <div class="kod"><div class="dosya">api/…/api/odeme/OdemeController.java</div><pre><!-- KOD:api/src/main/java/siirtfistik/api/odeme/OdemeController.java|@Yetki(YetkiliIslem.ODEME_KAYDI)|OdemeSonucu s = akis.kaydet( --></pre></div>
+    <div class="kod"><div class="dosya">veri/…/veri/sema.sql</div><pre><!-- KOD:veri/src/main/resources/siirtfistik/veri/sema.sql|CREATE TABLE IF NOT EXISTS odeme_fisi|); --></pre></div>
+  </div>
+  <div class="kod-grup">
+    <h3>12.9 Kuralı koruyan test</h3>
+    <p>Kabul kriterindeki örnek (Gİ-05) birebir testtir. Kural bozulursa bu test kırılır.</p>
+    <div class="kod"><div class="dosya">cekirdek/test/…/cekirdek/hesaplayicilar/NetAgirlikHesaplayiciTest.java</div><pre><!-- KOD:cekirdek/src/test/java/siirtfistik/cekirdek/hesaplayicilar/NetAgirlikHesaplayiciTest.java|void kabulOrnegi_gi05()|sonuc.net()); --></pre></div>
+  </div>
+</section>
+
 <!-- ============================ 12. KONTROL LİSTESİ ============================ -->
 <section class="bolum">
-  <h2><span class="no">12</span> Uygulamadan ekranlar</h2>
+  <h2><span class="no">13</span> Uygulamadan ekranlar</h2>
   <p>Aşağıdaki görüntüler çalışan uygulamadan, örnek (kurgusal) verilerle alınmıştır. Ekranlardaki her sayı API'den gelir;
   arayüz hiçbir hesap yapmaz (K32). Rozetler (<span class="etiket varsayim">VARSAYIM</span>, <span class="etiket acik">AÇIK</span>)
   ekranda da kullanıcıya gösterilir.</p>
@@ -1017,7 +1092,7 @@ flowchart TB
 </section>
 
 <section class="bolum">
-  <h2><span class="no">13</span> Ara teslim kontrol listesi ve sonuç</h2>
+  <h2><span class="no">14</span> Ara teslim kontrol listesi ve sonuç</h2>
   <p>Hafta 9'daki ara teslim kontrol listesinin her satırı ve bu projedeki karşılığı:</p>
   <table>
     <thead><tr><th style="width:23%">Parça (hafta)</th><th style="width:30%">Kendinize sorun</th><th style="width:32%">Bu projede</th><th>Durum</th></tr></thead>

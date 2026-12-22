@@ -86,14 +86,46 @@ function ucNoktalar(kok) {
   };
 }
 
-/** rapor.html metnindeki <!-- EK:ad --> ve <!-- SAYI:ad --> işaretlerini doldurur. */
+const ANAHTAR = /\b(?:public|private|static|final|return|new|if|for|throw|record|class|void|long|int|boolean|break|continue|null|CREATE|TABLE|IF|NOT|EXISTS|INTEGER|NULL|REFERENCES|UNIQUE|PRIMARY|KEY)\b/;
+const PARCA = new RegExp(`(//.*$|--.*$)|("(?:[^"\\\\]|\\\\.)*")|(@\\w+)|(${ANAHTAR.source})`, 'gm');
+
+/** Kod metnini renkli HTML'e çevirir (yorum, metin, etiket, anahtar sözcük). */
+function renklendir(kod) {
+  let html = '';
+  let son = 0;
+  for (const m of kod.matchAll(PARCA)) {
+    const sinif = m[1] ? 'yorum' : m[2] ? 'metin' : m[3] ? 'etk' : 'anahtar';
+    html += `${kacis(kod.slice(son, m.index))}<span class="${sinif}">${kacis(m[0])}</span>`;
+    son = m.index + m[0].length;
+  }
+  return html + kacis(kod.slice(son));
+}
+
+/**
+ * Kaynak dosyadan bir parça: `ilk` metnini içeren satırdan `son` metnini içeren ilk satıra kadar.
+ * Rapora kod elle kopyalanmaz; `ilk` tek bir satırda geçmiyorsa ya da `son` yoksa üretim durur.
+ */
+function kodParcasi(kok, dosya, ilk, son) {
+  const satirlar = readFileSync(resolve(kok, dosya), 'utf8').split(/\r?\n/);
+  const adaylar = satirlar.flatMap((x, i) => (x.includes(ilk) ? [i] : []));
+  if (adaylar.length !== 1) throw new Error(`Kod parçası: "${ilk}" ${dosya} içinde ${adaylar.length} satırda geçiyor (1 olmalı)`);
+  const bas = adaylar[0];
+  const bit = satirlar.findIndex((x, i) => i >= bas && x.includes(son));
+  if (bit < 0) throw new Error(`Kod parçası: "${son}" ${dosya} içinde "${ilk}" satırından sonra yok`);
+  const parca = satirlar.slice(bas, bit + 1);
+  const girinti = Math.min(...parca.filter((x) => x.trim()).map((x) => x.match(/^ */)[0].length));
+  return renklendir(parca.map((x) => x.slice(girinti)).join('\n'));
+}
+
+/** rapor.html metnindeki <!-- EK:ad -->, <!-- SAYI:ad --> ve <!-- KOD:dosya|ilk|son --> işaretlerini doldurur. */
 export function ekleriYerlestir(kok, html) {
   const ekler = { kriterler: kriterler(kok), belirsizlikler: belirsizlikler(kok), 'uc-noktalar': ucNoktalar(kok) };
   for (const [ad, ek] of Object.entries(ekler)) {
     if (ek.sayi === 0) throw new Error(`Ek boş kaldı: ${ad} (belgenin biçimi değişmiş olabilir)`);
     html = html.replaceAll(`<!-- EK:${ad} -->`, ek.html).replaceAll(`<!-- SAYI:${ad} -->`, String(ek.sayi));
   }
-  const kalan = html.match(/<!-- (EK|SAYI):[^ ]+ -->/);
+  html = html.replace(/<!-- KOD:([^|]+)\|(.+?)\|(.+?) -->/g, (_, dosya, ilk, son) => kodParcasi(kok, dosya, ilk, son));
+  const kalan = html.match(/<!-- (EK|SAYI|KOD):.+? -->/);
   if (kalan) throw new Error(`Doldurulmayan işaret: ${kalan[0]}`);
   return { html, sayilar: Object.fromEntries(Object.entries(ekler).map(([ad, ek]) => [ad, ek.sayi])) };
 }
