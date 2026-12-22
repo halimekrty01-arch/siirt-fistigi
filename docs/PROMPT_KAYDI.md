@@ -82,6 +82,7 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 22 Ara | "projeyi son kez kontrol et ve eksiksiz tamamla" | Son tarama: Java 325 test metodu, `dogrula` 73 test (0 başarısız), arayüz 17/17, derleme, paket ve `.exe` duman testi (401/403 dahil) geçti. Eskimiş sayılar düzeltildi (ARA_TESLIM, Savunma Rehberi, Soru Bankası, KARARLAR: S1–S37, 48 uç nokta, 73 test); kök `README.md` eklendi | K58 |
 | 22 Ara | "bana rapor hazırladın ya onu hocaya sunmam için 10 dakıkalık bir pdf ver ki çalışayım" | Sunum çalışma notu `rapor/Siirt_Fistigi_Sunum_Notu.pdf` (8 sayfa; `npm run sunum`): 9 bölümlük 10 dakikalık plan, konuşma metinleri, ezber sayıları, demo adımları, 12 soru-cevap | K58 |
 | 22 Ara | "gerekli kodların önemli kısımlarını rapora ekleyip bi daha at" | Rapora 12. bölüm: 9 başlıkta önemli kod parçaları, her üretimde kaynak dosyalardan okunur (34 sayfa); sunum notunun sayfa numaraları güncellendi | K58 devamı |
+| 22 Ara | "10 dakikada sunabileceğim bir sunum … hoca sunumu da görücek ona göre" | Yansıtılan 10 slayt `rapor/Siirt_Fistigi_Slaytlar.pdf` (`npm run slayt`); konuşma metni ve yedek plan ayrı notta kaldı, not slayt numaralarına bağlandı | K58 devamı |
 
 ---
 

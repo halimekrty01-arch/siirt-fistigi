@@ -14,6 +14,7 @@
     "paketle": "node araclar/paketle.mjs",
     "ornek-veri": "node araclar/ornek-veri-doldur.mjs",
     "rapor": "node araclar/rapor-pdf.mjs rapor",
+    "slayt": "node araclar/rapor-pdf.mjs slayt",
     "sunum": "node araclar/rapor-pdf.mjs sunum"
   },
   "devDependencies": {

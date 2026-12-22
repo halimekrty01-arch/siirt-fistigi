@@ -1,4 +1,5 @@
 // npm run rapor — rapor/rapor.html'den rapor/Siirt_Fistigi_Proje_Raporu.pdf üretir (K58).
+// npm run slayt — rapor/slaytlar.html'den rapor/Siirt_Fistigi_Slaytlar.pdf (hocaya yansıtılan 10 slayt).
 // npm run sunum — rapor/sunum.html'den rapor/Siirt_Fistigi_Sunum_Notu.pdf (10 dakikalık sunum çalışma notu).
 //
 // Bilgisayardaki Chrome ya da Edge'i "headless" (penceresiz) açar, sayfayı
@@ -18,11 +19,12 @@ import { ekleriYerlestir } from './rapor-ekler.mjs';
 const kok = resolve(import.meta.dirname, '..');
 const BELGELER = {
   rapor: ['rapor/rapor.html', 'rapor/Siirt_Fistigi_Proje_Raporu.pdf'],
+  slayt: ['rapor/slaytlar.html', 'rapor/Siirt_Fistigi_Slaytlar.pdf'],
   sunum: ['rapor/sunum.html', 'rapor/Siirt_Fistigi_Sunum_Notu.pdf'],
 };
 const secim = BELGELER[process.argv[2] ?? 'rapor'];
 if (!secim) {
-  console.error(`Bilinmeyen belge: ${process.argv[2]} (rapor ya da sunum)`);
+  console.error(`Bilinmeyen belge: ${process.argv[2]} (rapor, slayt ya da sunum)`);
   process.exit(1);
 }
 const kaynak = resolve(kok, secim[0]);
