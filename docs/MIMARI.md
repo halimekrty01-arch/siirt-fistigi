@@ -180,7 +180,7 @@ karşılaştırılıyor:
 - **Sahte bağdaştırıcıların bedeli:** bir porta metot eklemek, o portu uygulayan
   her test sahtesini de değiştirir. Ölçüm: K47'de `IUreticiKayitlari`'na metot
   eklenince `TekUretici` üç ayrı testte (`AvansKaydiTest`, `KantarTartimiTest`,
-  `UreticiOdemesiTest`) birer satır değişti (commit `5f033da`).
+  `UreticiOdemesiTest`) birer satır değişti (commit `ac462ff`).
 
 ### 4.2 Uyum (cohesion)
 

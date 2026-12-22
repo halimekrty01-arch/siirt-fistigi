@@ -52,23 +52,23 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 |---|---|---|---|
 | 12 Ara 20:41 | **İ1** proje tanımı ve çalışma kuralları | Çalışma kuralları, `CLAUDE.md` | K26'nın kökü |
 | 12 Ara 20:44–21:18 | **İ2–İ6** teknoloji, para tipi, test, katmanlar, hesap zinciri | İlk kararlar ve soru listesi | K1–K16; S4, S6, S7, S9, S10, S14 |
-| 16 Ara 13:35–13:53 | "Ben tanımlayacağım", "Evet, Adım 4–6", "Onaylıyorum" | C# iskeleti, `Para` tipi (26 test) | `7ac94eb` … `522323b`; K20 |
-| 16 Ara 15:57 | **İ7** ders ilkeleri (Hafta 1–4) ve 8 modül | Gereksinimler, paydaşlar, Belirsizlik Kaydı (6 tür) | `957a240`, `84a540b`, `019665a`; K24–K26; S1–S23 |
-| 16 Ara 16:07 | **İ8** "bundan önce kodları java diliyle yaz" | C# → Java 21 + Spring Boot (J1–J4) | `37510af` … `f1e6289`; K27–K30 |
-| 16 Ara 17:21 | **İ9** React arayüzü, belirsizlik ve karar modülü | Arayüz iskeleti, veri modelleri | `a07d6c2`, `2a0a4c0`; K31, K32 |
-| 16 Ara 18:02 | **İ10** ilk üç modül etkileşimli | Üretici, kantar, kalite (M1–M3) | `1d62c28`, `146d48c`, `0190f60`; K33–K36 |
-| 18 Ara 11:43–15:51 | "Evet, yapıyı hazırla" / "Onaylıyorum" / "Evet, commit et" döngüsü | Fiyat, avans/kesinti, ödeme, depo, rapor (M4–M8); SQLite (V1–V3) | `26d1e52` … `936ef19`; K37–K43 |
-| 18 Ara 15:52–19:35 | "sen yap", "Evet, sor", **"bu soruları hepsini mantıklı bir şekilde sen cevapla"**, "A seçeneği" | Savunma rehberi, fiş durum tablosu, API belgesi | `2a11e03`, `644a7f9`, `7ce3f0b`; K44, K45 |
-| 18 Ara 19:37 | **İ11** ders slaytları (Hafta 3–9): "ödevim bunları da desteklesin kusursuz olsun" | Kapsam ve senaryolar, durumlar ve sözleşmeler, mimari, ADR, kabul kriterleri | `9ee8ef6`, `e801676`; K46–K48; S24–S34 |
-| 18 Ara 22:56 | "Savunma provası yap", "sen cevapla" (×8) | Savunma soru bankası; "en büyük avans önce" boşluğu bulundu | `376bb22`, `53b22bc` |
-| 19–20 Ara | "devam et" (×12), "ben devam et demeden sen devam et" | Kural bozma taraması (66 bozma), kara kutu testleri, test saati | `c46fc3e` … `9ad3c69`; K49 |
-| 20 Ara 17:44 | "ne eklenebilirse ekle ödev çok güzel ve eksiksiz olsun" | Bağımsız doğrulama paketi; **iki gerçek hata bulundu ve düzeltildi** | `e8f70e0`; K50 |
+| 16 Ara 13:35–13:53 | "Ben tanımlayacağım", "Evet, Adım 4–6", "Onaylıyorum" | C# iskeleti, `Para` tipi (26 test) | `b4cc094` … `2280402`; K20 |
+| 16 Ara 15:57 | **İ7** ders ilkeleri (Hafta 1–4) ve 8 modül | Gereksinimler, paydaşlar, Belirsizlik Kaydı (6 tür) | `2537974`, `001f960`, `48e3279`; K24–K26; S1–S23 |
+| 16 Ara 16:07 | **İ8** "bundan önce kodları java diliyle yaz" | C# → Java 21 + Spring Boot (J1–J4) | `6d690a3` … `a063ad6`; K27–K30 |
+| 16 Ara 17:21 | **İ9** React arayüzü, belirsizlik ve karar modülü | Arayüz iskeleti, veri modelleri | `aa11839`, `8572ebc`; K31, K32 |
+| 16 Ara 18:02 | **İ10** ilk üç modül etkileşimli | Üretici, kantar, kalite (M1–M3) | `f6c3a4a`, `414bbdf`, `5b8775e`; K33–K36 |
+| 18 Ara 11:43–15:51 | "Evet, yapıyı hazırla" / "Onaylıyorum" / "Evet, commit et" döngüsü | Fiyat, avans/kesinti, ödeme, depo, rapor (M4–M8); SQLite (V1–V3) | `a1ed9bb` … `f9f59d6`; K37–K43 |
+| 18 Ara 15:52–19:35 | "sen yap", "Evet, sor", **"bu soruları hepsini mantıklı bir şekilde sen cevapla"**, "A seçeneği" | Savunma rehberi, fiş durum tablosu, API belgesi | `f737b8c`, `1c9818b`, `ab50190`; K44, K45 |
+| 18 Ara 19:37 | **İ11** ders slaytları (Hafta 3–9): "ödevim bunları da desteklesin kusursuz olsun" | Kapsam ve senaryolar, durumlar ve sözleşmeler, mimari, ADR, kabul kriterleri | `851ef86`, `ffbcd0d`; K46–K48; S24–S34 |
+| 18 Ara 22:56 | "Savunma provası yap", "sen cevapla" (×8) | Savunma soru bankası; "en büyük avans önce" boşluğu bulundu | `e27ab4c`, `2a5d790` |
+| 19–20 Ara | "devam et" (×12), "ben devam et demeden sen devam et" | Kural bozma taraması (66 bozma), kara kutu testleri, test saati | `d998f8b` … `7a759e2`; K49 |
+| 20 Ara 17:44 | "ne eklenebilirse ekle ödev çok güzel ve eksiksiz olsun" | Bağımsız doğrulama paketi; **iki gerçek hata bulundu ve düzeltildi** | `d451162`; K50 |
 | 20 Ara 19:16 | "buna promptlar ekle", "en güzel şekilde sen yap" | Bu belge | — |
-| 20–21 Ara | "site eksiksiz … pdflere uygun", "daha göz alıcı …", "hocaya çalışır bir uygulama olarak göstermem için yardımcı ol" | Ara teslim sayfası, OpenAPI, tema, Windows `.exe` paketi | `892a35b`, `28d4d21`, `00eb737`; K51–K53 |
-| 21 Ara | "sitenin bizim giriş yapacağımız kısımları geliştir", "ikisi birden", "daha kapsamlı ve donanımlı olsun" | Giriş ve roller; kullanıcı yönetimi, kalıcı İşlem Günlüğü, giriş sınırı | `a9b9a29`, `6a7eb2a`; K54, K55; S35, S36 |
-| 21 Ara | "tasarımını biraz daha özenli yap … abartı durmasın", "gece modu oluşturmak istemiyorum ama … oranlı olsun" | Ortak sayfa başlığı, eşit yan sütun, taşmayan tablolar | `492d0cb`, `e921481` |
-| 21 Ara | "giriş yaparken parola yanlış diyo", "kendimi yönetici olarak giriş yapamıyorum" | Giriş ekranı yol gösterir; sunucu yokken açık uyarı (neden: sunucu kapanmıştı) | `dcba030`, `5365729` |
-| 21 Ara | "ödevin özellik açısından kusursuz olması için son özellikleri ekle" → asistan AÇIK konuları listeledi, **"Yalnız CSV ekle"** | Günlük yedek (GİO-05, karar gerektirmiyordu); raporların CSV'si; öteki AÇIK konular bilerek bırakıldı | `5365729`, `e8d0761`; K56, K57; S37 |
+| 20–21 Ara | "site eksiksiz … pdflere uygun", "daha göz alıcı …", "hocaya çalışır bir uygulama olarak göstermem için yardımcı ol" | Ara teslim sayfası, OpenAPI, tema, Windows `.exe` paketi | `cece579`, `391f191`, `a865af5`; K51–K53 |
+| 21 Ara | "sitenin bizim giriş yapacağımız kısımları geliştir", "ikisi birden", "daha kapsamlı ve donanımlı olsun" | Giriş ve roller; kullanıcı yönetimi, kalıcı İşlem Günlüğü, giriş sınırı | `added95`, `2d847b8`; K54, K55; S35, S36 |
+| 21 Ara | "tasarımını biraz daha özenli yap … abartı durmasın", "gece modu oluşturmak istemiyorum ama … oranlı olsun" | Ortak sayfa başlığı, eşit yan sütun, taşmayan tablolar | `52c09c5`, `3bc8876` |
+| 21 Ara | "giriş yaparken parola yanlış diyo", "kendimi yönetici olarak giriş yapamıyorum" | Giriş ekranı yol gösterir; sunucu yokken açık uyarı (neden: sunucu kapanmıştı) | `2b98f44`, `5ebec3b` |
+| 21 Ara | "ödevin özellik açısından kusursuz olması için son özellikleri ekle" → asistan AÇIK konuları listeledi, **"Yalnız CSV ekle"** | Günlük yedek (GİO-05, karar gerektirmiyordu); raporların CSV'si; öteki AÇIK konular bilerek bırakıldı | `5ebec3b`, `996f009`; K56, K57; S37 |
 | 21 Ara | "giriş ekranları çok eksik projenin tasarımını tamamla" | Giriş ekranı: kart içinde form, simgeli alanlar, "Parolamı unuttum" yönlendirmesi, API göstergesi, fıstığın yolu ve güvenceler, yönetici kartı öne çıkar; iş kuralı değişmedi | K52 devamı |
 | 21 Ara | "sitenin görünümünde de değişiklikler yap" | Sığan kenar çubuğu (etkin sayfa şeridi), ayrışan "Kurallar / Parametreler" panelleri, tablo başlık zemini, ince kaydırma çubukları, sayfa alt bilgisi; iş kuralı değişmedi | K52 devamı |
 | 21 Ara | "giriş … parola yanlış … benim bilgilerimle yönetici yap" | Kullanıcılar ekranından öğrencinin kendi yönetici hesabı açıldı (parolayı kendisi seçti); örnek hesaplar ve kod değişmedi | — |
@@ -465,7 +465,7 @@ kapatır.
 - Asistanın verdiği her iş cevabı **VARSAYIM (DOĞRULANMALI)** etiketiyle
   ve tek bir yerde koda girdi ([Bekleyen VARSAYIMlar](KARARLAR.md#bekleyen-varsayimlar-kodda-tek-yerde)).
 - İlgili S kaydı **AÇIK** kaldı; hiçbiri "ÇÖZÜLDÜ" yapılmadı.
-- Her S kaydına bir "LLM'in sessiz varsayımı" satırı eklendi (`677fb86`).
+- Her S kaydına bir "LLM'in sessiz varsayımı" satırı eklendi (`497e631`).
   Bu satır, bir yapay zekânın bu konuda sormadan ne yapacağını yazar, ki
   kabul testleri tam o noktayı sınasın.
 

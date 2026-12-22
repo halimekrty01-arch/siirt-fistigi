@@ -14,8 +14,7 @@
     "paketle": "node araclar/paketle.mjs",
     "ornek-veri": "node araclar/ornek-veri-doldur.mjs",
     "rapor": "node araclar/rapor-pdf.mjs rapor",
-    "slayt": "powershell -NoProfile -ExecutionPolicy Bypass -File araclar/slayt-pdf.ps1",
-    "sunum": "node araclar/rapor-pdf.mjs sunum"
+    "slayt": "powershell -NoProfile -ExecutionPolicy Bypass -File araclar/slayt-pdf.ps1"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

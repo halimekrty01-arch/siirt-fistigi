@@ -140,7 +140,6 @@ Komutlar (kökte, Maven kurulu olmasa da çalışır):
 - `npm run ornek-veri` — sunum için ekranları kurgusal kayıtlarla doldurur (gerçek iş akışlarıyla, HTTP; tekrar çalıştırılabilir; `.exe` için `$env:HEDEF_ADRES="http://localhost:8765"`)
 - `npm run rapor` — proje raporunun PDF'ini yeniden üretir (`rapor/Siirt_Fistigi_Proje_Raporu.pdf`; Chrome ya da Edge gerekir)
 - `npm run slayt` — hocaya yansıtılan 15 slayt; kaynak `rapor/Siirt_Fistigi_Slaytlar.pptx` (PowerPoint'te düzenlenir) → aynı adlı PDF (PowerPoint gerekir)
-- `npm run sunum` — sunumun yansıtılmayan çalışma notu, slayt numaralarına bağlı (`rapor/sunum.html` → `rapor/Siirt_Fistigi_Sunum_Notu.pdf`: zaman planı, konuşma metni, ezber sayıları, demo adımları, olası sorular)
 - `npm run test:arayuz` — arayüzün saf fonksiyon testleri (`arayuz/test/`: arama Gİ-03, gösterim biçimi, CSV; Node test aracı, ek paket yok)
 
 ## Teknoloji

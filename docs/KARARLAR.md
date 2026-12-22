@@ -1483,12 +1483,7 @@ açıklayıp canlı değiştirebilmek).
     `<!-- KOD:dosya|ilk|son -->` işaretleri `rapor-ekler.mjs` ile her üretimde
     kaynak dosyadan doldurulur. Aranan satır yoksa ya da birden çoksa üretim
     durur; böylece rapordaki kod gerçek koddan ayrışamaz.
-  - **Sunum notu:** `rapor/sunum.html` → `npm run sunum` →
-    `rapor/Siirt_Fistigi_Sunum_Notu.pdf` (8 sayfa): raporu 10 dakikada
-    anlatmak için zaman planı, bölüm başına konuşma metni ve rapor sayfası,
-    ezberlenecek sayılar, canlı gösterim adımları (yedek planıyla), 12 olası
-    soru. Yansıtılmaz; slayt ve rapor sayfa numaralarına bağlıdır, onlar
-    değişirse elle güncellenir.
+  - **Sunum notu:** konuşma notu kişiseldir, bu repoda tutulmaz.
   - **Slaytlar:** `rapor/Siirt_Fistigi_Slaytlar.pptx` → `npm run slayt` →
     aynı adlı PDF (15 slayt, 16:9): hocanın gördüğü sunum. Kaynak PowerPoint
     dosyasıdır; kapsam, durum ve ER diyagramları düzenlenebilir şekillerdir,
