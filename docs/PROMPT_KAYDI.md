@@ -83,6 +83,7 @@ belgelerdedir: [Gereksinimler](GEREKSINIMLER.md),
 | 22 Ara | "bana rapor hazırladın ya onu hocaya sunmam için 10 dakıkalık bir pdf ver ki çalışayım" | Sunum çalışma notu `rapor/Siirt_Fistigi_Sunum_Notu.pdf` (8 sayfa; `npm run sunum`): 9 bölümlük 10 dakikalık plan, konuşma metinleri, ezber sayıları, demo adımları, 12 soru-cevap | K58 |
 | 22 Ara | "gerekli kodların önemli kısımlarını rapora ekleyip bi daha at" | Rapora 12. bölüm: 9 başlıkta önemli kod parçaları, her üretimde kaynak dosyalardan okunur (34 sayfa); sunum notunun sayfa numaraları güncellendi | K58 devamı |
 | 22 Ara | "10 dakikada sunabileceğim bir sunum … hoca sunumu da görücek ona göre" | Yansıtılan 10 slayt `rapor/Siirt_Fistigi_Slaytlar.pdf` (`npm run slayt`); konuşma metni ve yedek plan ayrı notta kaldı, not slayt numaralarına bağlandı | K58 devamı |
+| 22 Ara | "ödevime uygun açıklayabileceğim güzel bir slayt yap" + "slayta mutlaka kapsam ve durum diyagramları ekle yaklaşık bir 15 sayfa olsun" + "konuşma biçimimi slaytta gösterme" | Slaytlar baştan yapıldı (konuşma dili yalnız notta): 15 slayt, düzenlenebilir PowerPoint + PDF, tek fişin kantardan ödemeye yolu; kapsam, durum ve ER diyagramları; konuşma notu yeni numaralara bağlandı | K58 devamı |
 
 ---
 

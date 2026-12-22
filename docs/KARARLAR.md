@@ -1489,9 +1489,11 @@ açıklayıp canlı değiştirebilmek).
     ezberlenecek sayılar, canlı gösterim adımları (yedek planıyla), 12 olası
     soru. Yansıtılmaz; slayt ve rapor sayfa numaralarına bağlıdır, onlar
     değişirse elle güncellenir.
-  - **Slaytlar:** `rapor/slaytlar.html` → `npm run slayt` →
-    `rapor/Siirt_Fistigi_Slaytlar.pdf` (10 slayt, 16:9): hocanın gördüğü
-    sunum. Konuşma metni, ezber sayıları, yedek plan ve hesap bilgisi yalnız
+  - **Slaytlar:** `rapor/Siirt_Fistigi_Slaytlar.pptx` → `npm run slayt` →
+    aynı adlı PDF (15 slayt, 16:9): hocanın gördüğü sunum. Kaynak PowerPoint
+    dosyasıdır; kapsam, durum ve ER diyagramları düzenlenebilir şekillerdir,
+    belgeler değişirse elle güncellenir. Anlatım tek örnek fişi izler
+    (fiş #1, sayılar çalışan sistemden). Konuşma metni, ezber sayıları, yedek plan ve hesap bilgisi yalnız
     notta durur (kullanıcı isteği).
   - **Görünüm:** yeşil fıstık teması (kullanıcı isteği; uygulamanın
     renkleri ve fıstık logosu), kapakta özet sayılar.
